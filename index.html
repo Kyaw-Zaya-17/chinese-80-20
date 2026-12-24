@@ -1228,7 +1228,8 @@ function renderLesson(lid){
   return `<div class="topbar"><button class="btn" style="min-height:44px;padding:8px 12px" onclick="App.go('home')">← Home</button>${charsBtn()}</div>
   <div class="stack"><div class="card"><div class="small muted">${esc(Ls.unit.title)} · ${esc(Ls.src)}</div><h1>${esc(Ls.name)}: ${esc(Ls.title)}</h1>${Ls.goal?`<p class="small"><b>Goal:</b> ${esc(Ls.goal)}</p>`:""}<p class="small"><b>Why:</b> ${esc(Ls.why)}</p><div class="legend" aria-label="Tone colours">Tone colours: <span><b class="t1">ā</b> 1st</span><span><b class="t2">á</b> 2nd</span><span><b class="t3">ǎ</b> 3rd</span><span><b class="t4">à</b> 4th</span><span><b class="t0">a</b> light</span></div>${Ls.notes.length?`<details class="small"><summary><b>📖 Lesson principles (${Ls.notes.length})</b></summary><ol class="tight">${Ls.notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ol></details>`:""}${Ls.pingo?`<details class="small"><summary><b>🤖 Pingo AI prompt</b></summary><p>${esc(Ls.pingo)}</p><button class="btn" onclick="App.copyText(${A(Ls.pingo)})">Copy prompt</button></details>`:""}
     <div class="prog"><i style="width:${lessonProgress(lid)}%"></i></div>
-    <div class="row small"><span class="chip ${st.learned?"ok":""}">${st.learned?"✓ Learned":"Not learned yet"}</span><span class="chip">${st.best?"Best test: "+st.best+"%":"No test yet"}</span>${st.passed?'<span class="chip ok">Passed</span>':""}</div></div>
+    <div class="row small"><span class="chip ${st.learned?"ok":""}">${st.learned?"✓ Learned":"Not learned yet"}</span><span class="chip">${st.best?"Best test: "+st.best+"%":"No test yet"}</span>${st.passed?'<span class="chip ok">Passed</span>':""}</div>
+    <button class="btn full" onclick="App.hfLesson('${lid}')">🎧 Play this lesson on loop</button></div>
    <div class="tabs" role="tablist"><button class="tab ${tab==="practice"?"on":""}" role="tab" onclick="App.ltab('${lid}','practice')">🎯 Practice</button><button class="tab ${tab==="sent"?"on":""}" role="tab" onclick="App.ltab('${lid}','sent')">📋 Sentences</button><button class="tab ${tab==="dlg"?"on":""}" role="tab" onclick="App.ltab('${lid}','dlg')">💬 Conversation</button></div>
    ${body}</div>`;
 }
@@ -1269,7 +1270,7 @@ function renderNotes(){const ids=Object.keys(S.notes).filter(id=>S.notes[id]&&S.
 function renderExtras(){
   return `<div class="topbar"><h1>🧰 Tools</h1>${charsBtn()}</div><div class="stack">
   ${pyToolsCard()}
-  <div class="card"><h2>🎧 Hands-free audio</h2><p class="small">Practice without looking: English → you say it in Chinese → the Chinese answer 2 times. For the BTS, walking or cleaning the bar.</p><button class="btn main full" onclick="App.go('audio')">Open hands-free audio</button></div>
+  <div class="card"><h2>🎧 Hands-free audio</h2><p class="small">Practice without looking: English → you say it in Chinese → the Chinese answer 2 times. It repeats until you stop it. For the BTS, walking or cleaning the bar.</p><button class="btn main full" onclick="App.go('audio')">Open hands-free audio</button></div>
   <div class="card"><h2>The 6 core frames</h2><p class="small">One frame + one swap word = many sentences. Learn the frame once, then change the slot.</p><button class="btn main full" onclick="App.startFrames()">🗣 Frames drill (all 6)</button></div>
   ${FRAMES.map((f,i)=>`<div class="card"><div class="small muted">Frame ${i+1}</div><div class="py">${pyHTML(f.py)}</div><div class="zh">${esc(f.zh)}</div><div class="en">${esc(f.en)}</div><p class="small muted">${esc(f.note)}</p>${f.items.map(x=>sentLine(x[0],x[1],x[2])).join("")}</div>`).join("")}
   <div class="card"><h2>Tone-change rules</h2><ul class="tight">
@@ -1507,8 +1508,11 @@ function finishSave(){if(EX.saved)return;EX.saved=true;const res=EX.res;const to
 
 
 /* ======================= HANDS-FREE AUDIO ======================= */
-/* English → pause (you say it in Chinese) → Chinese twice. Reads only; never changes progress. */
-function hfSet(){if(!S.hf)S.hf={sel:["review"],shuffle:false,pause:3,slow:false};return S.hf;}
+/* English → pause (you say it in Chinese) → Chinese twice. Reads only; never changes progress.
+   Repeat: "list" = the whole list round and round, "one" = the same sentence again and again, "off" = stop at the end.
+   Recorded voice: the sentences and the pauses are joined into one long MP3 track, played by one <audio> element.
+   A phone can keep one long track playing with the screen locked; many short clips with silent gaps would stop. */
+function hfSet(){if(!S.hf)S.hf={sel:["review"],shuffle:false,pause:3,slow:false};if(!S.hf.loop)S.hf.loop="list";return S.hf;}
 function hfOpts(){
   const out=[{key:"review",label:"Today's review + weak phrases",ids:hfReviewIds()}];
   ORDER.forEach(lid=>{const Ls=LESSONS[lid];out.push({key:lid,label:(Ls.cat==="daily"?"🏙 ":"")+Ls.name+": "+Ls.title+(unlocked(lid)?"":" 🔒"),ids:(Ls.listenOnly?Ls.guest:Ls.me).filter(x=>!x.py.includes("___")).map(x=>x.id)});});
@@ -1519,7 +1523,7 @@ function hfQueue(){const st=hfSet();const opts=hfOpts();const seen=new Set();con
   let les=[];opts.slice(1).forEach(o=>{if(st.sel.includes(o.key))les.push(...take(o.ids));});
   if(st.shuffle)les=shuffle(les);return [...rev,...les];}
 function hfSecs(n){const st=hfSet();return n*(7.5+st.pause+(st.slow?1.5:0));}
-let HF={queue:[],i:0,playing:false,token:0,done:false,wake:null};
+let HF={queue:[],i:0,playing:false,token:0,done:false,wake:null,r:1,tk:null,nx:null,nxBusy:false,on:false,held:false,loading:false,lt:0,et:null};
 const hfWait=(ms,tok)=>new Promise(r=>setTimeout(()=>r(HF.token===tok&&HF.playing),ms));
 function phoneSay(text,lang,rate){return new Promise(res=>{
   if(!("speechSynthesis" in window)){setTimeout(res,1500);return;}
@@ -1543,6 +1547,66 @@ async function hfSay(lines){ // lines: [{text,lang}] read as one reading
       else if(c!=="rate_limited"&&c!=="upstream_error"&&c!=="busy")return;}}
   for(const l of lines){if(!HF.playing)return;await phoneSay(l.text,l.lang==="en"?"en-US":"zh-CN",l.lang==="en"?1:Math.max(.5,Math.min(1.4,zrate*.9)));if(lines.length>1)await new Promise(r=>setTimeout(r,700));}
 }
+/* --- one long track --- */
+const HA=new Audio();HA.preload="auto";
+const HF_FR=144,HF_FS=0.024,HF_MAX=1200; // every recording is 24 kHz, 48 kbit/s mono MP3: 144 bytes = 0.024 s. A track is at most about 20 minutes.
+const hfSil=sec=>{const n=Math.round(sec/HF_FS),b=new Uint8Array(n*HF_FR);for(let k=0;k<n;k++){const p=k*HF_FR;b[p]=0xff;b[p+1]=0xf3;b[p+2]=0x64;b[p+3]=0xc4;}return b;};
+async function hfClip(text,lang){const u=await recUrl(text,lang);if(!u)return null;const s=atob(u.slice(u.indexOf(",")+1)),b=new Uint8Array(s.length);for(let k=0;k<s.length;k++)b[k]=s.charCodeAt(k);
+  return b.length&&b.length%HF_FR===0&&b[0]===0xff&&b[1]===0xf3&&b[2]===0x64?b:null;}
+function hfPlan(start){ // which sentences go in the track that starts at this one
+  const st=hfSet(),n=HF.queue.length,cap=Math.max(1,Math.floor(HF_MAX/(7.5+st.pause)));
+  if(st.loop==="one")return {idx:[start],loop:true,next:start};
+  if(st.loop==="list"){const m=Math.min(n,cap);return {idx:Array.from({length:m},(_,k)=>(start+k)%n),loop:n<=cap,next:(start+m)%n};}
+  const e=Math.min(n,start+cap);return {idx:Array.from({length:e-start},(_,k)=>start+k),loop:false,next:e<n?e:-1};}
+async function hfBuild(start){
+  const st=hfSet(),pl=hfPlan(start),q=HF.queue,parts=[],marks=[],gap=hfSil(st.pause),mid=hfSil(.7),end=hfSil(1.5);let len=0;
+  const add=b=>{parts.push(b);len+=b.length;},now=()=>len/HF_FR*HF_FS;
+  for(const i of pl.idx){const it=ALL[q[i]];const en=await hfClip(it.en,"en"),zh=await hfClip(it.zh,"zh");if(!en||!zh)return null;
+    const m={i,t:now()};add(en);add(gap);m.z=now();add(zh);add(mid);add(zh);m.e=now();add(end);marks.push(m);}
+  return {url:URL.createObjectURL(new Blob(parts,{type:"audio/mpeg"})),marks,loop:pl.loop,next:pl.next,dur:now()};}
+const hfFree=tk=>{if(tk)URL.revokeObjectURL(tk.url);};
+let hfQuiet="";
+function hfHold(){ // silence, started inside the tap, so the phone lets the real track start a moment later
+  try{if(!hfQuiet)hfQuiet=URL.createObjectURL(new Blob([hfSil(10)],{type:"audio/mpeg"}));HF.on=false;HA.loop=true;HA.src=hfQuiet;const p=HA.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+async function hfGo(tok){
+  HF.loading=true;hfHold();hfNow();
+  let tk=null;try{tk=await hfBuild(HF.i);}catch(e){}
+  if(HF.token!==tok||!HF.playing){hfFree(tk);return;}
+  HF.loading=false;
+  if(!tk){try{HA.pause();}catch(e){}hfLoop(tok);return;} // a recording did not load: read sentence by sentence
+  hfPut(tk,tok);}
+function hfPut(tk,tok){
+  const old=HF.tk;HF.tk=tk;HF.on=false;HF.lt=0;HF.loading=false;
+  if(HF.nx&&HF.nx!==tk)hfFree(HF.nx);HF.nx=null;
+  HA.loop=tk.loop;HA.src=tk.url;hfRate(1);hfFree(old);hfNow();
+  const bad=e=>{if(HF.token!==tok||!HF.playing||HF.tk!==tk)return;const n=e&&e.name;if(n==="AbortError")return;
+    if(n==="NotAllowedError"){hfStop();toast("Tap Play once more to start.");if(location.hash==="#audio")render();return;}
+    hfLoop(tok);};
+  try{const p=HA.play();if(p&&p.then)p.then(()=>{if(HF.token===tok&&HF.tk===tk)HF.on=true;},bad);else HF.on=true;}catch(e){bad(e);}}
+function hfRate(r){if(Math.abs(HA.playbackRate-r)<.001)return;try{HA.preservesPitch=true;HA.webkitPreservesPitch=true;}catch(e){}HA.playbackRate=r;}
+const hfMine=()=>!!HF.tk&&HA.src===HF.tk.url;
+HA.ontimeupdate=()=>{
+  if(!HF.playing||!hfMine())return;const tk=HF.tk,t=HA.currentTime,st=hfSet();
+  if(t<HF.lt-1&&tk.marks.length===1){HF.r++;hfNow();}HF.lt=t;
+  let m=tk.marks[0];for(const x of tk.marks){if(x.t<=t+.02)m=x;else break;}
+  hfAt(m.i);
+  hfRate(t>=m.z-.6&&t<m.e?(st.slow?0.7:S.rate):1); // only the Chinese gets slower, and the change happens in the pause
+  if(!tk.loop&&tk.next>=0&&!HF.nx&&!HF.nxBusy&&tk.dur-t<120){const tok=HF.token;HF.nxBusy=true; // get the next part ready early
+    hfBuild(tk.next).catch(()=>null).then(n=>{HF.nxBusy=false;if(HF.token===tok&&HF.tk===tk)HF.nx=n;else hfFree(n);});}
+};
+HA.onended=()=>{if(!HF.playing||!hfMine())return;const tk=HF.tk;
+  if(tk.next<0){hfFinish();return;}
+  hfAt(tk.next);if(HF.nx)hfPut(HF.nx,HF.token);else hfGo(HF.token);};
+/* the phone paused it (a call, another app, the lock screen or earphone button): keep the place */
+HA.onpause=()=>{if(!HF.playing||!HF.on||!HA.paused||HA.ended||!hfMine())return;HF.playing=false;HF.held=true;HF.on=false;hfRelease();hfSession();if(location.hash==="#audio")render();};
+HA.onplaying=()=>{if(!HF.held||!hfMine())return;HF.held=false;HF.playing=true;HF.on=true;hfLock();hfSession();if(location.hash==="#audio")render();};
+/* sentence and buttons on the lock screen */
+function hfSession(){const ms=navigator.mediaSession;if(!ms)return;try{
+  const live=HF.playing||HF.held,set=(a,f)=>{try{ms.setActionHandler(a,live?f:null);}catch(e){}};
+  set("play",()=>hfStart());set("pause",()=>{if(HF.tk&&HF.on)HA.pause();else{hfStop();if(location.hash==="#audio")render();}});set("nexttrack",()=>hfJump(1));set("previoustrack",()=>hfJump(-1));
+  const it=live&&ALL[HF.queue[HF.i]];ms.metadata=it&&window.MediaMetadata?new MediaMetadata({title:it.zh+"  "+it.py,artist:it.en,album:"Chinese 80/20"}):null;
+  ms.playbackState=HF.playing?"playing":HF.held?"paused":"none";}catch(e){}}
+/* --- sentence by sentence: used for the Claude voice, the device voice, or a missing recording --- */
 async function hfLoop(tok){
   const st=hfSet();
   while(HF.playing&&HF.token===tok&&HF.i<HF.queue.length){
@@ -1551,40 +1615,58 @@ async function hfLoop(tok){
     if(!await hfWait(st.pause*1000,tok))return;
     await hfSay([{text:it.zh,lang:"zh"},{text:it.zh,lang:"zh"}]);if(!(HF.playing&&HF.token===tok))return;
     if(!await hfWait(1500,tok))return;
-    HF.i++;}
-  if(HF.token===tok&&HF.i>=HF.queue.length){HF.playing=false;HF.done=true;hfRelease();if(location.hash==="#audio")render();}
+    if(st.loop==="one"||(st.loop==="list"&&HF.queue.length===1))HF.r++;
+    else if(st.loop==="list")hfAt((HF.i+1)%HF.queue.length);
+    else HF.i++;}
+  if(HF.token===tok&&HF.i>=HF.queue.length)hfFinish();
 }
-function hfStop(){HF.playing=false;HF.token++;stopRec();try{if(CT&&CT.active&&CT.active())CT.stop().catch(()=>{});}catch(e){}try{speechSynthesis.cancel();}catch(e){}hfRelease();}
-async function hfLock(){try{if(navigator.wakeLock)HF.wake=await navigator.wakeLock.request("screen");}catch(e){HF.wake=null;}}
+function hfAt(i){if(i===HF.i)return;if(i<HF.i)HF.r++;HF.i=i;hfNow();}
+function hfFinish(){HF.playing=false;HF.done=true;HF.on=false;hfRelease();hfSession();if(location.hash==="#audio")render();}
+function hfHush(){stopRec();try{if(CT&&CT.active&&CT.active())CT.stop().catch(()=>{});}catch(e){}try{speechSynthesis.cancel();}catch(e){}}
+function hfStop(){HF.playing=false;HF.held=false;HF.on=false;HF.loading=false;HF.token++;clearTimeout(HF.et);try{HA.pause();}catch(e){}hfHush();hfRelease();hfSession();try{if(navigator.audioSession)navigator.audioSession.type="auto";}catch(e){}}
+async function hfLock(){try{if(navigator.wakeLock){const w=await navigator.wakeLock.request("screen");if(HF.wake)HF.wake.release();HF.wake=w;if(!HF.playing)hfRelease();}}catch(e){HF.wake=null;}}
 function hfRelease(){try{if(HF.wake)HF.wake.release();}catch(e){}HF.wake=null;}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&HF.playing){hfLock();hfNow();}});
+function hfRun(){ // (re)start the sound at sentence HF.i
+  HF.playing=true;HF.done=false;HF.held=false;HF.token++;clearTimeout(HF.et);const tok=HF.token;hfHush();hfLock();
+  try{if(navigator.audioSession)navigator.audioSession.type="playback";}catch(e){}
+  if(engine()==="rec")hfGo(tok);else{try{HA.pause();}catch(e){}HF.loading=false;hfLoop(tok);}}
 function hfStart(){ // called straight from the Play tap
+  if(HF.held&&hfMine()){const p=HA.play();if(p&&p.catch)p.catch(()=>{HF.held=false;if(location.hash==="#audio")render();});return;}
   if(!HF.queue.length||HF.done||HF.i>=HF.queue.length){HF.queue=hfQueue();HF.i=0;HF.done=false;}
   if(!HF.queue.length){toast("Tick at least one list with sentences.");return;}
-  HF.playing=true;HF.token++;const tok=HF.token;hfLock();render();hfLoop(tok);}
-function hfJump(d){if(!HF.queue.length)HF.queue=hfQueue();const was=HF.playing;hfStop();HF.done=false;
-  HF.i=Math.max(0,Math.min(HF.queue.length-1,HF.i+d));if(was){HF.playing=true;HF.token++;const tok=HF.token;hfLock();render();hfLoop(tok);}else render();}
-function hfNow(){const el=document.getElementById("hfnow");if(!el)return;el.innerHTML=hfNowHTML();const pos=document.getElementById("hfpos");if(pos)pos.textContent=hfPosText();}
+  HF.r=1;hfRun();render();}
+function hfJump(d){if(!HF.queue.length)HF.queue=hfQueue();const n=HF.queue.length;if(!n)return;const was=HF.playing||HF.held,lp=hfSet().loop;HF.done=false;
+  HF.i=lp==="off"?Math.max(0,Math.min(n-1,HF.i+d)):(HF.i+d+n)%n;if(lp==="one")HF.r=1;
+  if(was)hfRun();else hfStop();if(location.hash==="#audio")render();}
+function hfEdit(requeue){ // a setting changed: when it is playing, go on from the same sentence with the new setting
+  if(!HF.playing){HF.held=false;if(HF.done)HF.i=0;HF.done=false;if(requeue){HF.queue=hfQueue();HF.i=0;}render();return;}
+  render();HF.rq=HF.rq||requeue;clearTimeout(HF.et);HF.et=setTimeout(()=>{if(!HF.playing)return;
+    if(HF.rq){HF.rq=false;const id=HF.queue[HF.i],q=hfQueue();HF.queue=q;HF.i=Math.max(0,q.indexOf(id));if(!q.length){hfStop();if(location.hash==="#audio")render();return;}}
+    HF.r=1;hfRun();if(location.hash==="#audio")render();},900);}
+function hfNow(){if(HF.playing)hfSession();const el=document.getElementById("hfnow");if(!el)return;el.innerHTML=hfNowHTML();const pos=document.getElementById("hfpos");if(pos)pos.textContent=hfPosText();}
 function hfPosText(){return HF.queue.length?`${Math.min(HF.i+1,HF.queue.length)} / ${HF.queue.length}`:"0 / 0";}
 function hfNowHTML(){
   if(HF.done)return `<div class="hfdone">✓ Finished the list</div><div class="small muted">Tap Play to hear it again, or choose new lists.</div>`;
   const id=HF.queue[HF.i];if(!id)return `<div class="small muted">Choose your lists, then tap Play.</div>`;
-  const it=ALL[id];return `<div class="small muted">Now · ${esc(lname(it.lesson))}</div><div class="en" style="font-size:1.2rem;font-weight:800">${esc(it.en)}</div><div class="py">${pyHTML(it.py)}</div><div class="zhnow">${esc(it.zh)}</div>`;}
+  const it=ALL[id],lp=hfSet().loop;return `<div class="small muted">${HF.loading?"Getting the voices ready…":"Now · "+esc(lname(it.lesson))}${HF.playing&&lp!=="off"?` · <b>🔁 ${lp==="one"?"Time":"Round"} ${HF.r}</b>`:HF.held?" · Paused":""}</div><div class="en" style="font-size:1.2rem;font-weight:800">${esc(it.en)}</div><div class="py">${pyHTML(it.py)}</div><div class="zhnow">${esc(it.zh)}</div>`;}
 function renderAudio(){
   const st=hfSet();const opts=hfOpts();const q=hfQueue();const mins=Math.max(1,Math.round(hfSecs(q.length)/60));
   if(!HF.playing&&!HF.done&&HF.i===0)HF.queue=q;
   return `<div class="topbar"><button class="btn" style="min-height:44px;padding:8px 12px" onclick="App.go('extras')">← Tools</button><h1 style="margin:0">🎧 Hands-free</h1><span></span></div><div class="stack">
-  <div class="card"><p class="small">For the BTS, walking or cleaning the bar. For each sentence you hear: <b>English</b> → a pause (say it in Chinese out loud) → the <b>Chinese answer 2 times</b>.</p>
-   <p class="small muted">📱 Keep this page open. Some phones stop audio when the screen locks.</p></div>
+  <div class="card"><p class="small">For the BTS, walking or cleaning the bar. For each sentence you hear: <b>English</b> → a pause (say it in Chinese out loud) → the <b>Chinese answer 2 times</b>. Tap Play once. It repeats until you tap Stop.</p>
+   <p class="small muted">📱 ${engine()==="rec"?"You can lock the screen. The voice should keep playing. If it stops on your phone, keep this page open.":"Keep this page open. This voice stops when the screen locks. The recorded voice (in Options) can keep playing."}</p></div>
   <div class="card" id="hfnow" aria-live="polite">${hfNowHTML()}</div>
-  <div class="card"><div class="row" style="justify-content:space-between"><b id="hfpos" style="font-size:1.3rem;font-variant-numeric:tabular-nums">${hfPosText()}</b><span class="small muted">${engine()==="claude"?"Claude voice":"Device voice"}</span></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><b id="hfpos" style="font-size:1.3rem;font-variant-numeric:tabular-nums">${hfPosText()}</b><span class="small muted">${engine()==="claude"?"Claude voice":engine()==="rec"?"Recorded voice":"Device voice"}</span></div>
    <div class="grid3"><button class="btn" onclick="App.hfPrev()" aria-label="Previous">⏮ Prev</button>${HF.playing?'<button class="btn bad" onclick="App.hfStop()">⏹ Stop</button>':'<button class="btn main" onclick="App.hfPlay()">▶ Play</button>'}<button class="btn" onclick="App.hfNext()" aria-label="Next">Next ⏭</button></div>
+   <div class="small"><b>🔁 Repeat:</b></div><div class="grid3">${[["list","Whole list"],["one","One sentence"],["off","Off"]].map(([k,t])=>`<button class="btn ${st.loop===k?"main":""}" aria-pressed="${st.loop===k}" onclick="App.hfRepeat('${k}')">${t}</button>`).join("")}</div>
    <div class="small"><b>Pause to speak:</b></div><div class="grid3">${[2,3,5].map(s=>`<button class="btn ${st.pause===s?"main":""}" onclick="App.hfPause(${s})">${s}s</button>`).join("")}</div>
    <div class="small"><b>Chinese speed:</b></div><div class="row"><button class="btn ${!st.slow?"main":""}" style="flex:1" onclick="App.hfSlow(false)">Normal</button><button class="btn ${st.slow?"main":""}" style="flex:1" onclick="App.hfSlow(true)">Slow</button></div></div>
   <div class="card"><h3>What to play</h3>
    <div class="row"><button class="btn" style="flex:1" onclick="App.hfAll()">All lessons</button><button class="btn" style="flex:1" onclick="App.hfClear()">Clear</button></div>
    <div class="stack" style="gap:6px">${opts.map(o=>`<label class="chk"><input type="checkbox" ${st.sel.includes(o.key)?"checked":""} onchange="App.hfTick('${o.key}',this.checked)"><span>${esc(o.label)}</span><span class="small muted">${o.ids.length}</span></label>`).join("")}</div>
    <label class="chk"><input type="checkbox" ${st.shuffle?"checked":""} onchange="App.hfShuffle(this.checked)"><span><b>Shuffle</b> (mix the lessons)</span><span></span></label>
-   <div class="hftotal"><b>${q.length}</b> sentences · about <b>${q.length?mins:0}</b> min</div>
+   <div class="hftotal"><b>${q.length}</b> sentences · about <b>${q.length?mins:0}</b> min${st.loop==="list"?" each round":""}</div>
    <p class="small muted">🔒 = not unlocked yet. You can still listen to it here, to prepare your ears.</p></div></div>`;}
 
 function allAudioTexts(){const out=new Map();
@@ -1953,12 +2035,14 @@ const App={
  hfStop(){hfStop();render();},
  hfPrev(){hfJump(-1);},
  hfNext(){hfJump(1);},
- hfPause(n){hfSet().pause=n;save();render();},
+ hfPause(n){hfSet().pause=n;save();hfEdit();},
+ hfRepeat(k){hfSet().loop=k;save();hfEdit();},
+ hfLesson(lid){hfStop();const st=hfSet();st.sel=[lid];if(st.loop==="off")st.loop="list";save();HF.queue=hfQueue();HF.i=0;HF.done=false;if(HF.queue.length)hfStart();App.go("audio");},
  hfSlow(b){hfSet().slow=b;save();render();},
- hfShuffle(b){hfSet().shuffle=b;save();if(!HF.playing){HF.queue=hfQueue();HF.i=0;HF.done=false;}render();},
- hfTick(k,on){const st=hfSet();st.sel=st.sel.filter(x=>x!==k);if(on)st.sel.push(k);save();if(!HF.playing){HF.queue=hfQueue();HF.i=0;HF.done=false;}render();},
- hfAll(){const st=hfSet();st.sel=uniq([...st.sel.filter(x=>x==="review"),...ORDER]);save();if(!HF.playing){HF.queue=hfQueue();HF.i=0;HF.done=false;}render();},
- hfClear(){hfSet().sel=[];save();if(!HF.playing){HF.queue=[];HF.i=0;HF.done=false;}render();},
+ hfShuffle(b){hfSet().shuffle=b;save();hfEdit(true);},
+ hfTick(k,on){const st=hfSet();st.sel=st.sel.filter(x=>x!==k);if(on)st.sel.push(k);save();hfEdit(true);},
+ hfAll(){const st=hfSet();st.sel=uniq([...st.sel.filter(x=>x==="review"),...ORDER]);save();hfEdit(true);},
+ hfClear(){hfSet().sel=[];save();hfEdit(true);},
  ctVoice(v){S.ctVoice=v;save();render();speak("欢迎光临!你们想喝点什么?");},
  phoneVoice(n){S.phoneVoice=n;save();speak("欢迎光临!你们想喝点什么?");},
  speed(d){S.rate=Math.min(1.3,Math.max(0.7,Math.round((S.rate+d)*10)/10));save();render();},
@@ -1977,7 +2061,7 @@ window.App=App;
 Object.assign(App,PYAPP);
 {const _c=App.choose;App.choose=k=>{const it=EX&&EX.items[EX.i];const was=!EX||EX.answered;_c(k);if(it&&it.pk&&!was&&EX){pyStat(it.pk,EX.chosen===it.ans);save();}};
  const _s=App.self;App.self=r=>{const it=EX&&EX.items[EX.i];if(it&&it.t==="pyread")pyStat(it.pk,r==="ok");_s(r);};}
-window.addEventListener("hashchange",()=>{EX=null;if(location.hash!=="#audio"&&HF.playing)hfStop();render();});
+window.addEventListener("hashchange",()=>{EX=null;if(location.hash!=="#audio"&&(HF.playing||HF.held))hfStop();render();});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("lessonrow"))e.target.click();});
 /* start an exercise with auto-play of its first audio (inside the tap) */
 ["startEx","startTest","startUnitTest","startFinal","startReview","startExtra","startStarred","startFrames"].forEach(n=>{const f=App[n];App[n]=(...a)=>{f(...a);autoPlay();};});
