@@ -438,6 +438,31 @@ h3{font-size:1.08rem;font-weight:750}
 body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 #toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 @media (display-mode:standalone){html,body{overscroll-behavior-y:none}body{-webkit-user-select:none;user-select:none}textarea,input{-webkit-user-select:text;user-select:text}}
+/* ===== Pinyin course ===== */
+.pycon{flex:none;display:block}.pygl{stroke:var(--line);stroke-width:1}.pyln{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.pychips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pychip{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:0;min-width:84px;min-height:56px;text-align:left}
+.pychip:active,.pyt:active,.pypc:active{transform:scale(.97)}
+.pytwin{padding:4px 0;border-top:1px solid var(--line)}.pytwin:first-of-type{border-top:0}
+.pyparts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.pyparts>div{display:flex;flex-direction:column;align-items:center;background:var(--bg);border-radius:10px;padding:6px 10px;min-width:56px}
+.pystat{display:flex;align-items:center;gap:8px}
+.pybur{background:var(--bg);border-radius:10px;padding:8px 10px}
+.pyrow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.pyini{width:34px;flex:none;font-weight:800;font-size:1.2rem;color:var(--seal);text-align:center;padding-top:4px}
+.pycells{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
+.pycell{background:var(--bg);border-radius:10px;padding:4px 6px}.pyb{font-size:.72rem;color:var(--muted);font-weight:700;padding-left:2px}
+.pyts{display:flex;gap:4px;flex-wrap:wrap}
+.pyt{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 7px;font-weight:700;font-size:1rem;display:flex;flex-direction:column;align-items:center;line-height:1.2;min-width:44px;min-height:44px;justify-content:center}
+.pyt small{font-size:.75rem;font-weight:400}
+.pyptw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pypt{border-collapse:separate;border-spacing:4px;min-width:560px;width:100%}
+.pypt th{font-size:.78rem;padding:2px 4px;text-align:center}
+.pypt td{vertical-align:top}
+.pypc{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px;width:100%;min-height:72px;display:flex;flex-direction:column;align-items:center;gap:0;text-align:center}
+.pypc .py{font-size:1rem}
+.pyin{font:inherit;font-size:1.3rem;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:100%}
+.pykeys .btn{min-height:44px;padding:8px 12px;flex:1}
+.exbtn:disabled{opacity:.5;cursor:default}
 </style>
 </head>
 <body>
@@ -1140,6 +1165,7 @@ function render(){
   else if(h==="options")app.innerHTML=renderOptions();
   else if(h==="extras")app.innerHTML=renderExtras();
   else if(h==="audio"){app.innerHTML=renderAudio();cur="extras";}
+  else if(pyRoute(h)){app.innerHTML=renderPY(h);cur="extras";}
   else{app.innerHTML=renderHome();cur="home";}
   document.getElementById("nav").innerHTML=navHTML(cur);
 }
@@ -1168,6 +1194,7 @@ function renderHome(){
   return `<div class="topbar"><div><h1>Chinese 80/20</h1><div class="small muted">🔥 ${streakNow()} day streak · <span class="sync">${esc(SYNC)}</span></div></div><div class="row"><button class="btn" style="min-height:44px;padding:8px 12px" onclick="App.go('howto')" aria-label="How to use">❓</button>${charsBtn()}</div></div>
   <div class="stack">${hero}${hfSug}${tabs}${cont}<h2 style="margin-top:6px">${esc(C.name)} units</h2>${units}
   ${final}
+  ${pyHomeCard()}
   <div class="card"><h3>🧰 Tools</h3><p class="small">🎧 Hands-free audio, the 6 core frames with swap drills, the tone rules, and your Pingo AI prompts.</p><button class="btn full" onclick="App.go('extras')">Open tools</button></div></div>`;
 }
 function exList(Ls){
@@ -1241,6 +1268,7 @@ function renderNotes(){const ids=Object.keys(S.notes).filter(id=>S.notes[id]&&S.
   return `<div class="topbar"><h1>📝 My notes</h1>${charsBtn()}</div><div class="stack">${ids.length?ids.map(id=>{const s=ALL[id];return `<div class="card">${sentLine(s.py,s.zh,s.en)}<div class="panel" style="white-space:pre-wrap">${esc(S.notes[id])}</div><button class="btn" onclick="App.go('lesson-${s.lesson}')">Open lesson</button></div>`;}).join(""):'<div class="card"><p>No notes yet.</p><p class="small muted">Open a lesson → 📋 Sentences → tap 📝 on any sentence. Write in English, Burmese, or both.</p></div>'}</div>`;}
 function renderExtras(){
   return `<div class="topbar"><h1>🧰 Tools</h1>${charsBtn()}</div><div class="stack">
+  ${pyToolsCard()}
   <div class="card"><h2>🎧 Hands-free audio</h2><p class="small">Practice without looking: English → you say it in Chinese → the Chinese answer 2 times. For the BTS, walking or cleaning the bar.</p><button class="btn main full" onclick="App.go('audio')">Open hands-free audio</button></div>
   <div class="card"><h2>The 6 core frames</h2><p class="small">One frame + one swap word = many sentences. Learn the frame once, then change the slot.</p><button class="btn main full" onclick="App.startFrames()">🗣 Frames drill (all 6)</button></div>
   ${FRAMES.map((f,i)=>`<div class="card"><div class="small muted">Frame ${i+1}</div><div class="py">${pyHTML(f.py)}</div><div class="zh">${esc(f.zh)}</div><div class="en">${esc(f.en)}</div><p class="small muted">${esc(f.note)}</p>${f.items.map(x=>sentLine(x[0],x[1],x[2])).join("")}</div>`).join("")}
@@ -1448,6 +1476,8 @@ function renderEx(){
      <div class="row">${it.order.map(k=>`<button class="pc ${it.built.includes(k)?"used":""}" ${it.built.includes(k)||EX.answered?"disabled":""} onclick="App.piece(${k})">${esc(it.pieces[k])}</button>`).join("")}</div>
      ${EX.answered?feedback(EX.correct,it):`<button class="btn main full" ${it.built.length===it.pieces.length?"":"disabled"} onclick="App.checkPuzzle()">Check</button>`}</div>`;
   }
+  else if(it.t==="pytype")body=pyTypeHTML(it);
+  else if(it.t==="pyread")body=pyReadHTML(it);
   return exHead()+body;
 }
 function afterEx(){if(!EX||EX.i>=EX.items.length)return;const it=EX.items[EX.i];
@@ -1456,7 +1486,8 @@ function afterEx(){if(!EX||EX.i>=EX.items.length)return;const it=EX.items[EX.i];
 }
 function autoPlay(){if(!EX||EX.i>=EX.items.length)return;const it=EX.items[EX.i];
   if(it.t==="mc"&&it.audio&&!EX.answered)speak(it.audio,it.fast?"fast":undefined);
-  else if(it.t==="gline")speak(it.zh);}
+  else if(it.t==="gline")speak(it.zh);
+  else if(it.t==="pytype"&&!EX.answered)speak(it.audio);}
 function renderDone(){const res=EX.res;const tot=res.length;const sc=res.reduce((a,r)=>a+r.s,0);const pct=tot?Math.round(100*sc/tot):0;
   const missed=uniq(res.filter(r=>r.s<1&&r.sid&&ALL[r.sid]).map(r=>r.sid));
   let head=`<h2>Done!</h2>${tot?`<p style="font-size:1.4rem;font-weight:800">${pct}%</p>`:""}`;
@@ -1465,8 +1496,10 @@ function renderDone(){const res=EX.res;const tot=res.length;const sc=res.reduce(
   if(EX.mode==="review")head=`<h2>Review done ✓</h2><p>${res.filter(r=>r.s===1).length} OK · ${res.filter(r=>r.s===0.5).length} slow · ${res.filter(r=>r.s===0).length} blank</p>`;
   const pass=EX.mode!=="test"||pct>=80;
   return `<div class="card done${pass?" pass":""}">${head}${missed.length?`<h3>Sentences to practice</h3>${missed.map(id=>sentLine(ALL[id].py,ALL[id].zh,ALL[id].en)).join("")}<p class="small muted">They are in your ⭐ list now.</p>`:""}
+   ${EX.doneExtra?EX.doneExtra():""}
    <div class="row"><button class="btn main" onclick="App.again()">Do it again</button><button class="btn" onclick="App.quit()">Back</button></div></div>`;}
 function finishSave(){if(EX.saved)return;EX.saved=true;const res=EX.res;const tot=res.length;const pct=tot?Math.round(100*res.reduce((a,r)=>a+r.s,0)/tot):0;
+  if(EX.onDone)EX.onDone(pct);
   if(EX.kind==="learn")markLearned(EX.lid);
   if(EX.lid&&EX.mode!=="test"){L(EX.lid).done[EX.kind]=today();touch();save();}
   if(EX.mode==="test"&&EX.lid){const st=L(EX.lid);st.tests.push({date:today(),score:pct});st.best=Math.max(st.best||0,pct);if(pct>=80)st.passed=true;save();}
@@ -1572,6 +1605,317 @@ function allAudioTexts(){const out=new Map();
 
 /* ======================= ACTIONS ======================= */
 let noteTimer=null;
+/* PINYIN_START */
+/* ======================= PINYIN COURSE + PRACTICE ======================= */
+/* Pinyin lessons (12), tap chart, tone-pair chart and drills. Every sound uses the recorded voice.
+   Sound bank: single characters and 2-syllable words from the course whose recording reads the same pinyin
+   (checked with a pinyin dictionary when the site was built; characters with two readings are left out). */
+const PYV=new Set(["a","ai","an","ang","ao","ba","bai","ban","bang","bao","bei","ben","beng","bi","bian","biao","bie","bin","bing","bo","bu","ca","cai","can","cang","cao","ce","cen","ceng","cha","chai","chan","chang","chao","che","chen","cheng","chi","chong","chou","chu","chua","chuai","chuan","chuang","chui","chun","chuo","ci","cong","cou","cu","cuan","cui","cun","cuo","da","dai","dan","dang","dao","de","dei","deng","di","dian","diao","die","ding","diu","dong","dou","du","duan","dui","dun","duo","e","en","er","fa","fan","fang","fei","fen","feng","fo","fou","fu","ga","gai","gan","gang","gao","ge","gei","gen","geng","gong","gou","gu","gua","guai","guan","guang","gui","gun","guo","ha","hai","han","hang","hao","he","hei","hen","heng","hong","hou","hu","hua","huai","huan","huang","hui","hun","huo","ji","jia","jian","jiang","jiao","jie","jin","jing","jiong","jiu","ju","juan","jue","jun","ka","kai","kan","kang","kao","ke","ken","keng","kong","kou","ku","kua","kuai","kuan","kuang","kui","kun","kuo","la","lai","lan","lang","lao","le","lei","leng","li","lian","liang","liao","lie","lin","ling","liu","long","lou","lu","luan","lun","luo","lü","lüe","ma","mai","man","mang","mao","me","mei","men","meng","mi","mian","miao","mie","min","ming","miu","mo","mou","mu","na","nai","nan","nang","nao","ne","nei","nen","neng","ni","nian","niang","niao","nie","nin","ning","niu","nong","nu","nuan","nuo","nü","nüe","ou","pa","pai","pan","pang","pao","pei","pen","peng","pi","pian","piao","pie","pin","ping","po","pu","qi","qia","qian","qiang","qiao","qie","qin","qing","qiong","qiu","qu","quan","que","qun","ran","rang","rao","re","ren","reng","ri","rong","rou","ru","ruan","rui","run","ruo","sa","sai","san","sang","sao","se","sen","seng","sha","shai","shan","shang","shao","she","shei","shen","sheng","shi","shou","shu","shua","shuai","shuan","shuang","shui","shun","shuo","si","song","sou","su","suan","sui","sun","suo","ta","tai","tan","tang","tao","te","teng","ti","tian","tiao","tie","ting","tong","tou","tu","tuan","tui","tun","tuo","wa","wai","wan","wang","wei","wen","weng","wo","wu","xi","xia","xian","xiang","xiao","xie","xin","xing","xiong","xiu","xu","xuan","xue","xun","ya","yan","yang","yao","ye","yi","yin","ying","yong","you","yu","yuan","yue","yun","za","zai","zan","zang","zao","ze","zen","zeng","zha","zhai","zhan","zhang","zhao","zhe","zhei","zhen","zheng","zhi","zhong","zhou","zhu","zhua","zhuai","zhuan","zhuang","zhui","zhun","zhuo","zi","zong","zou","zu","zuan","zui","zun","zuo"]),PYB1R=[["位","wèi","polite counting word for people"],["请","qǐng","please"],["坐","zuò","sit"],["这","zhè","this"],["是","shì","is"],["想","xiǎng","would like"],["喝","hē","drink"],["点","diǎn","o'clock"],["来","lái","come"],["稍","shāo","a little, briefly"],["等","děng","wait"],["你","nǐ","you"],["有","yǒu","have"],["叫","jiào","call"],["要","yào","want"],["十","shí","ten"],["半","bàn","half"],["我","wǒ","I"],["就","jiù","then"],["杯","bēi","glass"],["再","zài","again"],["也","yě","also"],["很","hěn","very"],["甜","tián","sweet"],["烈","liè","strong"],["加","jiā","add"],["冰","bīng","ice"],["换","huàn","change"],["热","rè","hot"],["配","pèi","go with, pair with"],["最","zuì","most"],["高","gāo","high"],["糖","táng","sugar"],["顺","shùn","smooth"],["苦","kǔ","bitter"],["做","zuò","make"],["用","yòng","use"],["先","xiān","first"],["酒","jiǔ","drink"],["放","fàng","put"],["慢","màn","slow"],["年","nián","years"],["对","duì","to"],["少","shǎo","less"],["卖","mài","sell"],["完","wán","finish"],["久","jiǔ","a long time"],["多","duō","many"],["水","shuǐ","water"],["从","cóng","from"],["太","tài","too"],["真","zhēn","really"],["去","qù","go"],["问","wèn","ask"],["钱","qián","money"],["淡","dàn","light"],["听","tīng","listen"],["说","shuō","speak"],["看","kàn","see"],["会","huì","will"],["查","chá","look up"],["住","zhù","live"],["在","zài","at"],["玩","wán","have fun"],["学","xué","learn"],["好","hǎo","good"],["忙","máng","busy"],["带","dài","bring"],["铢","zhū","baht"],["付","fù","pay"],["算","suàn","calculate"],["试","shì","try"],["选","xuǎn","choose"],["别","bié","don't"],["能","néng","can"],["开","kāi","opens"],["帮","bāng","help"],["拍","pāi","take"],["照","zhào","photo"],["嗨","hāi","hi"],["您","nín","you"],["贵","guì","expensive"],["姓","xìng","surname"],["人","rén","person"],["他","tā","he"],["哪","nǎ","which"],["国","guó","country"],["写","xiě","do"],["字","zì","words"],["懂","dǒng","understand"],["买","mǎi","buy"],["鞋","xié","shoes"],["两","liǎng","two"],["二","èr","twenty"],["找","zhǎo","give"],["号","hào","date"],["五","wǔ","five"],["分","fēn","points"],["吃","chī","eat"],["辣","là","spicy"],["茶","chá","tea"],["饿","è","hungry"],["碗","wǎn","bowls"],["菜","cài","dish"],["给","gěi","to"],["饱","bǎo","full"],["快","kuài","almost"],["到","dào","arrive"],["停","tíng","stop"],["发","fā","send"],["站","zhàn","station"],["离","lí","from"],["远","yuǎn","far"],["走","zǒu","walk"],["近","jìn","near"],["往","wǎng","toward"],["前","qián","front"],["头","tóu","head"],["疼","téng","hurt"],["药","yào","medicine"],["丢","diū","lose"],["三","sān","three"],["次","cì","times"],["没","méi","not"],["睡","shuì","sleep"],["刚","gāng","just"],["见","jiàn","meet"],["跟","gēn","with"],["累","lèi","tired"],["月","yuè","month"],["四","sì","four"],["天","tiān","days"],["怕","pà","afraid of"],["店","diàn","shop"],["比","bǐ","than"],["难","nán","difficult"],["车","chē","car"],["挺","tǐng","quite"],["吵","chǎo","noisy"],["冷","lěng","cold"],["像","xiàng","like"],["更","gèng","even more"],["伞","sǎn","umbrella"],["雨","yǔ","rain"],["大","dà","big"],["电","diàn","power"],["饭","fàn","meal"],["接","jiē","pick up"],["打","dǎ","make"],["扫","sǎo","scan"],["事","shì","thing"],["陪","péi","go with"],["才","cái","only then"],["又","yòu","again"],["八","bā","eight"],["晚","wǎn","late"],["忘","wàng","forget"],["早","zǎo","early"],["让","ràng","let"],["进","jìn","come in"],["坏","huài","broken"],["够","gòu","enough"],["拿","ná","take"],["送","sòng","deliver"],["渴","kě","thirsty"],["里","lǐ","in"],["祝","zhù","wish"],["唱","chàng","sing"],["岁","suì","years old"],["爸","bà","dad"],["妈","mā","mom"],["小","xiǎo","down"],["上","shàng","on"],["新","xīn","new"],["借","jiè","borrow"],["短","duǎn","short"],["瘦","shòu","thin"],["胖","pàng","fat"],["脸","liǎn","face"],["红","hóng","red"],["姜","jiāng","ginger"],["浓","nóng","strong"],["醉","zuì","drunk"],["九","jiǔ","nine"],["关","guān","turn"],["酷","kù","cool"],["爱","ài","love"],["老","lǎo","old"],["哭","kū","cry"],["笑","xiào","smile"],["嘿","hēi","hey"],["哎","āi","oh"],["猜","cāi","guess"],["信","xìn","believe"],["讲","jiǎng","speak"],["掉","diào","fell"],["百","bǎi","hundred"],["包","bāo","bag"],["它","tā","it"],["弄","nòng","make"],["搞","gǎo","doing"],["过","guò","cross"],["低","dī","low"],["她","tā","her"],["被","bèi","by"],["出","chū","go out of"],["门","mén","the door"],["南","nán","south"],["西","xī","west"],["向","xiàng","toward"],["下","xià","get"],["按","àn","press"],["船","chuán","a boat"],["拉","lā","pulling"],["鱼","yú","fish"],["块","kuài","yuan"],["黑","hēi","black"],["蓝","lán","blue"],["绿","lǜ","green"],["黄","huáng","yellow"],["零","líng","zero"],["元","yuán","yuan"],["穿","chuān","wear"],["阴","yīn","cloudy"],["晴","qíng","sunny"],["腿","tuǐ","leg"],["脚","jiǎo","foot"],["云","yún","clouds"],["刮","guā","blowing"],["风","fēng","wind"],["河","hé","the river"],["树","shù","trees"],["草","cǎo","grass"],["鸟","niǎo","birds"],["狗","gǒu","dog"],["猫","māo","cats"],["踢","tī","kick"],["球","qiú","ball"],["读","dú","read"],["课","kè","class"],["书","shū","books"],["白","bái","white"],["矮","ǎi","short"],["骑","qí","ride"],["层","céng","floor"],["灯","dēng","the light"],["使","shǐ","makes"],["段","duàn","period of"],["角","jiǎo","jiao"]],PYB2R=[["欢迎","huān yíng","welcome"],["光临","guāng lín","your visit"],["酒单","jiǔ dān","drinks menu"],["你们","nǐ men","you"],["什么","shén me","what"],["好的","hǎo de","OK"],["马上","mǎ shàng","right away"],["预订","yù dìng","reservation, booking"],["现在","xiàn zài","now"],["没有","méi yǒu","don't have"],["位子","wèi zi","seat"],["分钟","fēn zhōng","minutes"],["可以","kě yǐ","can"],["吧台","bā tái","bar counter"],["最后","zuì hòu","last"],["点单","diǎn dān","ordering"],["十二","shí èr","twelve"],["今天","jīn tiān","today"],["优惠","yōu huì","promotion, discount"],["抽烟","chōu yān","smoke"],["帮你","bāng nǐ","for you"],["路上","lù shàng","on the road"],["小心","xiǎo xīn","be careful"],["别的","bié de","other"],["这些","zhè xiē","these"],["两杯","liǎng bēi","two glasses"],["啤酒","pí jiǔ","beer"],["冰的","bīng de","a cold one"],["小吃","xiǎo chī","snacks"],["对吗","duì ma","right?"],["两瓶","liǎng píng","two bottles"],["味道","wèi dào","taste"],["甜的","tián de","sweet ones"],["酸的","suān de","sour ones"],["推荐","tuī jiàn","recommend"],["这杯","zhè bēi","this one"],["清爽","qīng shuǎng","refreshing"],["比较","bǐ jiào","fairly"],["里面","lǐ miàn","in it"],["柠檬","níng méng","lemon"],["天气","tiān qì","weather"],["容易","róng yì","easy"],["入口","rù kǒu","to drink"],["这个","zhè ge","this"],["很好","hěn hǎo","very good"],["这是","zhè shì","this is"],["今晚","jīn wǎn","tonight"],["双份","shuāng fèn","double"],["想要","xiǎng yào","would like"],["单份","dān fèn","single"],["果香","guǒ xiāng","fruity aroma"],["后味","hòu wèi","aftertaste"],["有点","yǒu diǎn","a bit"],["给你","gěi nǐ","for you"],["招牌","zhāo pái","signature"],["橙子","chéng zi","orange"],["杯子","bēi zi","glass, cup"],["基酒","jī jiǔ","base spirit"],["金酒","jīn jiǔ","gin"],["经典","jīng diǎn","classic"],["来自","lái zì","comes from"],["古巴","gǔ bā","Cuba"],["历史","lì shǐ","history"],["水果","shuǐ guǒ","fruit"],["很多","hěn duō","many"],["客人","kè rén","guests"],["少冰","shǎo bīng","less ice"],["过敏","guò mǐn","allergic"],["太烈","tài liè","too strong"],["让你","ràng nǐ","made you"],["请你","qǐng nǐ","treat you"],["我们","wǒ men","we"],["两点","liǎng diǎn","two o'clock"],["关门","guān mén","close"],["中国","zhōng guó","China"],["花生","huā shēng","peanuts"],["买单","mǎi dān","pay the bill"],["问题","wèn tí","problem"],["重新","chóng xīn","again, from the start"],["经理","jīng lǐ","manager"],["很久","hěn jiǔ","a long time"],["账单","zhàng dān","bill"],["意思","yì si","meaning"],["是说","shì shuō","mean, are saying"],["手机","shǒu jī","phone"],["给我","gěi wǒ","to me"],["英文","yīng wén","English"],["曼谷","màn gǔ","Bangkok"],["旅游","lǚ yóu","travel, holiday"],["开心","kāi xīn","happy"],["餐厅","cān tīng","restaurant"],["中文","zhōng wén","Chinese"],["我的","wǒ de","my"],["回来","huí lái","come back"],["好久","hǎo jiǔ","a long time"],["记得","jì de","remember"],["会员","huì yuán","member"],["你的","nǐ de","your"],["那瓶","nà píng","that bottle"],["工作","gōng zuò","work"],["做了","zuò le","made"],["新的","xīn de","new one"],["八百","bā bǎi","800"],["五十","wǔ shí","50"],["现金","xiàn jīn","cash"],["刷卡","shuā kǎ","pay by card"],["扫码","sǎo mǎ","scan the QR code"],["找你","zhǎo nǐ","give back to you"],["下次","xià cì","next time"],["分开","fēn kāi","separately"],["价格","jià gé","price"],["已经","yǐ jīng","already"],["包括","bāo kuò","include"],["发票","fā piào","receipt"],["失败","shī bài","fail"],["输入","shū rù","enter, type in"],["密码","mì mǎ","the password"],["收据","shōu jù","receipt"],["小费","xiǎo fèi","tip"],["好喝","hǎo hē","tasty"],["随便","suí biàn","anything, up to you"],["帮我","bāng wǒ","for me"],["多少","duō shǎo","how much"],["几点","jǐ diǎn","what time"],["你好","nǐ hǎo","hello"],["高兴","gāo xìng","happy"],["哪个","nǎ ge","which"],["城市","chéng shì","city"],["再见","zài jiàn","goodbye"],["他们","tā men","they"],["怎么","zěn me","how"],["打字","dǎ zì","type"],["翻译","fān yì","translation"],["便宜","pián yi","cheap"],["颜色","yán sè","color"],["只有","zhǐ yǒu","only have"],["五百","wǔ bǎi","five hundred"],["泰铢","tài zhū","Thai baht"],["袋子","dài zi","bag"],["四百","sì bǎi","four hundred"],["两百","liǎng bǎi","two hundred"],["下午","xià wǔ","afternoon"],["四点","sì diǎn","four o'clock"],["六点","liù diǎn","six o'clock"],["上班","shàng bān","work"],["下班","xià bān","finish work"],["星期","xīng qī","week"],["明天","míng tiān","tomorrow"],["周末","zhōu mò","weekend"],["多久","duō jiǔ","how long"],["大概","dà gài","about"],["七点","qī diǎn","seven o'clock"],["小时","xiǎo shí","hour"],["开门","kāi mén","open"],["有空","yǒu kòng","free"],["昨天","zuó tiān","yesterday"],["点菜","diǎn cài","order"],["这里","zhè lǐ","here"],["好吃","hǎo chī","delicious"],["海鲜","hǎi xiān","seafood"],["微辣","wēi là","a little spicy"],["香菜","xiāng cài","coriander"],["米饭","mǐ fàn","rice"],["炒饭","chǎo fàn","fried rice"],["筷子","kuài zi","chopsticks"],["菜单","cài dān","the menu"],["打包","dǎ bāo","pack to go"],["结账","jié zhàng","pay the bill"],["转账","zhuǎn zhàng","bank transfer"],["带走","dài zǒu","take away"],["好了","hǎo le","is ready"],["三百","sān bǎi","three hundred"],["慢走","màn zǒu","take care"],["机场","jī chǎng","airport"],["地址","dì zhǐ","address"],["前面","qián miàn","up ahead"],["堵车","dǔ chē","traffic jam"],["门口","mén kǒu","door"],["定位","dìng wèi","location pin"],["哪里","nǎ lǐ","where"],["路口","lù kǒu","intersection"],["请问","qǐng wèn","excuse me"],["地铁","dì tiě","metro"],["附近","fù jìn","nearby"],["药店","yào diàn","pharmacy"],["银行","yín háng","bank"],["旁边","páng biān","next to"],["然后","rán hòu","then"],["左转","zuǒ zhuǎn","turn left"],["厕所","cè suǒ","toilet"],["楼上","lóu shàng","upstairs"],["对面","duì miàn","across the street"],["走路","zǒu lù","on foot"],["迷路","mí lù","get lost"],["右转","yòu zhuǎn","turn right"],["左边","zuǒ biān","left side"],["轻轨","qīng guǐ","skytrain"],["感冒","gǎn mào","cold"],["发烧","fā shāo","fever"],["需要","xū yào","need"],["医院","yī yuàn","hospital"],["帮忙","bāng máng","help"],["钱包","qián bāo","wallet"],["没事","méi shì","I'm fine"],["担心","dān xīn","worry"],["报警","bào jǐng","call the police"],["酒吧","jiǔ bā","bar"],["起床","qǐ chuáng","get up"],["吃饭","chī fàn","eat"],["昨晚","zuó wǎn","last night"],["经常","jīng cháng","often"],["电影","diàn yǐng","movie"],["夜市","yè shì","night market"],["回家","huí jiā","go home"],["睡觉","shuì jiào","sleep"],["火锅","huǒ guō","hot pot"],["烧烤","shāo kǎo","barbecue"],["有事","yǒu shì","have something on"],["改天","gǎi tiān","another day"],["这次","zhè cì","this time"],["请客","qǐng kè","treat"],["好啊","hǎo a","sure"],["还有","hái yǒu","also"],["见面","jiàn miàn","meet"],["真的","zhēn de","really"],["习惯","xí guàn","be used to"],["可惜","kě xī","a pity"],["加油","jiā yóu","you can do it"],["最近","zuì jìn","lately"],["好玩","hǎo wán","fun"],["泰国","tài guó","Thailand"],["以前","yǐ qián","before"],["生活","shēng huó","life"],["泰语","tài yǔ","Thai"],["打算","dǎ suàn","plan to"],["明年","míng nián","next year"],["回国","huí guó","go back to my country"],["回去","huí qù","go back"],["时间","shí jiān","time"],["出差","chū chāi","on a business trip"],["离开","lí kāi","leave"],["清迈","qīng mài","Chiang Mai"],["按摩","àn mó","massage"],["听说","tīng shuō","I heard"],["拍照","pāi zhào","take a photo"],["当然","dāng rán","of course"],["好多","hǎo duō","so many"],["好像","hǎo xiàng","seems"],["害怕","hài pà","scared"],["觉得","jué de","think"],["方便","fāng biàn","convenient"],["干净","gān jìng","clean"],["安静","ān jìng","quiet"],["其实","qí shí","actually"],["感觉","gǎn jué","feel"],["说话","shuō huà","talk"],["北京","běi jīng","Beijing"],["还好","hái hǎo","it's OK"],["多了","duō le","much more"],["好看","hǎo kàn","nice"],["可能","kě néng","maybe"],["因为","yīn wèi","because"],["下雨","xià yǔ","rain"],["所以","suǒ yǐ","so"],["但是","dàn shì","but"],["着急","zháo jí","in a hurry"],["应该","yīng gāi","should"],["医生","yī shēng","doctor"],["生病","shēng bìng","get sick"],["原来","yuán lái","oh, so"],["早起","zǎo qǐ","get up early"],["可是","kě shì","but"],["就是","jiù shì","exactly"],["信号","xìn hào","signal"],["刚才","gāng cái","just now"],["听到","tīng dào","hear"],["电话","diàn huà","the phone"],["充电","chōng diàn","charge it"],["刚刚","gāng gāng","just"],["吃完","chī wán","finish eating"],["收到","shōu dào","got it"],["开车","kāi chē","driving"],["微信","wēi xìn","WeChat"],["发给","fā gěi","send to"],["联系","lián xì","contact"],["看到","kàn dào","see"],["信息","xìn xī","message"],["找到","zhǎo dào","found"],["没空","méi kòng","busy"],["视频","shì pín","video"],["慢慢","màn màn","slowly"],["晚安","wǎn ān","good night"],["以后","yǐ hòu","after"],["出去","chū qù","go out"],["派对","pài duì","party"],["迟到","chí dào","be late"],["安排","ān pái","plans"],["大家","dà jiā","everyone"],["之前","zhī qián","before"],["之后","zhī hòu","after"],["抱歉","bào qiàn","sorry"],["打扰","dǎ rǎo","disturb"],["忘记","wàng jì","forget"],["最好","zuì hǎo","had better"],["算了","suàn le","forget it"],["好吧","hǎo ba","OK then"],["打车","dǎ chē","take a taxi"],["司机","sī jī","the driver"],["那边","nà biān","over there"],["直走","zhí zǒu","go straight"],["楼下","lóu xià","downstairs"],["外面","wài miàn","outside"],["进来","jìn lái","come in"],["过来","guò lái","come over"],["地图","dì tú","the map"],["安全","ān quán","safe"],["这边","zhè biān","this way"],["那里","nà lǐ","there"],["停车","tíng chē","stop the car"],["右边","yòu biān","the right"],["超市","chāo shì","the supermarket"],["商场","shāng chǎng","mall"],["老板","lǎo bǎn","boss"],["找钱","zhǎo qián","give change"],["外卖","wài mài","delivery"],["检查","jiǎn chá","check"],["常来","cháng lái","come often"],["卖完","mài wán","sold out"],["拿好","ná hǎo","hold well"],["果汁","guǒ zhī","juice"],["芒果","máng guǒ","mango"],["去冰","qù bīng","no ice"],["牛奶","niú nǎi","milk"],["口味","kǒu wèi","flavor"],["冰块","bīng kuài","the ice"],["蛋糕","dàn gāo","cake"],["打开","dǎ kāi","turn on"],["空调","kōng tiáo","air-con"],["冰箱","bīng xiāng","the fridge"],["可乐","kě lè","cola"],["青柠","qīng níng","lime"],["正常","zhèng cháng","normal"],["订位","dìng wèi","booked a table"],["打烊","dǎ yàng","close"],["开始","kāi shǐ","start"],["营业","yíng yè","open for business"],["生啤","shēng pí","draft beer"],["喝醉","hē zuì","drunk"],["各位","gè wèi","everyone"],["干杯","gān bēi","cheers"],["生日","shēng rì","birthday"],["快乐","kuài lè","happy"],["身体","shēn tǐ","body"],["健康","jiàn kāng","healthy"],["好好","hǎo hǎo","really"],["放松","fàng sōng","relax"],["随意","suí yì","drink as you like"],["帅哥","shuài gē","handsome"],["美女","měi nǚ","miss"],["如果","rú guǒ","if"],["办法","bàn fǎ","a way"],["放心","fàng xīn","don't worry"],["注意","zhù yì","pay attention to"],["突然","tū rán","suddenly"],["生气","shēng qì","angry"],["相信","xiāng xìn","believe"],["同意","tóng yì","agree"],["这样","zhè yàng","like this"],["别人","bié rén","other people"],["这么","zhè me","so"],["那么","nà me","so"],["介绍","jiè shào","introduce"],["飞机","fēi jī","plane"],["阿姨","ā yí","auntie"],["聊天","liáo tiān","chat"],["肯定","kěn dìng","must"],["上海","shàng hǎi","Shanghai"],["顺利","shùn lì","goes well"],["没错","méi cuò","that's right"],["酒店","jiǔ diàn","hotel"],["满意","mǎn yì","satisfied"],["弟弟","dì di","younger brother"],["二十","èr shí","twenty"],["家人","jiā rén","family"],["孩子","hái zi","kids"],["多大","duō dà","how old"],["小孩","xiǎo hái","kids"],["在家","zài jiā","at home"],["儿子","ér zi","son"],["女儿","nǚ ér","daughter"],["结婚","jié hūn","married"],["单身","dān shēn","single"],["老公","lǎo gōng","husband"],["那个","nà ge","that"],["女孩","nǚ hái","girl"],["男孩","nán hái","boy"],["公寓","gōng yù","apartment"],["房间","fáng jiān","room"],["房租","fáng zū","rent"],["搬家","bān jiā","move house"],["钥匙","yào shi","keys"],["邻居","lín jū","neighbor"],["宝贝","bǎo bèi","darling"],["夜班","yè bān","night shifts"],["同事","tóng shì","colleagues"],["加班","jiā bān","work overtime"],["存钱","cún qián","saving money"],["梦想","mèng xiǎng","dream"],["公司","gōng sī","company"],["珠宝","zhū bǎo","jewelry"],["签证","qiān zhèng","visa"],["努力","nǔ lì","hard"],["放假","fàng jià","am on holiday"],["工资","gōng zī","salary"],["运动","yùn dòng","sport"],["每天","měi tiān","every day"],["跑步","pǎo bù","running"],["学习","xué xí","study"],["总是","zǒng shì","always"],["游戏","yóu xì","games"],["大学","dà xué","university"],["学校","xué xiào","school"],["老师","lǎo shī","a teacher"],["锻炼","duàn liàn","work out"],["看书","kàn shū","reading"],["画画","huà huà","drawing"],["日子","rì zi","days"],["想家","xiǎng jiā","homesick"],["过年","guò nián","at New Year"],["照顾","zhào gù","look after"],["自己","zì jǐ","myself"],["上面","shàng miàn","on"],["下面","xià miàn","under"],["洗澡","xǐ zǎo","take a shower"],["打扫","dǎ sǎo","clean"],["香槟","xiāng bīn","champagne"],["菠萝","bō luó","pineapple"],["椰子","yē zi","coconut"],["蜂蜜","fēng mì","honey"],["精酿","jīng niàng","craft"],["西柚","xī yòu","grapefruit"],["雪碧","xuě bì","Sprite"],["糖浆","táng jiāng","syrup"],["烈酒","liè jiǔ","spirit"],["西瓜","xī guā","watermelon"],["白酒","bái jiǔ","baijiu"],["特别","tè bié","special"],["口感","kǒu gǎn","feel"],["酒量","jiǔ liàng","drinking"],["续杯","xù bēi","a refill"],["表演","biǎo yǎn","a show"],["厨房","chú fáng","the kitchen"],["音乐","yīn yuè","the music"],["常客","cháng kè","regular"],["上网","shàng wǎng","go online"],["桌子","zhuō zi","table"],["可爱","kě ài","cute"],["年轻","nián qīng","young"],["热情","rè qíng","warm"],["有名","yǒu míng","famous"],["游客","yóu kè","tourists"],["北方","běi fāng","northern"],["这位","zhè wèi","this"],["女士","nǚ shì","lady"],["红酒","hóng jiǔ","red wine"],["认真","rèn zhēn","carefully"],["小李","xiǎo lǐ","Xiao Li"],["爱好","ài hào","hobby"],["兴趣","xìng qù","interest"],["有趣","yǒu qù","funny"],["无聊","wú liáo","boring"],["讨厌","tǎo yàn","hate"],["值得","zhí de","worth"],["享受","xiǎng shòu","enjoy"],["非常","fēi cháng","very much"],["完美","wán měi","perfect"],["遇到","yù dào","ran into"],["紧张","jǐn zhāng","nervous"],["冷静","lěng jìng","calm"],["倒霉","dǎo méi","unlucky"],["幸运","xìng yùn","lucky"],["难过","nán guò","sad"],["可怕","kě pà","scary"],["关心","guān xīn","care about"],["人生","rén shēng","life"],["哈哈","hā hā","haha"],["拜托","bài tuō","please"],["道歉","dào qiàn","apologize"],["礼物","lǐ wù","gift"],["希望","xī wàng","hope"],["感谢","gǎn xiè","thank"],["节日","jié rì","holiday"],["声音","shēng yīn","voice"],["抖音","dǒu yīn","TikTok"],["理解","lǐ jiě","understand"],["解释","jiě shì","explain"],["记住","jì zhù","remember"],["打错","dǎ cuò","dialed wrong"],["好啦","hǎo la","OK OK"],["知道","zhī dào","know"],["去年","qù nián","last year"],["那天","nà tiān","that"],["糟糕","zāo gāo","oh no"],["本来","běn lái","at first"],["后来","hòu lái","then"],["喝酒","hē jiǔ","drink"],["结果","jié guǒ","in the end"],["终于","zhōng yú","finally"],["发生","fā shēng","happened"],["看见","kàn jiàn","saw"],["回到","huí dào","got back to"],["发现","fā xiàn","noticed"],["出现","chū xiàn","appeared"],["以为","yǐ wéi","thought"],["建议","jiàn yì","suggest"],["也许","yě xǔ","maybe"],["确定","què dìng","sure"],["考虑","kǎo lǜ","think about it"],["决定","jué dìng","decided"],["想法","xiǎng fǎ","idea"],["绝对","jué duì","definitely"],["完全","wán quán","completely"],["认为","rèn wéi","think"],["了解","liǎo jiě","know about"],["根本","gēn běn","at all"],["选择","xuǎn zé","to choose"],["虽然","suī rán","although"],["或者","huò zhě","or"],["只要","zhǐ yào","as long as"],["反正","fǎn zhèng","anyway"],["另外","lìng wài","also"],["原因","yuán yīn","reason"],["简单","jiǎn dān","simple"],["而且","ér qiě","and also"],["除了","chú le","besides"],["为了","wèi le","for"],["必须","bì xū","must"],["护照","hù zhào","passport"],["愿意","yuàn yì","are willing"],["重要","zhòng yào","important"],["情况","qíng kuàng","the situation"],["机会","jī huì","chance"],["所有","suǒ yǒu","all"],["那些","nà xiē","those"],["其他","qí tā","other"],["到处","dào chù","everywhere"],["只是","zhǐ shì","just"],["方法","fāng fǎ","ways"],["而已","ér yǐ","that's all"],["任何","rèn hé","any"],["人们","rén men","people"],["搞定","gǎo dìng","done"],["正在","zhèng zài","am now"],["准备","zhǔn bèi","preparing"],["处理","chǔ lǐ","handle it"],["解决","jiě jué","solve"],["要求","yāo qiú","requests"],["继续","jì xù","go on"],["完成","wán chéng","finished"],["变成","biàn chéng","turned into"],["从来","cóng lái","ever"],["很快","hěn kuài","soon"],["结束","jié shù","ends"],["多么","duō me","how"],["到底","dào dǐ","on earth"],["难道","nán dào","don't tell me"],["死了","sǐ le","to death"],["后面","hòu miàn","behind"],["中间","zhōng jiān","between"],["过去","guò qù","go over"],["出来","chū lái","come out"],["掉头","diào tóu","U-turn"],["直接","zhí jiē","directly"],["暹罗","xiān luó","Siam"],["马路","mǎ lù","the road"],["导航","dǎo háng","the map app"],["下来","xià lái","come down"],["海边","hǎi biān","beach"],["华欣","huá xīn","Hua Hin"],["游泳","yóu yǒng","swim"],["寺庙","sì miào","a temple"],["宵夜","xiāo yè","a late-night snack"],["鸡蛋","jī dàn","egg"],["中辣","zhōng là","medium spicy"],["特辣","tè là","extra spicy"],["薯条","shǔ tiáo","fries"],["饭馆","fàn guǎn","restaurant"],["羊肉","yáng ròu","lamb"],["面包","miàn bāo","bread"],["香蕉","xiāng jiāo","bananas"],["盘子","pán zi","plate"],["零钱","líng qián","small change"],["最低","zuì dī","lowest"],["至少","zhì shǎo","at least"],["排队","pái duì","queue"],["快递","kuài dì","parcel"],["八十","bā shí","eighty"],["商店","shāng diàn","shop"],["公斤","gōng jīn","kilo"],["咱们","zán men","we"],["跳舞","tiào wǔ","dancing"],["唱歌","chàng gē","singing"],["参加","cān jiā","go to"],["计划","jì huà","plans"],["约会","yuē huì","a date"],["提前","tí qián","early"],["上午","shàng wǔ","in the morning"],["中午","zhōng wǔ","at noon"],["大雨","dà yǔ","heavy rain"],["中暑","zhòng shǔ","heatstroke"],["蚊子","wén zi","mosquitoes"],["严重","yán zhòng","serious"],["危险","wēi xiǎn","dangerous"],["救命","jiù mìng","help"],["帮助","bāng zhù","help"],["老家","lǎo jiā","hometown"],["冬天","dōng tiān","in winter"],["下雪","xià xuě","snow"],["夏天","xià tiān","summer"],["季节","jì jié","season"],["春天","chūn tiān","spring"],["秋天","qiū tiān","autumn"],["太阳","tài yáng","the sun"],["公园","gōng yuán","the park"],["动物","dòng wù","animals"],["熊猫","xióng māo","pandas"],["花园","huā yuán","garden"],["比赛","bǐ sài","a game"],["爬山","pá shān","hiking"],["同学","tóng xué","classmate"],["汉语","hàn yǔ","Chinese"],["句子","jù zi","sentence"],["数学","shù xué","maths"],["考试","kǎo shì","exam"],["他的","tā de","his"],["成绩","chéng jì","grades"],["教室","jiào shì","the classroom"],["校长","xiào zhǎng","the head teacher"],["作业","zuò yè","homework"],["体育","tǐ yù","PE"],["黑板","hēi bǎn","the blackboard"],["铅笔","qiān bǐ","pencils"],["年级","nián jí","grade"],["复习","fù xí","review"],["练习","liàn xí","practise"],["词语","cí yǔ","word"],["字典","zì diǎn","the dictionary"],["回答","huí dá","to answer"],["电脑","diàn nǎo","a computer"],["男人","nán rén","man"],["衬衫","chèn shān","shirt"],["女人","nǚ rén","woman"],["她的","tā de","her"],["鼻子","bí zi","nose"],["眼镜","yǎn jìng","glasses"],["手表","shǒu biǎo","watch"],["帽子","mào zi","hat"],["裤子","kù zi","trousers"],["裙子","qún zi","skirts"],["经过","jīng guò","passed"],["街道","jiē dào","streets"],["宾馆","bīn guǎn","hotel"],["椅子","yǐ zi","chair"],["苹果","píng guǒ","apple"],["电视","diàn shì","TV"],["节目","jié mù","programme"],["新闻","xīn wén","the news"],["报纸","bào zhǐ","newspapers"],["举行","jǔ xíng","holds"],["会议","huì yì","meeting"],["国家","guó jiā","countries"],["世界","shì jiè","the world"],["文化","wén huà","culture"],["关于","guān yú","about"],["几乎","jī hū","almost"],["影响","yǐng xiǎng","affected"],["根据","gēn jù","according to"],["表示","biǎo shì","said"],["主要","zhǔ yào","mainly"],["变化","biàn huà","change"],["环境","huán jìng","surroundings"],["相同","xiāng tóng","are the same"],["作用","zuò yòng","effect"],["水平","shuǐ píng","level"],["提高","tí gāo","improved"],["极了","jí le","extremely"]];
+const PYINI=["zh","ch","sh","b","p","m","f","d","t","n","l","g","k","h","j","q","x","r","z","c","s","y","w"];
+function pyBase(s){let o="";for(const ch of String(s))o+=TM[ch]?TM[ch][0]:ch;return o;}
+function pySplit(b){for(const i of PYINI)if(b.startsWith(i)&&b.length>i.length)return [i,b.slice(i.length)];return ["",b];}
+function pyMark(b,t){if(!t)return b;const v=b.includes("a")?"a":b.includes("e")?"e":b.includes("ou")?"o":(b.match(/[iouü](?!.*[iouü])/)||[""])[0];
+  if(!v)return b;const k=b.lastIndexOf(v);return b.slice(0,k)+MK[v][t-1]+b.slice(k+1);}
+const PYB1=PYB1R.map(([zh,py,en])=>{const b=pyBase(py);const [ini,fin]=pySplit(b);return {zh,py,en,b,t:toneOf(py),ini,fin};});
+const PYB2=PYB2R.map(([zh,py,en])=>{const [a,c]=py.split(" ");return {zh,py,en,t1:toneOf(a),t2:toneOf(c)};});
+const PYZ={};PYB1.forEach(e=>{PYZ[e.zh]=e;});PYB2.forEach(e=>{if(!PYZ[e.zh])PYZ[e.zh]=e;});
+/* words for tone changes (一, 不 and 3+3): the pinyin shows the tone you SAY */
+const PYX=[["一共","yí gòng","in total"],["一下","yí xià","a moment"],["一定","yí dìng","surely"],["一点","yì diǎn","a little"],["一杯","yì bēi","one glass"],["一瓶","yì píng","one bottle"],["一起","yì qǐ","together"],
+  ["不是","bú shì","is not"],["不要","bú yào","don't want"],["不太","bú tài","not very"],["不用","bú yòng","no need"],["不会","bú huì","won't"],["不错","bú cuò","not bad"],["不能","bù néng","cannot"]];
+PYX.forEach(([zh,py,en])=>{PYZ[zh]={zh,py,en};});
+const TNAME=["light","1st","2nd","3rd","4th"];
+const PY_CI={b:["p","m"],p:["b","f"],m:["b","n"],f:["h","p"],d:["t","n"],t:["d","l"],n:["l","d"],l:["n","r"],g:["k","h"],k:["g","h"],h:["f","k"],
+  j:["q","zh","z"],q:["j","ch","c"],x:["sh","s","q"],zh:["z","j","ch"],ch:["c","q","zh"],sh:["s","x","r"],r:["l","sh"],z:["zh","c","j"],c:["ch","z","q"],s:["sh","x","c"]};
+const PY_CF={an:["ang","en"],ang:["an","eng"],en:["eng","an"],eng:["en","ong"],in:["ing","ian"],ing:["in","iang"],ian:["iang","in"],iang:["ian","ing"],uan:["uang","an"],uang:["uan","ang"],
+  ong:["eng","ou"],ai:["ei","ao"],ei:["ai","ui"],ao:["ou","ai"],ou:["uo","ao"],uo:["ou","o"],ui:["ei","iu"],iu:["ou","ui"],ie:["ei","ia"],ia:["ie","a"],iao:["iu","ao"],
+  a:["e","ai"],e:["a","ei"],i:["ie","ei"],u:["ou","ü"],"ü":["u","i"],un:["en","ong"],ue:["ie","ui"],o:["ou","uo"],uai:["ai","ui"],ua:["uo","a"],er:["e","a"]};
+
+/* ---------- lessons ---------- */
+const PYL=[
+ {id:"1",icon:"🎵",title:"The 4 tones",sub:"Tones first: they are part of every word",
+  why:"A tone is part of the word, like spelling. mǎi 买 is buy, mài 卖 is sell. Same sounds, other tone, other word. Guests forgive a small mistake in a sound. A wrong tone often makes a different word.",
+  bur:"Burmese has tones too, so your ear already knows that pitch can change meaning. Chinese tones move more: up, down and dip.",
+  sounds:[{s:"1st tone ā",tone:1,how:"High and flat. Hold one long note, like singing \"laaa\".",ex:["冰","他","杯"]},
+   {s:"2nd tone á",tone:2,how:"Rising, from the middle to high. Like asking \"Huh?\"",ex:["糖","茶","来"]},
+   {s:"3rd tone ǎ",tone:3,how:"Low. Go to the bottom of your voice. Alone it dips and comes up a little. Inside a sentence it usually just stays low.",ex:["酒","你","买"]},
+   {s:"4th tone à",tone:4,how:"Falling fast, from high to low. Strong and short, like saying \"No!\"",ex:["是","卖","慢"]},
+   {s:"Light tone a",tone:0,how:"Short and soft, with no melody of its own. It only comes after another syllable. No mark on top.",ex:["你们","什么","杯子"]}],
+  extra:{h:"Tone twins: same sounds, other tone",pairs:[["买","卖"],["酒","就"],["想","像"],["请","晴"]]},
+  drill:{k:"tone"}},
+ {id:"2",icon:"👄",title:"Lips and tongue tip",sub:"b p m f d t n l",
+  why:"Chinese b and p are both a \"p\" sound. The difference is AIR. p has a strong puff of air, b has none. d and t work the same way. Mix them up and 杯 bēi (glass) sounds like another word.",
+  bur:"Burmese works the same way. b is like ပ, p is like ဖ. d is like တ, t is like ထ.",
+  sounds:[{s:"b",how:"No puff of air. Like ပ. Softer than English b.",ex:["杯","冰","半"]},
+   {s:"p",how:"Strong puff of air. Like ဖ. Hold a tissue in front of your mouth: it should move.",ex:["配","怕","胖"]},
+   {s:"m",how:"Like English m.",ex:["慢","买","忙"]},
+   {s:"f",how:"Like English f. Top teeth on the lower lip.",ex:["放","付","饭"]},
+   {s:"d",how:"No puff of air. Like တ.",ex:["点","等","对"]},
+   {s:"t",how:"Strong puff of air. Like ထ.",ex:["甜","糖","太"]},
+   {s:"n",how:"Like English n. Tongue tip up behind the top teeth.",ex:["你","年","能"]},
+   {s:"l",how:"Like English l. Don't mix n and l: 你 nǐ (you), 里 lǐ (inside).",ex:["辣","冷","里"]}],
+  extra:{h:"Sound twins",pairs:[["杯","配"],["点","甜"],["等","疼"],["你","里"]]},
+  drill:{k:"ini",set:["b","p","m","f","d","t","n","l"]}},
+ {id:"3",icon:"🫢",title:"Back of the mouth",sub:"g k h",
+  why:"g and k are another air pair: g has no puff, k has a strong puff. h is rougher than English h.",
+  bur:"g is like က and k is like ခ.",
+  sounds:[{s:"g",how:"No puff of air. Like က.",ex:["高","贵","国"]},
+   {s:"k",how:"Strong puff of air. Like ခ.",ex:["苦","看","快"]},
+   {s:"h",how:"From the back of the throat, a little rough, like breathing on cold hands but stronger.",ex:["喝","很","换"]}],
+  drill:{k:"ini",set:["g","k","h"]}},
+ {id:"4",icon:"😁",title:"Flat tongue",sub:"j q x",
+  why:"j, q and x only come before i or ü. Keep your tongue tip DOWN behind your lower teeth, and smile a little. That smile is the whole trick.",
+  bur:"j is close to ကျ and q is close to ချ.",
+  sounds:[{s:"j",how:"Like j in \"jeep\", with the tongue tip down and a smile. No puff of air.",ex:["酒","加","叫"]},
+   {s:"q",how:"Like ch in \"cheese\", tongue tip down, with a strong puff of air.",ex:["请","钱","去"]},
+   {s:"x",how:"Like sh in \"she\", tongue tip down and a smile.",ex:["想","先","学"]}],
+  rules:["After j, q and x, the letter u is really ü. 去 qù = q + ü. The two dots are not written here."],
+  drill:{k:"ini",set:["j","q","x"]}},
+ {id:"5",icon:"👅",title:"Curled tongue",sub:"zh ch sh r",
+  why:"Lift your tongue tip up to the roof of your mouth, a little behind your top teeth. These sounds are everywhere in bar talk: 这 zhè, 是 shì, 茶 chá.",
+  sounds:[{s:"zh",how:"Like j in \"jar\", with the tongue curled up. No puff of air.",ex:["这","真","找"]},
+   {s:"ch",how:"Like ch in \"church\", tongue curled up, strong puff of air.",ex:["茶","吃","唱"]},
+   {s:"sh",how:"Like sh in \"shop\", tongue curled up.",ex:["是","少","说"]},
+   {s:"r",how:"Like a soft English r with a little buzz. Don't roll it.",ex:["热","人","让"]}],
+  drill:{k:"ini",set:["zh","ch","sh","r"]}},
+ {id:"6",icon:"🦷",title:"Teeth sounds",sub:"z c s",
+  why:"Tongue tip flat behind your top teeth, no curl. The spelling tricks English speakers: c is NOT k.",
+  sounds:[{s:"z",how:"Like ds in \"kids\". No puff of air.",ex:["坐","再","最"]},
+   {s:"c",how:"Like ts in \"cats\", with a strong puff of air.",ex:["菜","从","次"]},
+   {s:"s",how:"Like English s.",ex:["三","算","四"]}],
+  extra:{h:"Flat or curled? Hear the difference",pairs:[["早","找"],["草","吵"],["四","是"]]},
+  drill:{k:"ini",set:["z","c","s"]}},
+ {id:"7",icon:"🅰️",title:"Single vowels",sub:"a o e i u ü",
+  why:"Chinese vowels are pure: the mouth does not move while you say them. Two of them have no English twin: e and ü.",
+  sounds:[{s:"a",how:"Mouth open, like a in \"father\".",ex:["他","茶","八"]},
+   {s:"o / uo",how:"Round lips, like aw in \"saw\". You hear it in wǒ, duō, shuō.",ex:["我","多","说"]},
+   {s:"e",how:"Not English e. Like \"uh\", said at the back of the mouth.",ex:["喝","热","渴"]},
+   {s:"i",how:"Like ee in \"see\".",ex:["你","比","离"]},
+   {s:"i after z c s zh ch sh r",how:"Here i is NOT \"ee\". Keep the tongue where the first sound puts it and just add voice: a buzz.",ex:["字","是","吃"]},
+   {s:"u",how:"Like oo in \"food\". Round lips.",ex:["苦","五","住"]},
+   {s:"ü",how:"Say \"ee\", then make your lips round like \"oo\". Keep the tongue still.",ex:["绿","去","雨"]}],
+  drill:{k:"fin",set:["a","o","uo","e","i","u","ü"]}},
+ {id:"8",icon:"👃",title:"Nose endings",sub:"-n and -ng",
+  why:"Many words differ only in -n or -ng: 半 bàn (half), 帮 bāng (help). For -n, the tongue tip touches behind the top teeth at the end. For -ng, the back of the tongue goes up, like the end of \"sing\".",
+  sounds:[{s:"an / ang",how:"an ends at the teeth. ang ends at the back, mouth open.",ex:["慢","半","忙","帮"]},
+   {s:"en / eng",how:"en is short and front. eng is back, like \"ung\".",ex:["分","跟","风","更"]},
+   {s:"in / ing",how:"in is short. ing rings at the back, like \"sing\".",ex:["新","信","姓","冰"]},
+   {s:"ian / iang",how:"ian sounds like \"yen\". iang is like \"yahng\".",ex:["先","点","想","两"]},
+   {s:"uan / uang / ong",how:"uan is \"wan\", uang is \"wahng\". ong is like \"oong\".",ex:["换","关","黄","送"]}],
+  extra:{h:"-n or -ng?",pairs:[["半","帮"],["慢","忙"],["分","风"],["新","姓"],["先","想"]]},
+  drill:{k:"fin",set:["an","ang","en","eng","in","ing","ian","iang","uan","uang","ong"]}},
+ {id:"9",icon:"🔗",title:"Vowel teams and spelling",sub:"ai ei ao ou ia ie iu ui un üe",
+  why:"Two or three vowels glide into one sound. The spelling has a few short forms. Learn them once and every word becomes readable.",
+  sounds:[{s:"ai / ei",how:"ai is like \"eye\". ei is like \"ay\" in \"day\".",ex:["来","太","杯","给"]},
+   {s:"ao / ou",how:"ao is like \"ow\" in \"now\". ou is like \"oh\".",ex:["高","到","走","头"]},
+   {s:"ia / ie / iao",how:"ia is \"yah\", ie is \"yeh\", iao is \"yow\".",ex:["加","写","叫"]},
+   {s:"iu = iou",how:"iu is short for iou, like \"yoh\".",ex:["酒","就"]},
+   {s:"ui = uei",how:"ui is short for uei, like \"way\".",ex:["对","最","水"]},
+   {s:"un = uen, üe",how:"un is short for uen. After j q x y, ue is üe.",ex:["顺","学","月"]}],
+  rules:["At the start of a syllable, i is written y and u is written w: 有 yǒu = i + ou, 我 wǒ = u + o.","After j, q, x and y, u means ü: 去 qù, 学 xué, 雨 yǔ."],
+  drill:{k:"fin",set:["ai","ei","ao","ou","ia","ie","iao","iu","ui","un","ue","uo","ua","uai"]}},
+ {id:"10",icon:"🔀",title:"Tone changes",sub:"3 + 3, 一 and 不",
+  why:"Some tones change when words meet. You already use these rules in every lesson. Here you train your ear to hear them.",
+  sounds:[{s:"Two 3rd tones",how:"The first 3rd tone is said like a 2nd tone. The pinyin still shows ǎ ǎ.",ex:["你好","可以","很好"]},
+   {s:"Low 3rd tone",how:"Before 1st, 2nd, 4th or light tones, the 3rd tone just stays low. No rise.",ex:["酒单","马上","你们"]},
+   {s:"一 yī",how:"yí before a 4th tone. yì before 1st, 2nd and 3rd tones. yī alone or in order numbers.",ex:["一共","一下","一点","一杯"]},
+   {s:"不 bù",how:"bú before a 4th tone. bù everywhere else.",ex:["不是","不要","不错","不能"]}],
+  drill:{k:"sandhi"}},
+ {id:"11",icon:"🎶",title:"Tone pairs",sub:"20 two-tone patterns",
+  why:"Most Chinese words have 2 syllables. If you learn the music of two tones together, your sentences sound natural. This is how Chinese is really spoken.",
+  sounds:[{s:"1st + 4th",how:"High flat, then fall.",ex:["推荐","天气"]},{s:"2nd + 1st",how:"Rise, then stay high.",ex:["明天","重新"]},
+   {s:"3rd + 4th",how:"Low, then fall from high.",ex:["马上","比较"]},{s:"4th + 4th",how:"Fall, fall. The first fall is a little smaller.",ex:["现在","预订"]},
+   {s:"2nd + light",how:"Rise, then a short soft sound.",ex:["什么","甜的"]}],
+  rules:["Open the tone pair chart to hear all 20 patterns."],
+  drill:{k:"pair"}},
+ {id:"12",icon:"👯",title:"Sound twins",sub:"The pairs that sound alike",
+  why:"Most mistakes come from a few pairs: z / zh, s / sh, j q x / zh ch sh, n / l, -n / -ng. Train them side by side.",
+  sounds:[{s:"z / zh",how:"Flat tongue or curled tongue.",ex:["早","找"]},{s:"c / ch",how:"Both have a puff. c is flat, ch is curled.",ex:["草","吵"]},
+   {s:"s / sh / x",how:"Flat, curled, or smile with the tongue down.",ex:["四","是","西"]},{s:"n / l",how:"Nose or no nose.",ex:["你","里"]},
+   {s:"an / ang",how:"Front or back ending.",ex:["慢","忙"]},{s:"in / ing",how:"Short or ringing.",ex:["新","姓"]}],
+  drill:{k:"twins"}}
+];
+const PYLM={};PYL.forEach(l=>PYLM[l.id]=l);
+function pyEx(zh){return PYZ[zh]||{zh,py:"",en:""};}
+function pyState(){if(!S.pys)S.pys={};if(!S.pyl)S.pyl={};return S;}
+function pyStat(keys,ok){pyState();(keys||[]).forEach(k=>{const r=S.pys[k]||(S.pys[k]={ok:0,miss:0});if(ok)r.ok++;else r.miss++;});}
+function pyKeyLabel(k){const c=k[0],v=k.slice(1);if(c==="t")return TNAME[+v]+" tone";if(c==="p")return TNAME[+v[0]]+" + "+TNAME[+v[1]];if(c==="i")return "start "+v;if(c==="f")return "end "+v;return k;}
+
+/* ---------- item builders ---------- */
+function pyRev(e){return {py:e.py,zh:e.zh,en:e.en};}
+function pyOpt(py,v,extra){return {h:`<span class="py mid">${pyHTML(py)}</span>${extra||""}`,v:v||py};}
+function pyItemTone(e){return mc({kind:"Tone ear",sid:null,gram:false,audio:e.zh,prompt:"Listen. Which tone do you hear?",pk:["t"+e.t],
+  opts:[1,2,3,4].map(t=>({h:`<span class="py mid t${t}">${esc(pyMark(e.b,t))}</span> <span class="small muted">${TNAME[t]} tone</span>`,v:String(t)})),ans:String(e.t),rev:pyRev(e)});}
+function pyPairLbl(a,b){return `<b class="t${a}">${TNAME[a]}</b> + <b class="t${b}">${TNAME[b]}</b>`;}
+function pyItemPair(w){const all=[];for(let a=1;a<=4;a++)for(let b=0;b<=4;b++)all.push(a+""+b);const ans=w.t1+""+w.t2;
+  const bad=ans==="33"?["23"]:ans==="23"?["33"]:[];
+  const near=all.filter(p=>p!==ans&&!bad.includes(p)&&(p[0]===ans[0]||p[1]===ans[1]));const opts=shuffle([ans,...pick(near,3)]);
+  return mc({kind:"Tone pairs",sid:null,gram:false,audio:w.zh,prompt:"Listen. Which tone pattern is it?",pk:["p"+ans],
+    opts:opts.map(p=>({h:pyPairLbl(+p[0],+p[1])+(p==="33"?' <span class="small muted">(sounds like 2nd + 3rd)</span>':""),v:p})),ans,rev:pyRev(w),
+    why:ans==="33"?"Two 3rd tones: the first one is said like a 2nd tone, but the pinyin still shows the 3rd tone.":""});}
+function pySwapIni(e,pool){const out=[];(pool||PY_CI[e.ini]||[]).forEach(i=>{if(i===e.ini)return;const nb=i+e.fin;if(PYV.has(nb))out.push(pyMark(nb,e.t));});return uniq(out);}
+function pySwapFin(e,pool){const out=[];(pool||PY_CF[e.fin]||[]).forEach(f=>{if(f===e.fin)return;let nb=e.ini+f;if(!e.ini&&/^ü/.test(f))return;if(PYV.has(nb))out.push(pyMark(nb,e.t));});return uniq(out);}
+function pyItemIni(e,set){let d=pySwapIni(e);if(d.length<3&&set)d=uniq([...d,...pySwapIni(e,set)]);if(d.length<2)d=uniq([...d,...pySwapIni(e,uniq((PY_CI[e.ini]||[]).flatMap(i=>PY_CI[i]||[])))]);if(d.length<1)return null;
+  const opts=shuffle([e.py,...pick(d,3)]);return mc({kind:"Start sound",sid:null,gram:false,audio:e.zh,prompt:"Listen. Which one do you hear?",pk:["i"+e.ini],opts:opts.map(o=>pyOpt(o)),ans:e.py,rev:pyRev(e)});}
+function pyItemFin(e,set){let d=pySwapFin(e);if(d.length<3&&set)d=uniq([...d,...pySwapFin(e,set)]);if(d.length<2)d=uniq([...d,...pySwapFin(e,uniq((PY_CF[e.fin]||[]).flatMap(f=>PY_CF[f]||[])))]);if(d.length<1)return null;
+  const opts=shuffle([e.py,...pick(d,3)]);return mc({kind:"End sound",sid:null,gram:false,audio:e.zh,prompt:"Listen. Which one do you hear?",pk:["f"+e.fin],opts:opts.map(o=>pyOpt(o)),ans:e.py,rev:pyRev(e)});}
+function pyItemSyl(e){const d=[];const ts=[1,2,3,4].filter(t=>t!==e.t);d.push(pyMark(e.b,ts[Math.floor(Math.random()*3)]));
+  const i=pySwapIni(e);if(i.length)d.push(i[Math.floor(Math.random()*i.length)]);const f=pySwapFin(e);if(f.length)d.push(f[Math.floor(Math.random()*f.length)]);
+  while(d.length<3){const t=ts.find(t=>!d.includes(pyMark(e.b,t)));if(!t)break;d.push(pyMark(e.b,t));}
+  const opts=shuffle(uniq([e.py,...d]).slice(0,4));return mc({kind:"Full syllable",sid:null,gram:false,audio:e.zh,prompt:"Listen. Which pinyin is it?",pk:["t"+e.t,e.ini&&!/^[yw]$/.test(e.ini)?"i"+e.ini:"f"+e.fin],opts:opts.map(o=>pyOpt(o)),ans:e.py,rev:pyRev(e)});}
+function pyWordKeys(w){return w.py.split(" ").map(s=>"t"+toneOf(s)).filter(k=>k!=="t0");}
+function pyItemType(w){return {t:"pytype",sid:null,gram:false,audio:w.zh,py:w.py,zh:w.zh,en:w.en,rev:pyRev(w),pk:pyWordKeys(w)};}
+function pyItemRead(w){return {t:"pyread",sid:null,gram:false,py:w.py,zh:w.zh,en:w.en,heard:false,pk:pyWordKeys(w)};}
+function pySandhiItems(){const out=[];
+  PYX.forEach(([zh,py,en])=>{const c=zh[0];const say=py.split(" ")[0];const opts=c==="一"?["yī","yí","yì"]:["bù","bú"];
+    out.push(mc({kind:"Tone change",sid:null,gram:false,audio:zh,prompt:`How do you SAY ${c} in <span class="zh" style="opacity:1">${esc(zh)}</span> <span class="muted">(${esc(en)})</span>?`,
+      opts:opts.map(o=>pyOpt(o)),ans:say,rev:{py,zh,en},why:c==="一"?(say==="yí"?"一 becomes yí before a 4th tone.":"一 becomes yì before 1st, 2nd and 3rd tones."):(say==="bú"?"不 becomes bú before a 4th tone.":"不 stays bù before 1st, 2nd and 3rd tones.")}));});
+  PYB2.filter(w=>w.t1===3&&w.t2===3).slice(0,40).forEach(w=>{out.push(mc({kind:"Tone change",sid:null,gram:false,audio:w.zh,prompt:`You read <span class="py mid">${pyHTML(w.py)}</span>. How do you SAY the first syllable?`,
+    opts:[{h:'<b class="t2">Rising, like a 2nd tone</b>',v:"2"},{h:'<b class="t3">Low, like a 3rd tone</b>',v:"3"}],ans:"2",rev:pyRev(w),why:"Two 3rd tones: the first one is said like a 2nd tone."}));});
+  PYB2.filter(w=>w.t1===3&&[1,2,4].includes(w.t2)).forEach(w=>{out.push(mc({kind:"Tone change",sid:null,gram:false,audio:w.zh,prompt:`You read <span class="py mid">${pyHTML(w.py)}</span>. How do you SAY the first syllable?`,
+    opts:[{h:'<b class="t2">Rising, like a 2nd tone</b>',v:"2"},{h:'<b class="t3">Low, like a 3rd tone</b>',v:"3"}],ans:"3",rev:pyRev(w),why:"A 3rd tone before a 1st, 2nd or 4th tone just stays low."}));});
+  const yi=out.filter(x=>/一/.test(x.audio)),bu=out.filter(x=>/不/.test(x.audio)),t33=out.filter(x=>x.ans==="2"),t3=out.filter(x=>x.ans==="3"&&!/[一不]/.test(x.audio));
+  return shuffle([...pick(yi,3),...pick(bu,3),...pick(t33,2),...pick(t3,2)]);}
+function pyBuild(n,maker,pool){const out=[];for(const e of shuffle(pool)){if(out.length>=n)break;const it=maker(e);if(it)out.push(it);}return out;}
+function pyBalancedTones(n){const by=[1,2,3,4].map(t=>shuffle(PYB1.filter(e=>e.t===t)));const out=[];let k=0;while(out.length<n&&k<200){const b=by[k%4];if(b.length)out.push(b.pop());k++;}return shuffle(out);}
+function pyDrillItems(k,set){
+  if(k==="tone")return pyBalancedTones(10).map(pyItemTone);
+  if(k==="pair"){const groups={};PYB2.forEach(w=>{(groups[w.t1+""+w.t2]=groups[w.t1+""+w.t2]||[]).push(w);});return shuffle(Object.values(groups)).slice(0,10).map(g=>pyItemPair(g[Math.floor(Math.random()*g.length)]));}
+  if(k==="ini")return pyBuild(10,e=>pyItemIni(e,set),PYB1.filter(e=>set?set.includes(e.ini):!/^[yw]?$/.test(e.ini)));
+  if(k==="fin")return pyBuild(10,e=>pyItemFin(e,set),PYB1.filter(e=>set?set.includes(e.fin):true));
+  if(k==="syl")return pyBuild(10,pyItemSyl,PYB1);
+  if(k==="type")return shuffle([...pick(PYB1,4),...pick(PYB2,6)]).map(pyItemType);
+  if(k==="read")return shuffle([...pick(PYB1,3),...pick(PYB2,7)]).map(pyItemRead);
+  if(k==="sandhi")return pySandhiItems();
+  if(k==="twins"){const ti=["z","zh","c","ch","s","sh","j","q","x","n","l"],tf=["an","ang","en","eng","in","ing"];
+    return shuffle([...pyBuild(6,e=>pyItemIni(e,ti),PYB1.filter(e=>ti.includes(e.ini))),...pyBuild(4,e=>pyItemFin(e,tf),PYB1.filter(e=>tf.includes(e.fin)))]);}
+  if(k==="mixed")return shuffle([...pyDrillItems("tone").slice(0,3),...pyDrillItems("pair").slice(0,2),...pyDrillItems("ini").slice(0,2),...pyDrillItems("fin").slice(0,2),...pyDrillItems("type").slice(0,1)]);
+  if(k==="weak")return pyWeakItems();
+  return [];}
+function pyWeakKeys(){pyState();return Object.entries(S.pys).filter(([k,r])=>r.miss>0).sort((a,b)=>(b[1].miss-b[1].ok*0.5)-(a[1].miss-a[1].ok*0.5)).map(x=>x[0]);}
+function pyWeakItems(){const keys=pyWeakKeys().slice(0,4);if(!keys.length)return [];const out=[];let g=0;
+  while(out.length<10&&g++<60){const k=keys[out.length%keys.length],c=k[0],v=k.slice(1);let it=null;
+    if(c==="t"){const p=PYB1.filter(e=>e.t===+v);if(p.length)it=pyItemTone(p[Math.floor(Math.random()*p.length)]);}
+    else if(c==="p"){const p=PYB2.filter(w=>w.t1===+v[0]&&w.t2===+v[1]);if(p.length)it=pyItemPair(p[Math.floor(Math.random()*p.length)]);}
+    else if(c==="i"){const p=PYB1.filter(e=>e.ini===v);if(p.length)it=pyItemIni(p[Math.floor(Math.random()*p.length)],PY_CI[v]);}
+    else if(c==="f"){const p=PYB1.filter(e=>e.fin===v);if(p.length)it=pyItemFin(p[Math.floor(Math.random()*p.length)],PY_CF[v]);}
+    if(it)out.push(it);}
+  return out;}
+const PYDRILLS=[["tone","🎵 Tone ear","Hear one syllable. Choose its tone."],["pair","🎶 Tone pairs","Hear a 2-syllable word. Choose the tone pattern."],
+  ["ini","🔤 Start sounds","Hear it. Choose the right start: zh or z, b or p…"],["fin","🔡 End sounds","Hear it. Choose the right end: an or ang, in or ing…"],
+  ["syl","🎯 Full syllable","Hear it. Choose the exact pinyin."],["type","⌨️ Type the pinyin","Hear a word. Type it with tone numbers: jiu3."],
+  ["read","🗣 Read aloud","See pinyin. Say it. Then hear the voice and compare."],["sandhi","🔀 Tone changes","一, 不 and two 3rd tones."],
+  ["mixed","🔁 Mixed practice","A bit of everything. Mixing makes memory stronger."]];
+const PYDT={};PYDRILLS.forEach(d=>PYDT[d[0]]=d[1].replace(/^\S+\s/,""));PYDT.twins="Sound twins";PYDT.weak="My weak sounds";
+function pyStartDrill(k,lid){const L0=lid?PYLM[lid]:null;let items=L0?pyDrillItems(L0.drill.k,L0.drill.set):pyDrillItems(k);
+  if(!items.length){toast(k==="weak"?"No weak sounds yet. Do a few drills first.":"No items for this drill.");return;}
+  EX={kind:"pinyin",title:L0?"Pinyin "+L0.id+" · Lesson check":"Pinyin · "+(PYDT[k]||"Practice"),items,i:0,res:[],answered:false,mode:"practice",back:L0?"py-"+lid:"pinyin",
+    redo:()=>{App.pyDrill(k,lid);},
+    onDone:pct=>{if(L0){pyState();const r=S.pyl[lid]||(S.pyl[lid]={best:0});r.best=Math.max(r.best||0,pct);if(pct>=80)r.done=true;r.date=today();}touch();save();},
+    doneExtra:()=>{const miss=EX.items.filter((it,i)=>EX.res[i]&&EX.res[i].s<1&&it.rev);if(!miss.length)return L0&&EX.res.length?(()=>{const p=Math.round(100*EX.res.reduce((a,r)=>a+r.s,0)/EX.res.length);return p>=80?`<p>✓ Lesson ${esc(L0.id)} done. Open the next one when you are ready.</p>`:"";})():"";
+      return `<h3>Sounds to practice</h3>${uniq(miss.map(it=>it.rev.zh)).slice(0,8).map(z=>{const it=miss.find(m=>m.rev.zh===z);return sentLine(it.rev.py,it.rev.zh,it.rev.en);}).join("")}<p class="small muted">Your misses are saved. "My weak sounds" drills them again.</p>`;}};
+  render();scrollTo(0,0);autoPlay();}
+function pyStartCopy(lid){const L0=PYLM[lid];const items=[];L0.sounds.forEach(s=>s.ex.forEach(z=>{const e=pyEx(z);if(e.py)items.push({t:"shadow",sid:null,gram:false,py:e.py,zh:e.zh,en:(s.s+" · "+e.en),plays:0,said:0});}));
+  EX={kind:"pinyin",title:"Pinyin "+L0.id+" · Listen and copy",items,i:0,res:[],answered:false,mode:"practice",back:"py-"+lid,redo:()=>pyStartCopy(lid),
+    onDone:()=>{pyState();const r=S.pyl[lid]||(S.pyl[lid]={best:0});r.copied=today();touch();save();}};render();scrollTo(0,0);}
+
+/* ---------- typed answers ---------- */
+function pyNorm(s){s=String(s).normalize("NFC").toLowerCase().replace(/u:/g,"ü").replace(/v/g,"ü").replace(/([jqxy])ü/g,"$1u");let letters="",tones=[];
+  for(const ch of s){if(TM[ch]){letters+=TM[ch][0];tones.push(TM[ch][1]);}else if(/[1-4]/.test(ch))tones.push(+ch);else if(/[a-zü]/.test(ch))letters+=ch;}
+  return {letters,tones:tones.join("")};}
+function pyTypeHTML(it){const r=EX.answered?(EX.typedRes||{}):null;
+  return `<div class="card"><div class="small" style="font-weight:800;color:var(--accent)">Type the pinyin</div>
+   <button class="btn main full" style="font-size:1.2rem" onclick="App.playItem()">🔊 Play again (tap twice = slow)</button>
+   <div class="small muted">Type the sounds with a tone number after each syllable: <b>jiu3 dan1</b>. Light tone: no number. ü: type v. Tone marks work too.</div>
+   ${EX.answered?`<div class="panel"><div class="small muted">You typed</div><div class="py mid">${esc(EX.typed||"(nothing)")}</div>${r&&!r.good?`<div class="small"><b>${r.lettersOk?"The sounds are right. Check the tones.":r.tonesOk?"The tones are right. Check the sounds.":"Listen again and compare."}</b></div>`:""}</div>${feedback(!!(r&&r.good),it)}`
+    :`<input id="pyin" class="pyin" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="e.g. jiu3 dan1" aria-label="Type the pinyin" onkeydown="if(event.key==='Enter')App.pyCheck()">
+     <div class="row pykeys">${["1","2","3","4","ü"].map(k=>`<button class="btn" onclick="App.pyKey('${k}')" aria-label="Add ${k}">${k==="ü"?"ü":`<span class="t${k}">${k}</span>`}</button>`).join("")}<button class="btn" onclick="App.pyKey(' ')" aria-label="Add a space">space</button><button class="btn" onclick="App.pyKey('⌫')" aria-label="Delete">⌫</button></div>
+     <button class="btn main full" onclick="App.pyCheck()">Check</button>`}</div>`;}
+function pyReadHTML(it){
+  return `<div class="card"><div class="small" style="font-weight:800;color:var(--accent)">Read aloud</div>
+   <div class="small muted">Read the pinyin out loud. Use the tone colours. Then hear the voice and compare.</div>
+   <div class="py" style="font-size:2.2rem;text-align:center;padding:10px 0">${pyHTML(it.py)}</div>
+   ${it.heard?`<div class="zh" style="text-align:center">${esc(it.zh)}</div><div class="en" style="text-align:center">${esc(it.en)}</div>
+     <button class="btn full" onclick="App.pyHear()">🔊 Hear it again</button>
+     <div class="small muted">Did you say it the same way?</div><div class="row"><button class="btn ok" style="flex:1" onclick="App.self('ok')">✓ Same</button><button class="btn bad" style="flex:1" onclick="App.self('blank')">✗ Different</button></div>`
+    :`<button class="btn main full" style="font-size:1.15rem" onclick="App.pyHear()">I said it. 🔊 Hear the voice</button>`}</div>`;}
+
+/* ---------- views ---------- */
+function pyRoute(h){return h==="pinyin"||h==="pychart"||h==="pypairs"||(/^py-\d+$/.test(h)&&!!PYLM[h.slice(3)]);}
+function renderPY(h){if(h==="pychart")return renderPyChart();if(h==="pypairs")return renderPyPairs();if(h.startsWith("py-"))return renderPyLesson(h.slice(3));return renderPyHub();}
+function pyDoneN(){pyState();return PYL.filter(l=>S.pyl[l.id]&&S.pyl[l.id].done).length;}
+function pyHomeCard(){const n=pyDoneN();return `<div class="card"><h3>🔤 Pinyin: the sound of Chinese</h3><p class="small">${n?`${n} of ${PYL.length} pinyin lessons done.`:"12 short lessons on tones and sounds, a tap chart, tone pairs and ear drills."}</p><button class="btn full" onclick="App.go('pinyin')">Open Pinyin</button></div>`;}
+function pyToolsCard(){return `<div class="card"><h2>🔤 Pinyin</h2><p class="small">Lessons on tones and sounds, ear drills, the tap chart and the tone pair chart.</p><button class="btn main full" onclick="App.go('pinyin')">Open Pinyin</button></div>`;}
+function pyContour(t,w=54,h=34){const y=v=>h-4-(v-1)*(h-8)/4;const pts={1:[[6,5],[w-6,5]],2:[[6,3],[w-6,5]],3:[[6,2],[w/2,1],[w-6,4]],4:[[6,5],[w-6,1]],0:[[w/2-4,2.6],[w/2+4,2.6]]}[t];
+  const d=pts.map((p,i)=>(i?"L":"M")+p[0]+" "+y(p[1])).join(" ");
+  return `<svg class="pycon" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${[1,2,3,4,5].map(v=>`<line x1="2" x2="${w-2}" y1="${y(v)}" y2="${y(v)}" class="pygl"/>`).join("")}<path d="${d}" class="pyln t${t}" style="stroke-width:${t?4:6}"/></svg>`;}
+function pyChip(zh){const e=pyEx(zh);if(!e.py)return "";return `<button class="pychip" onclick="App.pySay(${A(zh)})" aria-label="Play ${esc(e.py)}"><span class="py mid">${pyHTML(e.py)}</span><span class="zh">${esc(zh)}</span><span class="small muted">${esc(e.en)}</span></button>`;}
+function renderPyHub(){pyState();const n=pyDoneN();const next=PYL.find(l=>!(S.pyl[l.id]&&S.pyl[l.id].done))||PYL[PYL.length-1];
+  const tones=[1,2,3,4].map(t=>{const r=S.pys["t"+t]||{ok:0,miss:0};const tot=r.ok+r.miss;const p=tot?Math.round(100*r.ok/tot):0;
+    return `<div class="pystat"><span class="py mid t${t}" style="width:76px">${TNAME[t]}</span><div class="prog" style="flex:1"><i style="width:${p}%"></i></div><span class="small muted" style="width:70px;text-align:right">${tot?p+"% · "+tot:"no data"}</span></div>`;}).join("");
+  const weak=pyWeakKeys().slice(0,6);
+  const how=pyEx("酒");
+  return `<div class="topbar"><button class="btn" style="min-height:44px;padding:8px 12px" onclick="App.go('extras')">← Tools</button>${charsBtn()}</div>
+  <div class="stack"><div class="hero"><div class="mjset" aria-hidden="true"><div class="mj t1">拼</div><div class="mj t1">音</div></div><div class="mjcap" aria-hidden="true"><span>pīn</span><span>yīn</span></div>
+   <div class="small" style="font-weight:700">Pinyin: the sound of Chinese</div><div class="big">${n}/${PYL.length}</div><div>lessons done. Learn tones first, then the sound groups. Every example is a word from your course, with the recorded voice.</div>
+   <button class="btn full" onclick="App.go('py-${next.id}')">${n?"Continue":"Start"}: ${esc(next.title)}</button></div>
+  <div class="card"><h3>How pinyin works</h3><p class="small">Every syllable has 3 parts: a <b>start sound</b>, an <b>end sound</b> and a <b>tone</b>. Chinese has only about 400 syllables. Learn these parts once, and you can read any word.</p>
+   <div class="pyparts"><div><span class="py">j</span><span class="small muted">start</span></div><b>+</b><div><span class="py">iu</span><span class="small muted">end</span></div><b>+</b><div>${pyContour(3,46,30)}<span class="small muted">3rd tone</span></div><b>=</b><button class="pychip" onclick="App.pySay(${A("酒")})"><span class="py t3">jiǔ</span><span class="zh">酒</span><span class="small muted">${esc(how.en)}</span></button></div>
+   <div class="legend" aria-label="Tone colours">Tone colours: <span><b class="t1">ā</b> 1st</span><span><b class="t2">á</b> 2nd</span><span><b class="t3">ǎ</b> 3rd</span><span><b class="t4">à</b> 4th</span><span><b class="t0">a</b> light</span></div></div>
+  <h2>Lessons</h2><div class="card">${PYL.map(l=>{const st=S.pyl[l.id]||{};return `<div class="lessonrow go" onclick="App.go('py-${l.id}')" role="button" tabindex="0"><div class="n">${esc(l.id)}</div><div class="t"><div><b>${l.icon} ${esc(l.title)}</b></div><div class="small muted">${esc(l.sub)}${st.best?" · best "+st.best+"%":""}</div></div>${st.done?'<span class="chip ok">✓ Done</span>':'<span class="chip">Open</span>'}</div>`;}).join("")}</div>
+  <h2>Practice</h2><p class="small muted">10 questions each. Wrong answers are saved to "My weak sounds".</p>
+  <div class="exlist">${PYDRILLS.map(([k,t,w])=>`<button class="exbtn" onclick="App.pyDrill('${k}')"><b>${t}</b><span>${w}</span></button>`).join("")}
+   <button class="exbtn" onclick="App.pyDrill('weak')" ${weak.length?"":"disabled"}><b>⭐ My weak sounds</b><span>${weak.length?"Drills your most-missed sounds: "+esc(weak.slice(0,3).map(pyKeyLabel).join(", "))+".":"Opens after your first mistakes."}</span></button></div>
+  <h2>Charts</h2><div class="exlist"><button class="exbtn" onclick="App.go('pychart')"><b>🗂 Pinyin chart</b><span>Every sound in your course. Tap a tone to hear it.</span></button><button class="exbtn" onclick="App.go('pypairs')"><b>🎼 Tone pair chart</b><span>All 20 two-tone patterns with a word for each.</span></button></div>
+  <div class="card"><h3>📊 My tones</h3><p class="small muted">From your drill answers: % right · number of answers.</p>${tones}${weak.length?`<div class="small"><b>Weakest sounds:</b> ${weak.map(k=>`<span class="chip">${esc(pyKeyLabel(k))}</span>`).join(" ")}</div>`:""}</div></div>`;}
+function renderPyLesson(id){const l=PYLM[id];pyState();const st=S.pyl[id]||{};const i=PYL.indexOf(l);const nx=PYL[i+1];
+  const sounds=l.sounds.map(s=>`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">${esc(s.s)}</h3>${s.tone!=null?pyContour(s.tone):""}</div><p class="small">${esc(s.how)}</p><div class="pychips">${s.ex.map(pyChip).join("")}</div></div>`).join("");
+  const extra=l.extra?`<div class="card"><h3>${esc(l.extra.h)}</h3><p class="small muted">Tap both. Hear the difference.</p>${l.extra.pairs.map(p=>`<div class="pychips pytwin">${p.map(pyChip).join('<span class="muted">vs</span>')}</div>`).join("")}</div>`:"";
+  const rules=l.rules?`<div class="card"><h3>📌 Spelling notes</h3><ul class="tight">${l.rules.map(r=>`<li>${esc(r)}</li>`).join("")}</ul>${id==="11"?`<button class="btn full" onclick="App.go('pypairs')">Open the tone pair chart</button>`:""}</div>`:"";
+  return `<div class="topbar"><button class="btn" style="min-height:44px;padding:8px 12px" onclick="App.go('pinyin')">← Pinyin</button>${charsBtn()}</div>
+  <div class="stack"><div class="card"><div class="small muted">Pinyin lesson ${esc(l.id)} of ${PYL.length}</div><h1>${l.icon} ${esc(l.title)}</h1><div class="small muted">${esc(l.sub)}</div>
+   <p class="small"><b>Why:</b> ${esc(l.why)}</p>${l.bur?`<p class="small pybur"><b>Burmese help:</b> ${esc(l.bur)}</p>`:""}
+   <div class="row small"><span class="chip ${st.done?"ok":""}">${st.done?"✓ Done":"Not done yet"}</span><span class="chip">${st.best?"Best check: "+st.best+"%":"No check yet"}</span></div></div>
+   <div class="card"><h2>Start here</h2>
+    <button class="step ${st.copied?"done":""}" onclick="App.pyCopy('${id}')"><span class="num">${st.copied?"✓":1}</span><span><b>Listen and copy</b><span>Hear each example. Say it with the voice 3 times.</span></span></button>
+    <button class="step ${st.done?"done":""}" onclick="App.pyDrill('${l.drill.k}','${id}')"><span class="num">${st.done?"✓":2}</span><span><b>Lesson check (10)</b><span>Ear quiz on this lesson's sounds. 80% marks the lesson done.</span></span></button></div>
+   <h2>The sounds</h2>${sounds}${extra}${rules}
+   ${nx?`<button class="btn main full" onclick="App.go('py-${nx.id}')">Next: ${esc(nx.title)} →</button>`:`<button class="btn main full" onclick="App.go('pinyin')">Back to Pinyin</button>`}</div>`;}
+const PYGROUPS=[["Lips and tongue tip",["b","p","m","f","d","t","n","l"]],["Back of the mouth",["g","k","h"]],["Flat tongue",["j","q","x"]],["Curled tongue",["zh","ch","sh","r"]],["Teeth",["z","c","s"]],["Vowel start (y, w)",["y","w"]]];
+function renderPyChart(){const byB={};PYB1.forEach(e=>{(byB[e.b]=byB[e.b]||{})[e.t]=byB[e.b][e.t]||e;});const bases=Object.keys(byB);
+  const finOrder=["a","o","e","i","u","ü","ai","ei","ao","ou","an","en","ang","eng","ong","er","ia","ie","iao","iu","ian","in","iang","ing","iong","ua","uo","uai","ui","uan","un","uang","ue","üe"];
+  const fo=f=>{const k=finOrder.indexOf(f);return k<0?99:k;};
+  const rows=PYGROUPS.map(([g,inis])=>`<h3 style="margin-top:6px">${esc(g)}</h3>`+inis.map(i=>{const bs=bases.filter(b=>pySplit(b)[0]===i).sort((a,b)=>fo(pySplit(a)[1])-fo(pySplit(b)[1]));if(!bs.length)return "";
+    return `<div class="pyrow"><div class="pyini">${esc(i)}</div><div class="pycells">${bs.map(b=>`<div class="pycell"><div class="pyb">${esc(b)}</div><div class="pyts">${[1,2,3,4].map(t=>{const e=byB[b][t];return e?`<button class="pyt t${t}" onclick="App.pySay(${A(e.zh)})" aria-label="${esc(e.py)} ${esc(e.zh)}">${esc(e.py)}<small class="zh">${esc(e.zh)}</small></button>`:"";}).join("")}</div></div>`).join("")}</div></div>`;}).join("")).join("");
+  const nt=PYB1.length;
+  return `<div class="topbar"><button class="btn" style="min-height:44px;padding:8px 12px" onclick="App.go('pinyin')">← Pinyin</button>${charsBtn()}</div>
+  <div class="stack"><div class="card"><h1>🗂 Pinyin chart</h1><p class="small">Chinese has about 400 syllables. Here are the <b>${bases.length}</b> syllables (<b>${nt}</b> with their tone) that have a clean recording in your course. Tap any one to hear it and see its meaning.</p>
+   <div class="legend">Tone colours: <span><b class="t1">ā</b> 1st</span><span><b class="t2">á</b> 2nd</span><span><b class="t3">ǎ</b> 3rd</span><span><b class="t4">à</b> 4th</span></div></div>
+  <div class="card">${rows}</div></div>`;}
+let PYPIX={};
+function renderPyPairs(){const g={};PYB2.forEach(w=>{(g[w.t1+""+w.t2]=g[w.t1+""+w.t2]||[]).push(w);});
+  const head=`<tr><th></th>${[1,2,3,4,0].map(b=>`<th class="t${b}">${TNAME[b]}</th>`).join("")}</tr>`;
+  const body=[1,2,3,4].map(a=>`<tr><th class="t${a}">${TNAME[a]}</th>${[1,2,3,4,0].map(b=>{const k=a+""+b;const L0=g[k]||[];const w=L0[(PYPIX[k]||0)%Math.max(1,L0.length)];
+    return `<td>${w?`<button class="pypc" onclick="App.pyPair('${k}')" aria-label="${esc(w.py)}"><span class="py">${pyHTML(w.py)}</span><span class="zh">${esc(w.zh)}</span><span class="small muted">${esc(w.en)}</span></button>`:'<span class="muted small">none yet</span>'}</td>`;}).join("")}</tr>`).join("");
+  return `<div class="topbar"><button class="btn" style="min-height:44px;padding:8px 12px" onclick="App.go('pinyin')">← Pinyin</button>${charsBtn()}</div>
+  <div class="stack"><div class="card"><h1>🎼 Tone pair chart</h1><p class="small">Rows: the first syllable's tone. Columns: the second one. Tap a word to hear it. Tap again for another word with the same pattern.</p>
+   <p class="small muted">3rd + 3rd sounds like 2nd + 3rd. The pinyin does not change.</p></div>
+  <div class="pyptw"><table class="pypt">${head}${body}</table></div>
+  <button class="btn main full" onclick="App.pyDrill('pair')">🎶 Drill tone pairs</button></div>`;}
+
+const PYAPP={
+ pyDrill(k,lid){pyStartDrill(k,lid);},
+ pyCopy(lid){pyStartCopy(lid);const it=EX&&EX.items[0];if(it){it.plays++;speak(it.zh);render();}},
+ pySay(i){const z=AUD[i];speak(z);const e=PYZ[z];if(e&&e.en)toast((e.py?e.py+" · ":"")+e.en);},
+ pyPair(k){const g=PYB2.filter(w=>(w.t1+""+w.t2)===k);if(!g.length)return;const w=g[(PYPIX[k]||0)%g.length];speak(w.zh);PYPIX[k]=(PYPIX[k]||0)+1;
+   clearTimeout(PYAPP._t);PYAPP._t=setTimeout(()=>{if(location.hash==="#pypairs"&&!EX){const y=scrollY;render();scrollTo(0,y);}},1400);},
+ pyKey(k){const el=document.getElementById("pyin");if(!el)return;if(k==="⌫")el.value=el.value.slice(0,-1);else el.value+=k;el.focus();},
+ pyCheck(){const it=EX.items[EX.i];if(EX.answered)return;const el=document.getElementById("pyin");const v=el?el.value.trim():"";
+   const a=pyNorm(it.py),b=pyNorm(v);const lettersOk=a.letters===b.letters,tonesOk=a.tones===b.tones,good=lettersOk&&tonesOk;
+   EX.answered=true;EX.typed=v;EX.typedRes={good,lettersOk,tonesOk};EX.res.push({sid:null,s:good?1:0});pyStat(it.pk,good);touch();save();render();},
+ pyHear(){const it=EX.items[EX.i];it.heard=true;speak(it.zh);render();}
+};
+
+/* PINYIN_END */
 const App={
  go(h){EX=null;if(location.hash==="#"+h)render();else location.hash=h;scrollTo(0,0);},
  setCat(c){S.cat=c;save();render();scrollTo(0,0);},
@@ -1584,7 +1928,7 @@ const App={
  note(sid,v){S.notes[sid]=v;clearTimeout(noteTimer);noteTimer=setTimeout(save,600);},
  startEx,startTest,startUnitTest,startFinal,startReview,startExtra,startStarred,startFrames,
  quit(){const b=EX&&EX.back;if(EX&&EX.i>=EX.items.length)finishSave();if(EX)clearTimeout(EX._t);EX=null;App.go(b||"home");},
- again(){const e=EX;EX=null;if(e.kind==="final")return startFinal(e.cat,e.level);if(e.mode==="test"&&e.unit)return startUnitTest(e.unit);if(e.mode==="test")return startTest(e.lid);
+ again(){const e=EX;EX=null;if(e.redo)return e.redo();if(e.kind==="final")return startFinal(e.cat,e.level);if(e.mode==="test"&&e.unit)return startUnitTest(e.unit);if(e.mode==="test")return startTest(e.lid);
    if(e.kind==="review")return startReview();if(e.kind==="extra")return startExtra();if(e.kind==="starred")return startStarred();if(e.kind==="frames")return startFrames();startEx(e.lid,e.kind);},
  next(){clearTimeout(EX._t);EX.i++;EX.answered=false;EX.chosen=null;EX.correct=null;EX.showText=false;micText="";micPart="";
    if(EX.i>=EX.items.length)finishSave();render();scrollTo(0,0);autoPlay();},
@@ -1629,6 +1973,10 @@ const App={
  reset(){const b=document.getElementById("resetBtn");if(b&&b.dataset.sure){S=fresh();Object.keys(ALL).forEach(card);save();toast("Everything was reset.");App.go("home");}else if(b){b.dataset.sure="1";b.textContent="Tap again to delete everything";}}
 };
 window.App=App;
+/* PINYIN_HOOK: pinyin actions + sound stats */
+Object.assign(App,PYAPP);
+{const _c=App.choose;App.choose=k=>{const it=EX&&EX.items[EX.i];const was=!EX||EX.answered;_c(k);if(it&&it.pk&&!was&&EX){pyStat(it.pk,EX.chosen===it.ans);save();}};
+ const _s=App.self;App.self=r=>{const it=EX&&EX.items[EX.i];if(it&&it.t==="pyread")pyStat(it.pk,r==="ok");_s(r);};}
 window.addEventListener("hashchange",()=>{EX=null;if(location.hash!=="#audio"&&HF.playing)hfStop();render();});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("lessonrow"))e.target.click();});
 /* start an exercise with auto-play of its first audio (inside the tap) */
