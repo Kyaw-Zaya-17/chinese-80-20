@@ -463,6 +463,27 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));padding-left:en
 .pyin{font:inherit;font-size:1.3rem;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:100%}
 .pykeys .btn{min-height:44px;padding:8px 12px;flex:1}
 .exbtn:disabled{opacity:.5;cursor:default}
+/* ===== Whole conversations ===== */
+.wcwho{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wcp{border-radius:20px;padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;background:var(--soft);color:var(--muted);transition:background .15s,color .15s}
+.wcp .ic{font-size:2.2rem;line-height:1;opacity:.55;transition:opacity .15s,transform .15s}
+.wcp.on{color:#fff}.wcp.on .ic{opacity:1;transform:scale(1.18)}
+.wcp.G.on{background:var(--guest)}.wcp.M.on{background:var(--me)}
+:root[data-theme="dark"] .wcp.on{color:#0c1530}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wcp.on{color:#0c1530}}
+.wcseg{display:flex;gap:4px}.wcseg i{flex:1;height:12px;border-radius:99px;background:var(--line)}
+.wcseg i.d{background:color-mix(in srgb,var(--accent) 45%,var(--line))}.wcseg i.c{background:var(--accent)}
+.wcnote{min-height:1.45em;text-align:center}
+.wctog{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wctog .btn{padding:10px 8px;min-height:56px;line-height:1.3}.wctog .btn small{display:block;font-weight:500;font-size:.82rem}
+.wctog .btn.on{background:var(--ok);color:#fff;box-shadow:0 4px 0 var(--edge-ok)}
+:root[data-theme="dark"] .wctog .btn.on{color:#0c1530}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wctog .btn.on{color:#0c1530}}
+.wcbar{position:sticky;top:0;z-index:4;background:var(--card);border-radius:0 0 20px 20px;padding:12px;margin:0 -4px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 20px -14px rgba(var(--shadow),.6)}
+.wcscene{text-align:center;font-size:.85rem;color:var(--muted);padding:6px 0 0}
+.wcans{display:inline-block;margin-top:4px}
+#wclines{display:flex;flex-direction:column;gap:8px}
+.v-convos .tabs{grid-template-columns:repeat(4,1fr)}
 </style>
 </head>
 <body>
@@ -1032,7 +1053,7 @@ function loadPack(g){if(PACK[g])return Promise.resolve(PACK[g]);
 const recKey=(t,lang)=>lang==="en"?"en|"+String(t).trim():rk(t);
 function recUrlNow(t,lang){const r=REC[recKey(t,lang)];if(!r)return null;const p=PACK[r[0]];return p&&p[r[1]]?"data:audio/mpeg;base64,"+p[r[1]]:undefined;} // undefined: not loaded yet
 async function recUrl(t,lang){const r=REC[recKey(t,lang)];if(!r)return null;const p=await loadPack(r[0]);return p&&p[r[1]]?"data:audio/mpeg;base64,"+p[r[1]]:null;}
-async function preloadPacks(){const first=(location.hash.match(/lesson-([a-z]\d+)/)||[])[1];for(const g of uniq(["common",first,...ORDER].filter(Boolean)))await loadPack(g);}
+async function preloadPacks(){const first=(location.hash.match(/lesson-([a-z]\d+)/)||[])[1];for(const g of uniq(["common",first,...ORDER,"noise"].filter(Boolean)))await loadPack(g);}
 const AU=new Audio();AU.preload="auto";let auTok=0;
 function stopRec(){auTok++;try{AU.pause();}catch(e){}}
 function playRec(url,rate){return new Promise(res=>{const tok=++auTok;try{AU.pause();}catch(e){}
@@ -1064,7 +1085,7 @@ function bestPhoneVoice(){
 }
 function voiceChoice(){return S.voice||"rec";}
 function engine(){const v=voiceChoice();if(v==="claude"&&CT&&CT_OK)return "claude";if(v==="phone")return "phone";if(v==="rec"&&HAS_REC)return "rec";return "phone";}
-function speak(text,mode){ // mode: undefined | "slow" | "fast"
+function speak(text,mode){if(WC.playing||WC.want)wcPause(); // mode: undefined | "slow" | "fast"
   const r=mode==="slow"?0.7:mode==="fast"?Math.min(1.5,S.rate*1.25):S.rate;
   if(engine()==="rec"){const url=recUrlNow(text,"zh");try{speechSynthesis.cancel();}catch(e){}
     if(url){playRec(url,r).then(ok=>{if(!ok)phoneSpeak(text,r);});return;}
@@ -1156,6 +1177,7 @@ function render(){
   document.body.classList.toggle("nochars",!S.chars);
   const h=(location.hash||"#home").slice(1);const app=document.getElementById("app");let cur=h;
   app.className="wrap "+(EX?"v-ex":h.startsWith("lesson-")?"v-lesson":"v-"+(h||"home").replace(/[^a-z]/g,""));
+  if(WC.lid&&!(EX&&EX.kind==="whole"))wcStop();
   if(EX){app.innerHTML=renderEx();cur="";afterEx();}
   else if(h.startsWith("lesson-")&&LESSONS[h.slice(7)]){app.innerHTML=renderLesson(h.slice(7));cur="home";}
   else if(h==="review")app.innerHTML=renderReview();
@@ -1165,6 +1187,7 @@ function render(){
   else if(h==="options")app.innerHTML=renderOptions();
   else if(h==="extras")app.innerHTML=renderExtras();
   else if(h==="audio"){app.innerHTML=renderAudio();cur="extras";}
+  else if(h==="convos"){app.innerHTML=renderConvos();cur="extras";}
   else if(pyRoute(h)){app.innerHTML=renderPY(h);cur="extras";}
   else{app.innerHTML=renderHome();cur="home";}
   document.getElementById("nav").innerHTML=navHTML(cur);
@@ -1192,16 +1215,16 @@ function renderHome(){
     ?levels.map(lv=>{const LO=O.filter(l=>levelOf(l)===lv);const done=LO.every(l=>L(l).passed);return `<div class="card"><h3>🏁 ${esc(FINAL_TXT[lv]||lv+" Final Test")}</h3><p class="small muted">Conversations from all ${LO.length} ${lv} lessons, plus listening. Finish line: you answer each line within 3 seconds and understand at least 80% of what people say.</p><button class="btn" ${done?`onclick="App.startFinal('daily','${lv}')"`:"disabled"}>${done?`Start the ${lv} Final Test`:`🔒 Pass all ${LO.length} ${lv} lessons first`}</button></div>`;}).join("")
     :`<div class="card"><h3>🏁 Final Bar Exam</h3><p class="small muted">A full guest visit from welcome to goodbye, plus listening. Finish line: no pause longer than 3 seconds, and you understand at least 80% of what the guest says.</p><button class="btn" ${allDone?`onclick="App.startFinal('bar')"`:"disabled"}>${allDone?"Start the Final Bar Exam":`🔒 Pass all ${O.length} lessons first`}</button></div>`;
   return `<div class="topbar"><div><h1>Chinese 80/20</h1><div class="small muted">🔥 ${streakNow()} day streak · <span class="sync">${esc(SYNC)}</span></div></div><div class="row"><button class="btn" style="min-height:44px;padding:8px 12px" onclick="App.go('howto')" aria-label="How to use">❓</button>${charsBtn()}</div></div>
-  <div class="stack">${hero}${hfSug}${tabs}${cont}<h2 style="margin-top:6px">${esc(C.name)} units</h2>${units}
+  <div class="stack">${hero}${hfSug}${tabs}${cont}${wcCard(true)}<h2 style="margin-top:6px">${esc(C.name)} units</h2>${units}
   ${final}
   ${pyHomeCard()}
   <div class="card"><h3>🧰 Tools</h3><p class="small">🎧 Hands-free audio, the 6 core frames with swap drills, the tone rules, and your Pingo AI prompts.</p><button class="btn full" onclick="App.go('extras')">Open tools</button></div></div>`;
 }
 function exList(Ls){
-  if(Ls.listenOnly)return [["learn","1. Listen and repeat","Hear each guest line. Say it with the voice. Your ear learns the sound."],["flashPY","2. Flashcards","Hear and see the line. Say what it means. Then flip."],["listen","3. Listening","Audio only. Choose what the guest means."],["listenFast","4. Fast listening","The same lines, faster. Real guests speak fast."],["tone","5. Tone trainer","Hear a word. Choose the right tones."],["run","6. Conversation","Guest lines and your answers, in order."],["mixed","7. Mixed practice","All types mixed. Mixing makes memory stronger."]];
+  if(Ls.listenOnly)return [["learn","1. Listen and repeat","Hear each guest line. Say it with the voice. Your ear learns the sound."],["flashPY","2. Flashcards","Hear and see the line. Say what it means. Then flip."],["listen","3. Listening","Audio only. Choose what the guest means."],["listenFast","4. Fast listening","The same lines, faster. Real guests speak fast."],["tone","5. Tone trainer","Hear a word. Choose the right tones."],["run","6. Conversation","Guest lines and your answers, in order."],["mixed","7. Mixed practice","All types mixed. Mixing makes memory stronger."],["whole","8. Whole conversation","Hear it all with no text. Then 3 questions."]];
   const out=[["learn","1. Learn and shadow","Hear each sentence. Say it with the voice 3 times."],["flashEN","2. Flashcards: English first","Pull the Chinese from memory. This builds speaking."],["flashPY","3. Flashcards: pinyin first","Hear and see the Chinese. Say the meaning. Builds understanding."],["speak","4. Speak it (3 seconds)","The main exercise. Guests don't wait, so speed matters."],["listen","5. Listening","Audio only. Choose what it means."],["tone","6. Tone trainer","Hear a word. Choose the right tones."],["fill","7. Fill the blank","Find the missing key word."],["puzzle","8. Sentence puzzle","Build the sentence in order. Trains word order."],["fix","9. Fix the mistake","Spot the learner error: word order, 一, 不, 两."]].filter(x=>x[0]!=="fix"||genFix(Ls).length);
   if(Ls.swaps.length)out.push(["swap","10. Swap drill","Same frame, new word. Say it fast."]);
-  out.push(["choose",(out.length+1)+". What do you say?","Read the situation. Choose and say the right sentence."],["numbers",(out.length+2)+". Numbers and bill","Prices in baht, with the 两 liǎng rules."],["run",(out.length+3)+". Conversation","A real guest visit, line by line. You say your part."],["mixed",(out.length+4)+". Mixed practice","All types mixed. Mixing makes memory stronger."]);
+  out.push(["choose",(out.length+1)+". What do you say?","Read the situation. Choose and say the right sentence."],["numbers",(out.length+2)+". Numbers and bill","Prices in baht, with the 两 liǎng rules."],["run",(out.length+3)+". Conversation","A real guest visit, line by line. You say your part."],["mixed",(out.length+4)+". Mixed practice","All types mixed. Mixing makes memory stronger."],["whole",(out.length+5)+". Whole conversation","Hear it all with no text. Then 3 questions."]);
   return out;
 }
 function stepBtn(lid,k,n,title,sub){const d=L(lid).done[k]||(k==="learn"&&L(lid).learned);return `<button class="step ${d?"done":""}" onclick="App.startEx('${lid}','${k}')"><span class="num">${d?"✓":n}</span><span><b>${title}</b><span>${sub}</span></span></button>`;}
@@ -1223,7 +1246,7 @@ function renderLesson(lid){
      ${Ls.me.length?`<h3>Say it (${Ls.me.length})</h3>`+Ls.me.map(sentCard).join(""):""}
      ${Ls.guest.length?`<h3 style="color:var(--guest)">Understand it: ${Ls.cat==="daily"?"people say":"guest says"} (${Ls.guest.length})</h3>`+Ls.guest.map(sentCard).join(""):""}`;
   }else{
-    body=`<div class="card"><h3>💬 Lesson conversation</h3><p class="small muted">${Ls.cat==="daily"?"A real conversation using this lesson.":"A real guest visit using this lesson."} Tap 🔊 on each line.</p>${dlgHTML(Ls,null)}<button class="btn main full" onclick="App.startEx('${lid}','run')">Practice it: say your part</button></div>${talkHTML(Ls)}`;
+    body=`<div class="card"><h3>💬 Lesson conversation</h3><p class="small muted">${Ls.cat==="daily"?"A real conversation using this lesson.":"A real guest visit using this lesson."} Tap 🔊 on each line.</p><button class="btn full" onclick="App.startEx('${lid}','whole')">👂 Listen first, with no text</button>${dlgHTML(Ls,null)}<button class="btn main full" onclick="App.startEx('${lid}','run')">Practice it: say your part</button></div>${talkHTML(Ls)}`;
   }
   return `<div class="topbar"><button class="btn" style="min-height:44px;padding:8px 12px" onclick="App.go('home')">← Home</button>${charsBtn()}</div>
   <div class="stack"><div class="card"><div class="small muted">${esc(Ls.unit.title)} · ${esc(Ls.src)}</div><h1>${esc(Ls.name)}: ${esc(Ls.title)}</h1>${Ls.goal?`<p class="small"><b>Goal:</b> ${esc(Ls.goal)}</p>`:""}<p class="small"><b>Why:</b> ${esc(Ls.why)}</p><div class="legend" aria-label="Tone colours">Tone colours: <span><b class="t1">ā</b> 1st</span><span><b class="t2">á</b> 2nd</span><span><b class="t3">ǎ</b> 3rd</span><span><b class="t4">à</b> 4th</span><span><b class="t0">a</b> light</span></div>${Ls.notes.length?`<details class="small"><summary><b>📖 Lesson principles (${Ls.notes.length})</b></summary><ol class="tight">${Ls.notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ol></details>`:""}${Ls.pingo?`<details class="small"><summary><b>🤖 Pingo AI prompt</b></summary><p>${esc(Ls.pingo)}</p><button class="btn" onclick="App.copyText(${A(Ls.pingo)})">Copy prompt</button></details>`:""}
@@ -1269,6 +1292,7 @@ function renderNotes(){const ids=Object.keys(S.notes).filter(id=>S.notes[id]&&S.
   return `<div class="topbar"><h1>📝 My notes</h1>${charsBtn()}</div><div class="stack">${ids.length?ids.map(id=>{const s=ALL[id];return `<div class="card">${sentLine(s.py,s.zh,s.en)}<div class="panel" style="white-space:pre-wrap">${esc(S.notes[id])}</div><button class="btn" onclick="App.go('lesson-${s.lesson}')">Open lesson</button></div>`;}).join(""):'<div class="card"><p>No notes yet.</p><p class="small muted">Open a lesson → 📋 Sentences → tap 📝 on any sentence. Write in English, Burmese, or both.</p></div>'}</div>`;}
 function renderExtras(){
   return `<div class="topbar"><h1>🧰 Tools</h1>${charsBtn()}</div><div class="stack">
+  ${wcCard()}
   ${pyToolsCard()}
   <div class="card"><h2>🎧 Hands-free audio</h2><p class="small">Practice without looking: English → you say it in Chinese → the Chinese answer 2 times. It repeats until you stop it. For the BTS, walking or cleaning the bar.</p><button class="btn main full" onclick="App.go('audio')">Open hands-free audio</button></div>
   <div class="card"><h2>The 6 core frames</h2><p class="small">One frame + one swap word = many sentences. Learn the frame once, then change the slot.</p><button class="btn main full" onclick="App.startFrames()">🗣 Frames drill (all 6)</button></div>
@@ -1287,6 +1311,7 @@ function renderHowto(){return `<div class="topbar"><h1>How to use</h1>${charsBtn
   <div class="card"><h2>How to study</h2><p>One lesson at a time. Say every sentence aloud at full speed, 3 times. Only start the next lesson when this one feels easy (no pause longer than 3 seconds). The site checks this with the lesson test: you need 80%.</p></div>
   <div class="card"><h2>Daily routine (25–35 min)</h2><ol class="tight"><li><b>Today's review first (5–10 min).</b> Old sentences before new ones.</li><li><b>One lesson (10–15 min).</b> Practice tab: Learn → Speak it → Listening → Conversation → Test.</li><li><b>Pingo role-play.</b> Prompts are in Extras.</li><li><b>At work: say 3 sentences to real guests.</b></li></ol></div>
   <div class="card"><h2>Where things are</h2><p>In a lesson: <b>🎯 Practice</b> has the steps and all exercises. <b>📋 Sentences</b> has every sentence with its own grammar note (📖). <b>💬 Conversation</b> shows the lesson as a real guest visit.</p></div>
+  <div class="card"><h2>Whole conversations</h2><p>Open <b>👂 Whole conversations</b> on the home page or in Tools. Listen to a full talk with no text, answer 3 questions, then check it line by line. When it feels easy, turn on the bar noise.</p></div>
   <div class="card"><h2>Spaced review</h2><p>Day 1 learn. Then Day 2, 4, 8, 16 and 30. A right answer makes the sentence wait longer. A blank brings it back today. Memory gets stronger each time you pull a sentence back just before you forget it.</p></div>
   <div class="card"><h2>Grammar notes</h2><p>Each 📖 note belongs to ONE sentence and says which one at the top. Swap and practice sentences have no note of their own, so they show none.</p></div>
   <div class="card"><h2>Voice</h2><p>The smooth Claude voice works in Chrome and in the Claude desktop app. In the Claude phone app and Safari, the site uses your phone's Chinese voice. Change it in Options.</p></div></div>`;}
@@ -1392,7 +1417,7 @@ function genTest(Ls){if(Ls.listenOnly)return shuffle([...genListen(Ls,6),...genL
   return shuffle([...genSpeak(Ls).slice(0,3),...genListen(Ls,2),...genPuzzle(Ls).slice(0,2),...genFill(Ls).slice(0,2),...genFix(Ls).slice(0,1)]);}
 
 const TITLES={learn:"Learn and shadow",flashEN:"Flashcards: English first",flashPY:"Flashcards",speak:"Speak it",listen:"Listening",listenFast:"Fast listening",tone:"Tone trainer",fill:"Fill the blank",puzzle:"Sentence puzzle",fix:"Fix the mistake",swap:"Swap drill",choose:"What do you say?",numbers:"Numbers and bill",run:"Conversation",mixed:"Mixed practice"};
-function startEx(lid,k){const Ls=LESSONS[lid];let items;
+function startEx(lid,k){const Ls=LESSONS[lid];let items;if(k==="whole")return wcStart(lid);
   if(k==="learn")items=(Ls.listenOnly?Ls.guest:Ls.me).map(s=>({t:"shadow",sid:s.id,gram:true,py:s.py,zh:s.zh,en:s.en,plays:0,said:0}));
   else if(k==="flashEN")items=genSpeak(Ls,false);
   else if(k==="flashPY")items=shuffle(Ls.items).map(flipItem);
@@ -1479,11 +1504,14 @@ function renderEx(){
   }
   else if(it.t==="pytype")body=pyTypeHTML(it);
   else if(it.t==="pyread")body=pyReadHTML(it);
+  else if(it.t==="wc")body=wcHTML(it);
+  else if(it.t==="wcq")body=wcqHTML(it);
   return exHead()+body;
 }
 function afterEx(){if(!EX||EX.i>=EX.items.length)return;const it=EX.items[EX.i];
   if(it.t==="speak"&&it.timer&&!EX.answered){clearTimeout(EX._t);EX._t=setTimeout(()=>{const t=document.getElementById("tmr"),x=document.getElementById("tmrtxt");if(t)t.classList.add("done");if(x)x.textContent="Time! Say it anyway, then check.";},3000);}
   if(it.t==="speak")micArea();
+  if(EX.kind==="whole")wcAfter();
 }
 function autoPlay(){if(!EX||EX.i>=EX.items.length)return;const it=EX.items[EX.i];
   if(it.t==="mc"&&it.audio&&!EX.answered)speak(it.audio,it.fast?"fast":undefined);
@@ -1998,6 +2026,225 @@ const PYAPP={
 };
 
 /* PINYIN_END */
+/* ======================= WHOLE CONVERSATIONS: hear a full talk with no text, answer 3 questions, then read it line by line ======================= */
+/* [question, line numbers that hold the answer, right answer, wrong, wrong] */
+const WCQ={
+b1:[["How many guests came?",[4],"Two","Three","Four"],["What do you give the guests?",[6],"The menu","Some water","The bill"],["What do the guests order?",[8],"Beer","Cocktails","Water"]],
+b2:[["What is the problem when the guest arrives?",[3],"There are no free seats","The bar is closed","The guest is too late"],["How long does the guest have to wait?",[4],"Ten minutes","Twenty minutes","Half an hour"],["At the end, what do you offer to do?",[9],"Call a taxi","Save a table","Bring some water"]],
+b3:[["What does the guest order?",[1],"Two mojitos and one beer","One mojito and two beers","Two mojitos and two beers"],["How does the guest want the beer?",[2,3],"Cold","Not cold","With lemon"],["What does the guest say about snacks?",[4,5],"The guest doesn't want any","The guest orders one plate","The guest will decide later"]],
+b4:[["Which taste does the guest choose?",[4],"Sour","Sweet","Bitter"],["What is in the drink?",[7],"Lemon and whiskey","Orange and gin","Mint and rum"],["What will you do if the guest doesn't like it?",[11],"Change the drink","Add some sugar","Give the money back"]],
+b5:[["What kind of drink does the guest want today?",[3],"Something special","Something simple","Something hot"],["How strong should the drink be?",[4],"Not too strong","Very strong","No alcohol at all"],["What do you say about the drink?",[8],"It is the most popular tonight","It is the cheapest tonight","It is a new drink tonight"]],
+b6:[["How does the guest want the drink?",[2],"Stronger","Lighter","Sweeter"],["How much liquor does the guest want?",[4],"A double","A single","A full bottle"],["What do you mix with it?",[6],"Tonic water","Soda water","Orange juice"]],
+b7:[["What do you put in first?",[4],"The ice","The liquor","The juice"],["Which juice do you use?",[5],"Fresh lemon juice","Fresh orange juice","Fresh apple juice"],["Why should the guest be careful?",[8],"The glass is very cold","The drink is very strong","The glass is very full"]],
+b8:[["What is the base spirit of the first drink?",[2],"Gin","Rum","Vodka"],["How old is the first drink?",[4],"Over 100 years","Over 50 years","Over 200 years"],["What is the second drink made with?",[7],"Thai fruit","Chinese tea","Thai beer"]],
+b9:[["What does the guest think of the drink?",[2],"It tastes very good","It is too sweet","It is too strong"],["How much ice does the guest want?",[6],"A little less ice","No ice at all","A lot more ice"],["What nice thing do you do for the guest?",[7],"You pay for a drink","You bring free snacks","You call a taxi"]],
+b10:[["What is the problem?",[2],"It is the wrong drink","The drink is not cold","The glass is broken"],["What do you do about it?",[4],"Change the drink right away","Add more ice to the drink","Ask the guest to wait"],["How much does this drink cost now?",[6],"Nothing, it is free","Half of the price","The full price"]],
+b11:[["What drink does the guest ask for?",[1,4],"Gin and tonic","Whiskey and soda","Rum and cola"],["What do you ask the guest to do first?",[3],"Speak more slowly","Speak more loudly","Speak in English"],["How can the guest show you the drink?",[5],"On a phone","On the menu","On paper"]],
+b12:[["Was this guest here before?",[1,2],"No, never","Yes, once","Yes, many times"],["Why is the guest in Bangkok?",[5,6],"To travel","To work","To study"],["What can you recommend?",[9],"Good restaurants","Good hotels","Good markets"]],
+b13:[["Who comes with the guest?",[3],"Friends","Family","The boss"],["What does the guest want to drink?",[7],"The same as always","Something new","Just some water"],["What do you say about the guest's bottle?",[9],"It is still here","It is empty now","It is at home"]],
+b14:[["How much is the bill?",[3],"850 baht","580 baht","815 baht"],["How does the guest pay?",[5],"In cash","By card","By phone"],["What do you give the guest at the end?",[6],"The change","The receipt","A free drink"]],
+b15:[["How do the guests want to pay?",[1,2],"They pay separately","They pay all together","They pay next time"],["What do you say about the service charge?",[5],"It is already in the price","They have to pay it extra","There is no service charge"],["What goes wrong?",[7],"The card does not work","The guest has no money","The bill is not correct"]],
+b16:[["How should the drink taste?",[3],"Not too sweet","Not too strong","Not too sour"],["What does the guest think of the drink?",[5],"It is delicious","It is not cold","It is too small"],["What does the guest say about you?",[6],"Your Chinese is good","You work very fast","You look very young"]],
+s1:[["What is the other person's family name?",[6],"Wang","Li","Zhang"],["Which city is this person from?",[8],"Beijing","Shanghai","Guangzhou"],["What is this person's job?",[10],"Teacher","Doctor","Driver"]],
+s2:[["How long have you been in Thailand?",[6],"Two years","One year","Two months"],["What does the other person say about the food?",[7],"It is very spicy","It is very sweet","It is very cheap"],["What can't you do?",[10],"Write Chinese characters","Eat very spicy food","Speak any Mandarin"]],
+s3:[["What is the new, lower price for one?",[5],"400","500","300"],["What do you buy?",[8],"Two black ones","Two white ones","One black, one white"],["How do you pay?",[10],"In cash","By card","By phone"]],
+s4:[["What time do you start work?",[2],"Six in the evening","Seven in the evening","Four in the afternoon"],["Which day are you off?",[6],"Monday","Saturday","Friday"],["What time is it now?",[10],"Four in the afternoon","Two in the afternoon","Six in the evening"]],
+s5:[["Why can't you have the seafood?",[4],"It is sold out","It is too spicy","It is too expensive"],["What don't you want in your food?",[7],"Coriander","Onion","Egg"],["What do you order to drink?",[11],"Hot tea","Iced tea","Hot water"]],
+s6:[["Where do you eat the food?",[2],"At the restaurant","At your home","At the hotel"],["What do you ask for?",[4],"Chopsticks","A spoon","More rice"],["How much is the food?",[9],"350","400","250"]],
+s7:[["Where do you want to go?",[2],"To a hotel","To the airport","To a hospital"],["How long does the drive take?",[3],"Half an hour","One hour","Ten minutes"],["Where should the driver stop?",[7],"At the entrance","At the intersection","Behind the building"]],
+s8:[["How far is the metro station?",[4],"Five minutes on foot","Ten minutes on foot","Five minutes by car"],["Where is the convenience store?",[6],"On your left","On your right","Across the street"],["What is next to the pharmacy?",[9],"A bank","A hotel","A school"]],
+s9:[["What is wrong with you?",[4],"You have a cold","You have a fever","You hurt your leg"],["How often should you take the medicine?",[5],"Three times a day","Two times a day","Once a day"],["Later, what did you lose?",[7],"Your wallet","Your phone","Your keys"]],
+s10:[["What did you just do?",[2],"Get up","Eat lunch","Finish work"],["How long did you sleep last night?",[4],"Five hours","Two hours","Eight hours"],["Who lives with you?",[6],"Nobody","A friend","Your family"]],
+s11:[["Which day will you meet?",[3,4],"Sunday","Saturday","Friday"],["What will you eat?",[6],"Hot pot","Barbecue","Seafood"],["What time will you meet?",[7],"Seven","Six","Eight"]],
+s12:[["What good news does your friend have?",[3],"A new job","A new home","A new car"],["Where is your friend going?",[5],"To Beijing","To Shanghai","To Hong Kong"],["What do you want to do together?",[7,8],"See a movie","Go shopping","Eat hot pot"]],
+s13:[["Why is this person in Bangkok?",[3],"For a business trip","For a holiday","For a wedding"],["When does this person leave Bangkok?",[5],"On Saturday","On Sunday","On Monday"],["What will you do next month?",[12],"Visit your mom","Start a new job","Move to a new home"]],
+s14:[["How often do you get a massage?",[5],"Once a month","Once a week","Once a year"],["How does your friend feel about the massage?",[6],"A bit scared","Very excited","A bit bored"],["Which fruit do you talk about?",[9],"Durian","Mango","Pineapple"]],
+s15:[["What does your friend say about Bangkok?",[3],"It is hotter than Beijing","It is bigger than Beijing","It is cheaper than Beijing"],["What is the problem with the first place?",[5],"It is a bit noisy","It is a bit dirty","It is a bit dark"],["Which language is harder for you?",[10],"Chinese","Thai","English"]],
+s16:[["Why did you come to Thailand?",[2],"To work","To study","To travel"],["What is wrong with the sick friend?",[9],"A fever","A headache","A cough"],["Why is the sick friend scared?",[11],"He can't speak Thai","He has no money","He doesn't like doctors"]],
+s17:[["Where is your friend now?",[3],"At the airport","At the hotel","At the metro station"],["What is the problem with your friend's phone?",[5],"The battery is almost empty","The screen is broken","The phone is too old"],["Where should your friend wait for you?",[8],"At the entrance","In the taxi","In a café"]],
+s18:[["How do you add this person on WeChat?",[3],"You scan a QR code","You type a phone number","You search for a name"],["Why are you busy tomorrow?",[6],"You have to work","You have a class","You have a party"],["Which day will you eat together?",[7,8],"Sunday","Saturday","Monday"]],
+s19:[["What time do you finish work tomorrow?",[2],"Ten","Eleven","Nine"],["What is happening on Saturday night?",[3],"A party","A football game","A concert"],["What will you do before that?",[6],"Eat together","Buy a gift","Take a rest"]],
+s20:[["Why can't you come today?",[3],"You have to work","You are sick","It is raining"],["Which day can you come?",[6,7],"Sunday","Saturday","Monday"],["What did you forget?",[9],"The address","The time","The name"]],
+s21:[["Where do you want to go?",[1],"To Chinatown","To the airport","To the night market"],["Why do you take a taxi?",[2],"It is too hot","It is too far","It is raining"],["What is that place like at night?",[8],"Safe, but crowded","Quiet, but far away","Fun, but dangerous"]],
+s22:[["How much is it?",[2],"150","200","120"],["How can you pay?",[6],"Cash only","Card only","Cash or card"],["At the end, what do you think is wrong?",[9],"It is broken","It is too small","It is the wrong color"]],
+s23:[["Which juice do you order?",[5],"Mango","Grape","Lime"],["How do you want the juice?",[7],"No ice and no sugar","Normal ice and no sugar","No ice, but with sugar"],["Why is it so hot inside?",[12],"The air-con is broken","The door is open","There are too many people"]],
+s24:[["How many people is the table for?",[1],"Four","Eight","Two"],["Why is tonight special?",[6],"It is a friend's birthday","It is New Year's Eve","A friend has a new job"],["Why don't you want to drink too much?",[11],"You work tomorrow","You feel sick","You have to drive"]],
+s25:[["What happened to your friend's phone?",[1],"It broke","It got lost","It was stolen"],["Who does your friend need to call?",[3],"Mom","The boss","The police"],["What is the plan if nobody can fix it?",[8],"Buy a new phone","Borrow an old phone","Try another shop"]],
+s26:[["When did Lin come to Bangkok?",[4],"Last week","Last month","Yesterday"],["Why did Lin come to Bangkok?",[5,6],"For business","For a holiday","For school"],["How is Lin's work?",[8],"It is going well","It is very hard","It hasn't started yet"]],
+s27:[["How many brothers and sisters do you have?",[2],"One brother, two sisters","Two brothers, one sister","One brother, one sister"],["How often do you go back home?",[6],"Once a year","Twice a year","Once a month"],["How old is the other person's son?",[11],"Five","Three","Eight"]],
+s28:[["What do you say about your rent?",[6],"It is too expensive","It is quite cheap","It went down this year"],["What is next to your new home?",[8],"A metro station","A small bar","A night market"],["Where does the husband work?",[11],"At a hotel","At a bank","At a school"]],
+s29:[["What do you have to do today?",[4],"Work extra hours","Go to the bank","Look for a new job"],["What is your dream?",[8],"To work in real estate","To open your own bar","To work in a hotel"],["Why does the other person leave now?",[11],"To start work early tomorrow","To catch the last train","To meet some friends"]],
+s30:[["What does the other person do?",[5],"Studies at a university","Works in an office","Teaches at a school"],["What does this person like?",[7],"Reading and drawing","Singing and dancing","Cooking and shopping"],["When will you run together tomorrow?",[11],"Five in the afternoon","Five in the morning","Six in the evening"]],
+s31:[["What is different about you?",[1],"Your hair is shorter","Your clothes are new","You look thinner"],["Where will your friend be for New Year?",[3],"In Bangkok","At home in China","At the beach"],["Who looks after your mom?",[8],"Your younger sister","Your older brother","Your father"]],
+s32:[["What doesn't the guest like?",[3],"Very sweet drinks","Very sour drinks","Very cold drinks"],["Which flavor does the guest choose?",[9],"Coconut","Pineapple","Mango"],["Which craft beer is the most popular?",[12],"Watermelon","Lemon","Orange"]],
+s33:[["When is happy hour?",[6],"From five to eight","From five to nine","From six to eight"],["What does the guest ask you to do?",[7],"Turn the music down","Turn the lights down","Change the music"],["What time does the kitchen close?",[12],"Eleven","Ten","Nine"]],
+s34:[["How many times was this person in Thailand before?",[4],"Never","Once","Many times"],["Who is the other bartender?",[9],"Your colleague","Your brother","Your boss"],["How old is the guest?",[12],"Forty","Thirty","Fifty"]],
+s35:[["What is your hobby?",[2],"Making cocktails","Watching movies","Taking photos"],["Who did your friend meet on the metro?",[7],"An old friend","An old teacher","A famous person"],["What does your friend say about the drink?",[11],"It is perfect","It is too strong","It is a bit sweet"]],
+s36:[["Why is your friend sad?",[2],"A visa problem","A money problem","A family problem"],["What did you lose last month?",[7],"Your keys","Your phone","Your wallet"],["Why do you think you are lucky?",[9],"You met good friends","You found a good job","You won some money"]],
+s37:[["What is the gift?",[6,7],"Tea","Coffee","Chocolate"],["What did your friend forget?",[8],"To take you out to eat","To bring you a gift","To call you back"],["When will your friend come to your bar?",[10],"Tomorrow","Tonight","Next week"]],
+s38:[["What happened with your first call?",[2],"It was the wrong number","Nobody answered the call","The phone had no battery"],["Why can't your friend talk right now?",[4],"Your friend is working","Your friend is eating","Your friend is driving"],["What do you want to learn?",[7],"How to use TikTok","How to use WeChat","How to use a map app"]],
+s39:[["What did you want to do yesterday?",[2],"Go home early","Go to a party","Go shopping"],["What did you lose?",[4],"Your phone","Your wallet","Your keys"],["Where did you lose it?",[6],"In a taxi","On the metro","In a bar"]],
+s40:[["Why is it hard for the guest to choose?",[1],"There are many drinks","The prices are high","The menu is in Thai"],["How long will you stay in Bangkok?",[8],"One more year","Two more years","One more month"],["What did the guest think about you?",[9],"That you are Thai","That you are Chinese","That you are a student"]],
+s41:[["What is important to you about the place?",[3],"It is not too expensive","It is not too noisy","It is close to home"],["Why do you have to go early?",[8],"It gets full","It closes early","It is cheaper early"],["What time will you meet?",[9],"Ten thirty","Ten o'clock","Nine thirty"]],
+s42:[["What is wrong with many bags there?",[4],"They are fake","They are old","They are too small"],["How much is a cocktail at the bar today?",[8],"200 baht","150 baht","300 baht"],["What do you do every day?",[10],"Study Chinese","Go running","Study Thai"]],
+s43:[["What do the guests over there want?",[3],"A drink that is not sweet","A drink with no ice","A table by the door"],["What is broken?",[5],"The air-con","The ice machine","The fridge"],["What does your colleague do about it?",[7],"Calls someone to come","Fixes it alone","Tells the boss"]],
+s44:[["When was this guest here before?",[2],"Last year","Last month","Last week"],["What do you say about the drink?",[8],"It is very cold","It is very sweet","It is very strong"],["What has the guest never done before?",[11],"Drink until two at night","Drink alone at a bar","Drink with new friends"]],
+s45:[["Which way do you go at the first crossing?",[3],"East","West","South"],["Why do you turn around?",[4],"There is a traffic jam","It is the wrong road","You forgot something"],["Where do you ask the driver to stop?",[7],"Behind the hotel","In front of the hotel","Next to the hotel"]],
+s46:[["Why don't you go to Pattaya?",[3],"It is too crowded","It is too far","It is too expensive"],["How will you get to the beach?",[5],"By bus","By train","By plane"],["What will you see on the way back?",[10],"A temple","A market","A museum"]],
+s47:[["How spicy does your friend want the soup?",[6],"Medium","Extra spicy","Not spicy"],["Which food don't they have there?",[7],"Lamb","Fish","Fried rice"],["Which sweet food do you recommend?",[11],"Mango sticky rice","Coconut ice cream","Banana cake"]],
+s48:[["What is the lowest price for the shirt?",[4],"280","300","250"],["Which color does your friend take?",[7],"Black","Green","Blue"],["Which fruit is \"buy one, get one free\"?",[10],"Mango","Banana","Watermelon"]],
+s49:[["What is happening at the weekend?",[3],"A birthday","A wedding","A football game"],["What will you do after dinner?",[5],"Sing and dance","Watch a movie","Play games"],["What will the weather be like?",[11],"Cloudy, no rain","A lot of rain","Sunny and hot"]],
+s50:[["What is the guest's problem?",[1],"A bad stomach","A bad headache","A bad cough"],["What should the guest do first?",[4],"Drink some water","Take some medicine","Eat some food"],["How will the guest go back to the hotel?",[8],"By car","On foot","By metro"]],
+s51:[["How is the weather in the guest's hometown?",[3],"It is snowing","It is raining","It is very hot"],["Which season does the guest like best?",[7],"Autumn","Winter","Spring"],["Which sport do you like?",[10],"Basketball","Football","Swimming"]],
+s52:[["Who teaches you Chinese?",[4],"Nobody, you learn alone","A teacher at a school","A friend from China"],["What does the guest teach?",[7],"Maths","English","Music"],["What did you hate as a child?",[10],"Homework","Sports","Reading"]],
+s53:[["What is the man wearing?",[1],"A blue shirt","A white shirt","A black shirt"],["Who is this man?",[3],"The guest's uncle","The guest's father","The guest's boss"],["How far away is the hotel?",[8],"Ten minutes on foot","Ten minutes by car","Five minutes on foot"]],
+s54:[["What is the TV programme about?",[4],"Thai culture","Thai food","Thai sport"],["Why did the guest come to Bangkok?",[7],"For a meeting","For a holiday","For a wedding"],["What does the guest order?",[11],"A cold beer","A hot tea","A gin and tonic"]]
+};
+/* places where a talk jumps to a new time or place */
+const WCSC={s24:{5:"later, at the bar"},s38:{4:"you call again",6:"later, your friend calls you back"}};
+function wcSet(){if(!S.wc)S.wc={noise:false,slow:false};if(!S.wc.best)S.wc.best={};return S.wc;}
+function wcScene(lid,i){const m=/^\(([^)]+)\)/.exec(LESSONS[lid].dlg[i].en);const t=m?m[1]:(WCSC[lid]||{})[i+1];return t?t[0].toUpperCase()+t.slice(1):"";}
+/* --- sound: the recorded lines joined into one track, so the phone never waits between lines --- */
+const WA=new Audio();WA.preload="auto";
+const WC={lid:null,key:"",tk:null,playing:false,want:false,loading:false,i:-1,tok:0,at:0,err:"",wake:null,heard:false};
+const wcKey=(lid,ph)=>lid+"|"+(ph==="check"?1.5:.25)+"|"+(wcSet().noise?1:0);
+let wcNoiseP=null;
+function wcDecode(bytes){const C=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!C)return Promise.reject(new Error("no audio context"));
+  const c=new C(1,1,24000),buf=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
+  return new Promise((ok,no)=>{const p=c.decodeAudioData(buf,ok,no);if(p&&p.then)p.then(ok,no);}).then(b=>b.getChannelData(0));}
+function wcNoise(){ // the bar sound: a loop of 40 seconds, plus half a second to blend the end into the start
+  if(!wcNoiseP)wcNoiseP=loadPack("noise").then(p=>{if(!p||!p.n)throw new Error("no noise file");const s=atob(p.n),b=new Uint8Array(s.length);for(let k=0;k<s.length;k++)b[k]=s.charCodeAt(k);return wcDecode(b);})
+    .then(x=>{const n=24000*40,f=9600,o=new Float32Array(n);for(let k=0;k<n;k++)o[k]=x[k]||0;
+      for(let k=0;k<f&&n+k<x.length;k++){const a=k/f;o[k]=o[k]*Math.sqrt(a)+x[n+k]*Math.sqrt(1-a);}return o;}).catch(e=>{wcNoiseP=null;throw e;});
+  return wcNoiseP;}
+async function wcBuild(lid,ph,noise){
+  const D=LESSONS[lid].dlg,gap=ph==="check"?1.5:.25,parts=[],marks=[];let len=0;
+  const add=b=>{parts.push(b);len+=b.length;},now=()=>len/HF_FR*HF_FS;add(hfSil(.6));
+  for(let i=0;i<D.length;i++){const c=await hfClip(D[i].zh,"zh");if(!c)return null;if(i&&wcScene(lid,i))add(hfSil(1.6));
+    const t=now(),at=parts.length;add(c);marks.push({t,e:now(),at});add(hfSil(gap));}
+  add(hfSil(.4));const dur=now();
+  if(!noise)return {url:URL.createObjectURL(new Blob(parts,{type:"audio/mpeg"})),marks,dur};
+  const nz=await wcNoise(),n=Math.round(dur*24000),mix=new Float32Array(n);
+  for(const m of marks){const x=await wcDecode(parts[m.at]),o=Math.round(m.t*24000);for(let k=0;k<x.length&&o+k<n;k++)mix[o+k]=x[k];}
+  const s0=(LESSONS[lid].dlg.length*7%40)*24000,fd=9600; // each talk starts at another place in the bar sound
+  const v=new DataView(new ArrayBuffer(44+n*2)),w=(p,s)=>{for(let k=0;k<s.length;k++)v.setUint8(p+k,s.charCodeAt(k));};
+  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,24000,true);v.setUint32(28,48000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+  for(let k=0;k<n;k++){const y=mix[k]+nz[(s0+k)%nz.length]*.355*Math.min(1,k/fd,(n-k)/fd);v.setInt16(44+k*2,Math.max(-1,Math.min(1,y))*32767,true);} // about 11 dB under the voices
+  return {url:URL.createObjectURL(new Blob([v.buffer],{type:"audio/wav"})),marks,dur};}
+const wcMine=()=>!!WC.tk&&WA.src===WC.tk.url;
+function wcFree(){if(WC.tk){try{WA.pause();WA.removeAttribute("src");}catch(e){}URL.revokeObjectURL(WC.tk.url);}WC.tk=null;WC.key="";}
+async function wcLoad(lid,ph){ // get the track ready before the tap on Play
+  const key=wcKey(lid,ph);if(WC.key===key&&(WC.tk||WC.loading))return;
+  const tok=++WC.tok,same=WC.lid===lid&&WC.key.split("|")[1]===key.split("|")[1],at=same?wcPos():0;if(!same){WC.i=-1;WC.at=0;}WC.lid=lid;WC.key=key;WC.loading=true;WC.err="";wcUI();
+  let tk=null;const noise=wcSet().noise;
+  try{tk=await wcBuild(lid,ph,noise);}catch(e){}
+  if(WC.tok!==tok){if(tk)URL.revokeObjectURL(tk.url);return;}
+  if(!tk&&noise){S.wc.noise=false;save();toast("The bar noise did not load. Playing without it.");WC.key="";WC.loading=false;if(EX&&EX.kind==="whole")render();return wcLoad(lid,ph);}
+  WC.loading=false;
+  if(!tk){WC.want=false;WC.key="";WC.err="The voices did not load. Check your internet, then tap Play again.";wcQuiet();wcUI();return;}
+  const old=WC.tk;WC.tk=tk;WC.at=at;WA.loop=false;WA.src=tk.url;if(old)URL.revokeObjectURL(old.url);
+  if(at)wcSeek(at);
+  if(WC.want)wcGo();wcUI();}
+const wcPos=()=>wcMine()&&!WA.ended?(WA.currentTime||WC.at):WC.at;
+function wcSeek(t){WC.at=t;const go=()=>{try{WA.currentTime=t;}catch(e){}};if(WA.readyState>=1)go();else WA.addEventListener("loadedmetadata",go,{once:true});}
+function wcRate(){const r=wcSet().slow?.75:S.rate;try{WA.preservesPitch=true;WA.webkitPreservesPitch=true;}catch(e){}WA.defaultPlaybackRate=r;WA.playbackRate=r;}
+let wcQ=false;
+function wcQuiet(){if(wcQ){wcQ=false;try{WA.pause();}catch(e){}}}
+function wcGo(){ // plays the track that is ready
+  WC.want=false;wcQ=false;hfHush();wcRate();const tk=WC.tk;const p=WA.play();WC.playing=true;wcLock(true);
+  if(p&&p.catch)p.catch(e=>{if(WC.tk!==tk||(e&&e.name==="AbortError"))return;WC.playing=false;wcLock(false);WC.err=e&&e.name==="NotAllowedError"?"Tap Play once more to start.":"The sound could not play. Tap Play again.";wcUI();});
+  wcRate();wcUI();}
+function wcPlay(lid,ph){WC.err="";
+  if(WC.key===wcKey(lid,ph)&&WC.tk&&!WC.loading){if(WA.ended||WC.at>=WC.tk.dur-.05){WC.at=0;wcSeek(0);}wcGo();return;}
+  WC.want=true; // not ready yet: start silence inside the tap, so the phone lets the voices start a moment later
+  try{if(!hfQuiet)hfQuiet=URL.createObjectURL(new Blob([hfSil(10)],{type:"audio/mpeg"}));wcQ=true;WA.loop=true;WA.src=hfQuiet;const p=WA.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}
+  if(!WC.loading)wcLoad(lid,ph);wcUI();}
+function wcPause(){WC.want=false;wcQuiet();if(WC.playing){WC.at=wcPos();WC.playing=false;try{WA.pause();}catch(e){}}wcLock(false);wcUI();}
+function wcStop(){WC.tok++;WC.want=false;WC.loading=false;WC.playing=false;wcQuiet();wcFree();WC.i=-1;WC.at=0;WC.lid=null;WC.err="";wcLock(false);}
+async function wcLock(on){try{if(!on){if(WC.wake)WC.wake.release();WC.wake=null;return;}if(navigator.wakeLock&&!WC.wake){const w=await navigator.wakeLock.request("screen");if(WC.playing)WC.wake=w;else w.release();}}catch(e){WC.wake=null;}}
+function wcLineAt(t){if(!WC.tk)return -1;let k=-1;WC.tk.marks.forEach((m,i)=>{if(t>=m.t-.05)k=i;});return k;}
+WA.ontimeupdate=()=>{if(!wcMine())return;WC.at=WA.currentTime;const m=WC.tk.marks,k=wcLineAt(WC.at),talk=k>=0&&WC.at<m[k].e;
+  if(k!==WC.i||talk!==WC.talk){WC.i=k;WC.talk=talk;wcUI(true);}};
+WA.onended=()=>{if(!wcMine())return;WC.playing=false;WC.at=WC.tk.dur;WC.heard=true;WC.talk=false;wcLock(false);
+  const it=EX&&EX.kind==="whole"&&EX.items[EX.i];if(it&&it.ph==="hear"&&!it.heard){it.heard=true;render();}else wcUI();};
+WA.onpause=()=>{if(!WC.playing||!wcMine()||WA.ended||!WA.paused)return;WC.playing=false;WC.at=WA.currentTime;wcLock(false);wcUI();}; // a call or the earphone button stopped it
+WA.onplaying=()=>{if(!wcMine()||WC.playing||WA.paused)return;WC.playing=true;wcLock(true);wcUI();};
+/* --- screen parts that change while the sound plays --- */
+function wcPhase(){const it=EX&&EX.kind==="whole"&&EX.items[EX.i];return it?(it.t==="wc"?it.ph:"hear"):null;}
+function wcBtnTxt(){return WC.playing?"⏸ Pause":WC.want?"Getting the voices ready…":WC.tk&&WC.at>.3&&WC.at<WC.tk.dur-.05?"▶ Go on":WC.tk&&WC.at>.3?"▶ Play again":"▶ Play";}
+function wcNow(){const n=LESSONS[EX.lid].dlg.length;if(WC.err)return WC.err;const k=Math.max(0,WC.i),sc=WC.playing&&WC.i>=0?wcScene(EX.lid,k):"";
+  return sc?sc:WC.playing&&WC.i>=0?`Line ${k+1} of ${n}`:WC.tk&&WC.at>=WC.tk.dur-.05?"That's the end.":WC.at>.3?`Stopped at line ${k+1} of ${n}`:`${n} lines`;}
+function wcUI(line){if(!EX||EX.kind!=="whole")return;const g=id=>document.getElementById(id);
+  const b=g("wcbtn");if(b){b.textContent=wcBtnTxt();b.setAttribute("aria-pressed",WC.playing);}const nw=g("wcnow");if(nw)nw.textContent=wcNow();
+  const D=LESSONS[EX.lid].dlg,k=WC.i,live=WC.playing&&WC.talk;
+  ["G","M"].forEach(w=>{const e=g("wc"+w);if(e)e.classList.toggle("on",!!(live&&k>=0&&D[k].who===w));});
+  const sg=g("wcseg");if(sg)[...sg.children].forEach((e,i)=>{e.className=i<k||(i===k&&!WC.playing&&WC.tk&&WC.at>=WC.tk.dur-.05)?"d":i===k&&WC.at>.3?"c":"";});
+  const ls=g("wclines");if(ls){ls.querySelectorAll(".bub").forEach((e,i)=>e.classList.toggle("hl",i===k&&WC.at>.3));
+    if(line&&WC.playing&&k>=0){const e=ls.querySelectorAll(".bub")[k];if(e&&e.scrollIntoView)e.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}}}
+function wcTogs(){const s=wcSet();return `<div class="wctog"><button class="btn ${s.noise?"on":""}" aria-pressed="${!!s.noise}" onclick="App.wcNoise()">🍻 Bar noise<small>${s.noise?"On":"Off"}</small></button><button class="btn ${s.slow?"on":""}" aria-pressed="${!!s.slow}" onclick="App.wcSlow()">🐢 Slow<small>${s.slow?"On":"Off"}</small></button></div>`;}
+function wcSegs(){return `<div class="wcseg" id="wcseg" aria-hidden="true">${LESSONS[EX.lid].dlg.map(()=>"<i></i>").join("")}</div>`;}
+function wcHTML(it){const Ls=LESSONS[EX.lid],them=Ls.cat==="daily"?["🙂","The other person"]:["🙂","The guest"];
+  if(it.ph==="hear")return `<div class="card"><div class="small" style="font-weight:800;color:var(--accent)">1. Listen</div>
+    <div>Listen to the whole conversation. There is no text. Don't worry about every word. Ask yourself: <b>what do they want?</b></div>
+    <div class="wcwho" aria-hidden="true"><div class="wcp G" id="wcG"><span class="ic">${them[0]}</span>${them[1]}</div><div class="wcp M" id="wcM"><span class="ic">🍸</span>You</div></div>
+    ${wcSegs()}<div class="small muted wcnote" id="wcnow" aria-live="off">${esc(wcNow())}</div>
+    <button class="btn main full" id="wcbtn" style="font-size:1.2rem" onclick="App.wcToggle()">${wcBtnTxt()}</button>
+    <button class="btn full" onclick="App.wcTop()">↺ From the start</button>${wcTogs()}
+    <button class="btn full ${it.heard?"ok":""}" onclick="App.wcNext()">Answer 3 questions →</button></div>`;
+  const by={};EX.items.forEach(q=>{if(q.t==="wcq")q.lines.forEach(n=>by[n]=q);});
+  return `<div class="wcbar"><button class="btn main full" id="wcbtn" onclick="App.wcToggle()">${wcBtnTxt()}</button>
+    <div class="grid3"><button class="btn" onclick="App.wcJump(-1)" aria-label="Line before">⏮ Line</button><button class="btn" onclick="App.wcTop()" aria-label="From the start">↺ Start</button><button class="btn" onclick="App.wcJump(1)" aria-label="Next line">Line ⏭</button></div>
+    ${wcSegs()}</div>
+   <div class="card"><div class="small" style="font-weight:800;color:var(--accent)">3. Check</div>
+    <div>Listen again and read. There is a pause after each line, so you can say it too. Tap 🔊 to hear one line.</div>
+    <div class="small muted wcnote" id="wcnow">${esc(wcNow())}</div>${wcTogs()}
+    <div id="wclines">${Ls.dlg.map((l,i)=>{const sc=(WCSC[EX.lid]||{})[i+1],q=by[i+1];return `${sc?`<div class="wcscene">(${esc(sc)})</div>`:""}${wcBub(l,Ls,q?`<div class="wcans"><span class="chip" style="background:var(--${q.good?"ok":"bad"});color:var(--card)">${q.good?"✓":"✗"} Question ${q.n}: ${esc(q.ans)}</span></div>`:"")}`;}).join("")}</div>
+    <button class="btn ok full" onclick="App.wcNext()">Finish →</button></div>`;}
+function wcBub(l,Ls,extra){return `<div class="bub ${l.who}">${abtn(l.zh)}<div class="txt"><div class="who">${l.who==="G"?themWord(Ls):"Me"}</div><div class="py mid">${pyHTML(l.py)}</div><div class="zh">${esc(l.zh)}</div><div class="small">${esc(l.en)}</div>${extra||""}</div></div>`;}
+function wcqHTML(it){const Ls=LESSONS[EX.lid];
+  return `<div class="card"><div class="small" style="font-weight:800;color:var(--accent)">2. Answer · question ${it.n} of 3</div>
+    <div style="font-size:1.2rem;font-weight:800">${esc(it.q)}</div>
+    <div class="stack" style="gap:8px">${it.opts.map((o,k)=>{let c="";if(EX.answered){if(o===it.ans)c="right";else if(o===EX.chosen)c="wrong";}return `<button class="opt ${c}" ${EX.answered?"disabled":""} onclick="App.wcPick(${k})">${esc(o)}</button>`;}).join("")}</div>
+    ${EX.answered?`<div class="fb ${it.good?"good":"badfb"}"><div class="verdict">${it.good?"Correct":"Not quite"}</div><div class="small">The answer is in ${it.lines.length>1?"these lines":"this line"}:</div>${it.lines.map(n=>wcBub(Ls.dlg[n-1],Ls)).join("")}<button class="btn main full" onclick="App.next()">${it.n<3?"Next question →":"Check the conversation →"}</button></div>`
+     :`<button class="btn full" id="wcbtn" onclick="App.wcToggle()">${wcBtnTxt()}</button><div class="small muted wcnote" id="wcnow">${esc(wcNow())}</div>`}</div>`;}
+function wcAfter(){const ph=wcPhase();if(!ph||(EX.items[EX.i].t==="wcq"&&EX.answered))return;wcLoad(EX.lid,ph);wcUI();}
+function wcStart(lid,back){wcStop();const Ls=LESSONS[lid];
+  EX={kind:"whole",lid,title:Ls.short+" · Whole conversation",items:[{t:"wc",ph:"hear"},...WCQ[lid].map((q,i)=>({t:"wcq",n:i+1,q:q[0],lines:q[1],ans:q[2],opts:shuffle(q.slice(2)),sid:q[1].map(n=>Ls.dlg[n-1].sid).find(Boolean)||null})),{t:"wc",ph:"check"}],
+    i:0,res:[],answered:false,mode:"practice",back:back||"lesson-"+lid,redo:()=>wcStart(lid,back)};
+  EX.onDone=()=>{const b=wcSet().best,r=EX.res.filter(x=>x.s===1).length;b[lid]=Math.max(b[lid]||0,r);save();};
+  EX.doneExtra=()=>{const r=EX.res.filter(x=>x.s===1).length,O=wcOrder(),nx=O[O.indexOf(lid)+1];
+    return `<p style="text-align:center">You understood <b>${r} of 3</b> answers${wcSet().noise?" with bar noise":""}.${r===3&&!wcSet().noise?" Next time, try it with the bar noise on.":r<3?" Listen once more, then try the questions again.":""}</p>${nx?`<button class="btn full" onclick="App.wcOpen('${nx}','convos')">Next: ${esc(LESSONS[nx].name)}, ${esc(LESSONS[nx].title)} →</button>`:""}`;};
+  render();scrollTo(0,0);}
+/* --- the list of all conversations --- */
+let WCTAB=null;
+const wcGroup=lid=>levelOf(lid)||"Bar";
+function wcOrder(){return [...CORDER.bar,...CORDER.daily].filter(l=>WCQ[l]);}
+function wcCount(){const b=wcSet().best;return wcOrder().filter(l=>b[l]!=null).length;}
+function wcNext(){const b=wcSet().best,O=wcOrder(),cat=S.cat||"bar";return O.find(l=>LESSONS[l].cat===cat&&b[l]==null)||O.find(l=>b[l]==null)||O[0];}
+function wcCard(home){const n=wcCount();return `<div class="card"><${home?"h3":"h2"}>👂 Whole conversations</${home?"h3":"h2"}><p class="small">${n?`${n} of ${wcOrder().length} heard. `:""}Hear a full conversation with no text. Answer 3 questions. Then read it line by line. You can turn on bar noise.</p><button class="btn ${home?"":"main "}full" onclick="App.go('convos')">Open whole conversations</button></div>`;}
+function renderConvos(){const b=wcSet().best,O=wcOrder(),nx=wcNext(),n=wcCount();if(!WCTAB)WCTAB=wcGroup(nx);const G=uniq(O.map(wcGroup));
+  return `<div class="topbar"><button class="btn" style="min-height:44px;padding:8px 12px" onclick="App.go('extras')">← Tools</button>${charsBtn()}</div>
+  <div class="stack"><div class="card"><h1>👂 Whole conversations</h1><p class="small">Real guests don't stop after one sentence. Here you listen to a full conversation, like in the bar.</p>
+    <ol class="tight small"><li><b>Listen:</b> no text on the screen.</li><li><b>Answer:</b> 3 easy questions.</li><li><b>Check:</b> hear it again, line by line, with pinyin and English.</li></ol>
+    ${wcTogs()}<div class="prog"><i style="width:${Math.round(100*n/O.length)}%"></i></div><div class="small muted">${n} of ${O.length} conversations heard</div>
+    <button class="btn main full" onclick="App.wcOpen('${nx}','convos')">▶ ${n?"Next":"Start"}: ${esc(LESSONS[nx].name)}, ${esc(LESSONS[nx].title)}</button></div>
+   <div class="tabs" role="tablist">${G.map(g=>`<button class="tab ${g===WCTAB?"on":""}" role="tab" aria-selected="${g===WCTAB}" onclick="App.wcTab('${g}')">${g==="Bar"?"🍸 Bar":g}</button>`).join("")}</div>
+   <div class="card">${O.filter(l=>wcGroup(l)===WCTAB).map(l=>{const Ls=LESSONS[l];return `<div class="lessonrow go" onclick="App.wcOpen('${l}','convos')" role="button" tabindex="0"><div class="n">${Ls.num}</div><div class="t"><div><b>${esc(Ls.title)}</b></div><div class="small muted">${esc(Ls.name)} · ${Ls.dlg.length} lines${unlocked(l)?"":" · 🔒 lesson not open yet"}</div></div>${b[l]!=null?`<span class="chip ${b[l]===3?"ok":""}">${b[l]===3?"✓ ":""}${b[l]}/3</span>`:'<span class="chip">New</span>'}</div>`;}).join("")}</div>
+   <p class="small muted">🔒 = you have not opened this lesson yet. You can still listen here, to prepare your ears.</p>
+   <p class="small muted">🍻 The bar noise is many voices at the same time, and glasses. It is quieter than the conversation.</p></div>`;}
+const WCAPP={
+ wcOpen(lid,back){wcStart(lid,back);},
+ wcNext(){wcPause();App.next();},
+ wcTab(g){WCTAB=g;render();},
+ wcToggle(){const ph=wcPhase();if(!ph)return;if(WC.playing||WC.want)wcPause();else wcPlay(EX.lid,ph);},
+ wcTop(){const ph=wcPhase();if(!ph)return;if(WC.playing)wcPause();WC.at=0;WC.i=-1;if(wcMine())wcSeek(0);wcPlay(EX.lid,ph);},
+ wcJump(d){if(!WC.tk||WC.loading)return;const m=WC.tk.marks,k=Math.max(0,Math.min(m.length-1,WC.i+d));wcSeek(m[k].t);WC.i=k;if(!WC.playing)wcGo();wcUI(true);},
+ wcPick(k){const it=EX.items[EX.i];if(EX.answered)return;wcPause();EX.answered=true;EX.chosen=it.opts[k];it.good=EX.chosen===it.ans;EX.res.push({sid:it.sid,s:it.good?1:0});record(it.sid,it.good);render();},
+ wcNoise(){const s=wcSet();s.noise=!s.noise;save();wcRedo();},
+ wcSlow(){const s=wcSet();s.slow=!s.slow;save();if(wcMine())wcRate();const y=scrollY;render();scrollTo(0,y);}
+};
+function wcRedo(){const ph=wcPhase(),y=scrollY;if(ph&&WC.playing){wcPlay(EX.lid,ph);}render();scrollTo(0,y);} // same place in the talk, with or without the noise
+/* WHOLE_END */
 const App={
  go(h){EX=null;if(location.hash==="#"+h)render();else location.hash=h;scrollTo(0,0);},
  setCat(c){S.cat=c;save();render();scrollTo(0,0);},
@@ -2058,7 +2305,7 @@ const App={
 };
 window.App=App;
 /* PINYIN_HOOK: pinyin actions + sound stats */
-Object.assign(App,PYAPP);
+Object.assign(App,PYAPP);Object.assign(App,WCAPP);
 {const _c=App.choose;App.choose=k=>{const it=EX&&EX.items[EX.i];const was=!EX||EX.answered;_c(k);if(it&&it.pk&&!was&&EX){pyStat(it.pk,EX.chosen===it.ans);save();}};
  const _s=App.self;App.self=r=>{const it=EX&&EX.items[EX.i];if(it&&it.t==="pyread")pyStat(it.pk,r==="ok");_s(r);};}
 window.addEventListener("hashchange",()=>{EX=null;if(location.hash!=="#audio"&&(HF.playing||HF.held))hfStop();render();});
