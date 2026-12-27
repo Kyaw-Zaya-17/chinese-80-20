@@ -483,7 +483,20 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));padding-left:en
 .wcscene{text-align:center;font-size:.85rem;color:var(--muted);padding:6px 0 0}
 .wcans{display:inline-block;margin-top:4px}
 #wclines{display:flex;flex-direction:column;gap:8px}
-.v-convos .tabs{grid-template-columns:repeat(4,1fr)}
+/* ===== Choose the reply + Tap what you heard ===== */
+.lpmode{display:grid;gap:10px}
+.lpmode .btn{display:flex;align-items:center;gap:12px;text-align:left;justify-content:flex-start;padding:12px 14px;min-height:60px;line-height:1.3;width:100%}
+.lpmode .btn .ic{font-size:1.5rem;line-height:1;flex:none}.lpmode .btn small{display:block;font-weight:500;font-size:.85rem}
+.lpmode .btn.on{background:var(--accent);color:#fff}
+:root[data-theme="dark"] .lpmode .btn.on{color:#0c1530}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lpmode .btn.on{color:#0c1530}}
+.v-convos .tabs.two{grid-template-columns:1fr 1fr}.v-convos .tabs.three{grid-template-columns:repeat(3,1fr)}
+.v-ex .opt.rp{align-items:flex-start}.v-ex .opt.rp .en{font-size:.92rem;font-weight:500;margin-top:3px}
+.v-ex .opt.rp:disabled:not(.right):not(.wrong){opacity:.8}
+.v-ex .pz .pc.miss,.v-ex .pc.miss{border-color:var(--bad);color:var(--bad);text-decoration:line-through;text-decoration-thickness:2px;box-shadow:0 4px 0 var(--edge-bad)}
+.rtdiff{display:flex;flex-direction:column;gap:6px}.rtdiff .row{align-items:center;gap:8px;flex-wrap:wrap}
+.opt.rp .py,.opt.rp .en,body:not(.nochars) .opt.rp .zh{display:block}
+.v-convos .tabs{position:static}
 </style>
 </head>
 <body>
@@ -1221,10 +1234,10 @@ function renderHome(){
   <div class="card"><h3>🧰 Tools</h3><p class="small">🎧 Hands-free audio, the 6 core frames with swap drills, the tone rules, and your Pingo AI prompts.</p><button class="btn full" onclick="App.go('extras')">Open tools</button></div></div>`;
 }
 function exList(Ls){
-  if(Ls.listenOnly)return [["learn","1. Listen and repeat","Hear each guest line. Say it with the voice. Your ear learns the sound."],["flashPY","2. Flashcards","Hear and see the line. Say what it means. Then flip."],["listen","3. Listening","Audio only. Choose what the guest means."],["listenFast","4. Fast listening","The same lines, faster. Real guests speak fast."],["tone","5. Tone trainer","Hear a word. Choose the right tones."],["run","6. Conversation","Guest lines and your answers, in order."],["mixed","7. Mixed practice","All types mixed. Mixing makes memory stronger."],["whole","8. Whole conversation","Hear it all with no text. Then 3 questions."]];
+  if(Ls.listenOnly)return [["learn","1. Listen and repeat","Hear each guest line. Say it with the voice. Your ear learns the sound."],["flashPY","2. Flashcards","Hear and see the line. Say what it means. Then flip."],["listen","3. Listening","Audio only. Choose what the guest means."],["listenFast","4. Fast listening","The same lines, faster. Real guests speak fast."],["tone","5. Tone trainer","Hear a word. Choose the right tones."],["run","6. Conversation","Guest lines and your answers, in order."],["mixed","7. Mixed practice","All types mixed. Mixing makes memory stronger."],["whole","8. Whole conversation","Hear it all with no text. Then 3 questions."],["reply","9. Choose the reply","Hear a line. Choose the best answer."],["tap","10. Tap what you heard","Hear a line. Build it from tiles."]];
   const out=[["learn","1. Learn and shadow","Hear each sentence. Say it with the voice 3 times."],["flashEN","2. Flashcards: English first","Pull the Chinese from memory. This builds speaking."],["flashPY","3. Flashcards: pinyin first","Hear and see the Chinese. Say the meaning. Builds understanding."],["speak","4. Speak it (3 seconds)","The main exercise. Guests don't wait, so speed matters."],["listen","5. Listening","Audio only. Choose what it means."],["tone","6. Tone trainer","Hear a word. Choose the right tones."],["fill","7. Fill the blank","Find the missing key word."],["puzzle","8. Sentence puzzle","Build the sentence in order. Trains word order."],["fix","9. Fix the mistake","Spot the learner error: word order, 一, 不, 两."]].filter(x=>x[0]!=="fix"||genFix(Ls).length);
   if(Ls.swaps.length)out.push(["swap","10. Swap drill","Same frame, new word. Say it fast."]);
-  out.push(["choose",(out.length+1)+". What do you say?","Read the situation. Choose and say the right sentence."],["numbers",(out.length+2)+". Numbers and bill","Prices in baht, with the 两 liǎng rules."],["run",(out.length+3)+". Conversation","A real guest visit, line by line. You say your part."],["mixed",(out.length+4)+". Mixed practice","All types mixed. Mixing makes memory stronger."],["whole",(out.length+5)+". Whole conversation","Hear it all with no text. Then 3 questions."]);
+  out.push(["choose",(out.length+1)+". What do you say?","Read the situation. Choose and say the right sentence."],["numbers",(out.length+2)+". Numbers and bill","Prices in baht, with the 两 liǎng rules."],["run",(out.length+3)+". Conversation","A real guest visit, line by line. You say your part."],["mixed",(out.length+4)+". Mixed practice","All types mixed. Mixing makes memory stronger."],["whole",(out.length+5)+". Whole conversation","Hear it all with no text. Then 3 questions."],["reply",(out.length+6)+". Choose the reply","Hear a line. Choose the best answer."],["tap",(out.length+7)+". Tap what you heard","Hear a line. Build it from tiles."]);
   return out;
 }
 function stepBtn(lid,k,n,title,sub){const d=L(lid).done[k]||(k==="learn"&&L(lid).learned);return `<button class="step ${d?"done":""}" onclick="App.startEx('${lid}','${k}')"><span class="num">${d?"✓":n}</span><span><b>${title}</b><span>${sub}</span></span></button>`;}
@@ -1311,7 +1324,7 @@ function renderHowto(){return `<div class="topbar"><h1>How to use</h1>${charsBtn
   <div class="card"><h2>How to study</h2><p>One lesson at a time. Say every sentence aloud at full speed, 3 times. Only start the next lesson when this one feels easy (no pause longer than 3 seconds). The site checks this with the lesson test: you need 80%.</p></div>
   <div class="card"><h2>Daily routine (25–35 min)</h2><ol class="tight"><li><b>Today's review first (5–10 min).</b> Old sentences before new ones.</li><li><b>One lesson (10–15 min).</b> Practice tab: Learn → Speak it → Listening → Conversation → Test.</li><li><b>Pingo role-play.</b> Prompts are in Extras.</li><li><b>At work: say 3 sentences to real guests.</b></li></ol></div>
   <div class="card"><h2>Where things are</h2><p>In a lesson: <b>🎯 Practice</b> has the steps and all exercises. <b>📋 Sentences</b> has every sentence with its own grammar note (📖). <b>💬 Conversation</b> shows the lesson as a real guest visit.</p></div>
-  <div class="card"><h2>Whole conversations</h2><p>Open <b>👂 Whole conversations</b> on the home page or in Tools. Listen to a full talk with no text, answer 3 questions, then check it line by line. When it feels easy, turn on the bar noise.</p></div>
+  <div class="card"><h2>👂 Listening practice</h2><p>It is on the home page and in Tools. First choose 🍸 Bar Chinese or 🏙 Daily Speaking.</p><ul class="tight"><li><b>Whole conversations:</b> hear a full talk with no text, answer 3 questions, then check it line by line. When it feels easy, turn on the bar noise.</li><li><b>Choose the reply:</b> hear one line and choose the best answer.</li><li><b>Tap what you heard:</b> hear one sentence and build it from tiles. This trains small words like le and de.</li></ul></div>
   <div class="card"><h2>Spaced review</h2><p>Day 1 learn. Then Day 2, 4, 8, 16 and 30. A right answer makes the sentence wait longer. A blank brings it back today. Memory gets stronger each time you pull a sentence back just before you forget it.</p></div>
   <div class="card"><h2>Grammar notes</h2><p>Each 📖 note belongs to ONE sentence and says which one at the top. Swap and practice sentences have no note of their own, so they show none.</p></div>
   <div class="card"><h2>Voice</h2><p>The smooth Claude voice works in Chrome and in the Claude desktop app. In the Claude phone app and Safari, the site uses your phone's Chinese voice. Change it in Options.</p></div></div>`;}
@@ -1417,7 +1430,7 @@ function genTest(Ls){if(Ls.listenOnly)return shuffle([...genListen(Ls,6),...genL
   return shuffle([...genSpeak(Ls).slice(0,3),...genListen(Ls,2),...genPuzzle(Ls).slice(0,2),...genFill(Ls).slice(0,2),...genFix(Ls).slice(0,1)]);}
 
 const TITLES={learn:"Learn and shadow",flashEN:"Flashcards: English first",flashPY:"Flashcards",speak:"Speak it",listen:"Listening",listenFast:"Fast listening",tone:"Tone trainer",fill:"Fill the blank",puzzle:"Sentence puzzle",fix:"Fix the mistake",swap:"Swap drill",choose:"What do you say?",numbers:"Numbers and bill",run:"Conversation",mixed:"Mixed practice"};
-function startEx(lid,k){const Ls=LESSONS[lid];let items;if(k==="whole")return wcStart(lid);
+function startEx(lid,k){const Ls=LESSONS[lid];let items;if(k==="whole")return wcStart(lid);if(RT[k])return rtStart(k,lid,undefined,true);
   if(k==="learn")items=(Ls.listenOnly?Ls.guest:Ls.me).map(s=>({t:"shadow",sid:s.id,gram:true,py:s.py,zh:s.zh,en:s.en,plays:0,said:0}));
   else if(k==="flashEN")items=genSpeak(Ls,false);
   else if(k==="flashPY")items=shuffle(Ls.items).map(flipItem);
@@ -1506,6 +1519,8 @@ function renderEx(){
   else if(it.t==="pyread")body=pyReadHTML(it);
   else if(it.t==="wc")body=wcHTML(it);
   else if(it.t==="wcq")body=wcqHTML(it);
+  else if(it.t==="reply")body=replyHTML(it);
+  else if(it.t==="tap")body=tapHTML(it);
   return exHead()+body;
 }
 function afterEx(){if(!EX||EX.i>=EX.items.length)return;const it=EX.items[EX.i];
@@ -1516,7 +1531,7 @@ function afterEx(){if(!EX||EX.i>=EX.items.length)return;const it=EX.items[EX.i];
 function autoPlay(){if(!EX||EX.i>=EX.items.length)return;const it=EX.items[EX.i];
   if(it.t==="mc"&&it.audio&&!EX.answered)speak(it.audio,it.fast?"fast":undefined);
   else if(it.t==="gline")speak(it.zh);
-  else if(it.t==="pytype"&&!EX.answered)speak(it.audio);}
+  else if((it.t==="pytype"||it.t==="reply"||it.t==="tap")&&!EX.answered)speak(it.audio);}
 function renderDone(){const res=EX.res;const tot=res.length;const sc=res.reduce((a,r)=>a+r.s,0);const pct=tot?Math.round(100*sc/tot):0;
   const missed=uniq(res.filter(r=>r.s<1&&r.sid&&ALL[r.sid]).map(r=>r.sid));
   let head=`<h2>Done!</h2>${tot?`<p style="font-size:1.4rem;font-weight:800">${pct}%</p>`:""}`;
@@ -2215,27 +2230,10 @@ function wcStart(lid,back){wcStop();const Ls=LESSONS[lid];
   EX.doneExtra=()=>{const r=EX.res.filter(x=>x.s===1).length,O=wcOrder(),nx=O[O.indexOf(lid)+1];
     return `<p style="text-align:center">You understood <b>${r} of 3</b> answers${wcSet().noise?" with bar noise":""}.${r===3&&!wcSet().noise?" Next time, try it with the bar noise on.":r<3?" Listen once more, then try the questions again.":""}</p>${nx?`<button class="btn full" onclick="App.wcOpen('${nx}','convos')">Next: ${esc(LESSONS[nx].name)}, ${esc(LESSONS[nx].title)} →</button>`:""}`;};
   render();scrollTo(0,0);}
-/* --- the list of all conversations --- */
-let WCTAB=null;
-const wcGroup=lid=>levelOf(lid)||"Bar";
-function wcOrder(){return [...CORDER.bar,...CORDER.daily].filter(l=>WCQ[l]);}
-function wcCount(){const b=wcSet().best;return wcOrder().filter(l=>b[l]!=null).length;}
-function wcNext(){const b=wcSet().best,O=wcOrder(),cat=S.cat||"bar";return O.find(l=>LESSONS[l].cat===cat&&b[l]==null)||O.find(l=>b[l]==null)||O[0];}
-function wcCard(home){const n=wcCount();return `<div class="card"><${home?"h3":"h2"}>👂 Whole conversations</${home?"h3":"h2"}><p class="small">${n?`${n} of ${wcOrder().length} heard. `:""}Hear a full conversation with no text. Answer 3 questions. Then read it line by line. You can turn on bar noise.</p><button class="btn ${home?"":"main "}full" onclick="App.go('convos')">Open whole conversations</button></div>`;}
-function renderConvos(){const b=wcSet().best,O=wcOrder(),nx=wcNext(),n=wcCount();if(!WCTAB)WCTAB=wcGroup(nx);const G=uniq(O.map(wcGroup));
-  return `<div class="topbar"><button class="btn" style="min-height:44px;padding:8px 12px" onclick="App.go('extras')">← Tools</button>${charsBtn()}</div>
-  <div class="stack"><div class="card"><h1>👂 Whole conversations</h1><p class="small">Real guests don't stop after one sentence. Here you listen to a full conversation, like in the bar.</p>
-    <ol class="tight small"><li><b>Listen:</b> no text on the screen.</li><li><b>Answer:</b> 3 easy questions.</li><li><b>Check:</b> hear it again, line by line, with pinyin and English.</li></ol>
-    ${wcTogs()}<div class="prog"><i style="width:${Math.round(100*n/O.length)}%"></i></div><div class="small muted">${n} of ${O.length} conversations heard</div>
-    <button class="btn main full" onclick="App.wcOpen('${nx}','convos')">▶ ${n?"Next":"Start"}: ${esc(LESSONS[nx].name)}, ${esc(LESSONS[nx].title)}</button></div>
-   <div class="tabs" role="tablist">${G.map(g=>`<button class="tab ${g===WCTAB?"on":""}" role="tab" aria-selected="${g===WCTAB}" onclick="App.wcTab('${g}')">${g==="Bar"?"🍸 Bar":g}</button>`).join("")}</div>
-   <div class="card">${O.filter(l=>wcGroup(l)===WCTAB).map(l=>{const Ls=LESSONS[l];return `<div class="lessonrow go" onclick="App.wcOpen('${l}','convos')" role="button" tabindex="0"><div class="n">${Ls.num}</div><div class="t"><div><b>${esc(Ls.title)}</b></div><div class="small muted">${esc(Ls.name)} · ${Ls.dlg.length} lines${unlocked(l)?"":" · 🔒 lesson not open yet"}</div></div>${b[l]!=null?`<span class="chip ${b[l]===3?"ok":""}">${b[l]===3?"✓ ":""}${b[l]}/3</span>`:'<span class="chip">New</span>'}</div>`;}).join("")}</div>
-   <p class="small muted">🔒 = you have not opened this lesson yet. You can still listen here, to prepare your ears.</p>
-   <p class="small muted">🍻 The bar noise is many voices at the same time, and glasses. It is quieter than the conversation.</p></div>`;}
+const wcOrder=()=>[...CORDER.bar,...CORDER.daily].filter(l=>WCQ[l]);
 const WCAPP={
  wcOpen(lid,back){wcStart(lid,back);},
  wcNext(){wcPause();App.next();},
- wcTab(g){WCTAB=g;render();},
  wcToggle(){const ph=wcPhase();if(!ph)return;if(WC.playing||WC.want)wcPause();else wcPlay(EX.lid,ph);},
  wcTop(){const ph=wcPhase();if(!ph)return;if(WC.playing)wcPause();WC.at=0;WC.i=-1;if(wcMine())wcSeek(0);wcPlay(EX.lid,ph);},
  wcJump(d){if(!WC.tk||WC.loading)return;const m=WC.tk.marks,k=Math.max(0,Math.min(m.length-1,WC.i+d));wcSeek(m[k].t);WC.i=k;if(!WC.playing)wcGo();wcUI(true);},
@@ -2245,6 +2243,186 @@ const WCAPP={
 };
 function wcRedo(){const ph=wcPhase(),y=scrollY;if(ph&&WC.playing){wcPlay(EX.lid,ph);}render();scrollTo(0,y);} // same place in the talk, with or without the noise
 /* WHOLE_END */
+/* ======================= CHOOSE THE REPLY + TAP WHAT YOU HEARD ======================= */
+/* every reply item: the other person's line, the best reply, two wrong replies.
+   "b1-4" / "b16-g7" = a lesson sentence, "s1:3" = line 3 of that lesson's conversation */
+const RPQ={
+b1:["b1:1 b1-1 b1-6 b2-10","b1:4 b1-3 b2-10 b3-6","b1:8 b1-6 b1-2 b1-1","b16-g2 b1-4 b1-2 b2-10","b16-g7 b1-6 b1-2 b1-4"],
+b2:["b16-g13 b2-6 b2-4 b2-7","b1:4 b2-1 b2-10 b2-9","b1:1 b2-1 b2-10 b2-9"],
+b3:["b3:1 b3-8 b1-1 b2-3","b16-g1 b3-6 b2-5 b1-2","b3-g1 b1-6 b3-3 b1-1","b3-g3 b3-5 b1-2 b2-10","b3-g2 b1-6 b1-4 b2-10"],
+b4:["b16-g2 b4-3 b4-10 b4-8","b16-g4 b4-5 b4-6 b2-5","b5-g5 b4-4 b4-1 b3-3","b10-g2 b4-6 b4-5 b4-4","b9-g6 b4-10 b4-9 b3-7"],
+b5:["b5-g3 b5-7 b4-10 b3-6","b5-g1 b5-5 b4-2 b4-6","b5-g2 b5-4 b4-6 b5-6","s44-g7 b5-3 b5-6 b2-10","b16-g3 b5-1 b3-6 b3-8"],
+b6:["b5-g4 b6-3 b6-2 b2-1","b10-g2 b6-4 b6-5 b6-6","b9-g6 b6-5 b6-2 b6-7","b5-g5 b6-6 b6-2 b6-3","b16-g5 b6-8 b6-4 b6-9"],
+b7:["b7:1 b7-2 b7-10 b7-4","b5-g5 b7-5 b7-8 b7-6","b5-g4 b7-1 b7-10 b7-7","b9:8 b7-9 b7-1 b7-4","b16-g7 b7-1 b7-8 b7-7"],
+b8:["b8-g1 b8-1 b8-8 b7-9","b8-g2 b8-5 b8-1 b8-7","b5-g3 b8-8 b7-6 b7-8","b5-g5 b8-7 b8-4 b8-5","b7:1 b8-2 b7-10 b7-4"],
+b9:["b9-g3 b9-3 b9-2 b9-11","b9-g5 b10-8 b9-4 b9-10","b16-g6 b9-5 b9-6 b9-9","b16-g13 b9-11 b9-8 b9-7","b10-g3 b9-8 b9-11 b9-1","b16-g5 b9-6 b9-3 b9-11"],
+b10:["b10-g1 b10-3 b10-5 b9-2","b10-g4 b10-6 b10-5 b9-3","b9-g6 b10-4 b10-5 b9-11","b10-g3 b10-2 b10-1 b10-5","b10-g2 b10-3 b10-5 b9-6"],
+b11:["b11:1 b11-9 b10-7 b9-9","s2-g4 b11-3 b11-7 b10-7","b16-g9 b11-8 b10-5 b9-2","s2-g2 b11-3 b9-11 b10-3"],
+b12:["b9-g1 b12-2 b12-1 b9-11","b16-g15 b12-8 b12-7 b12-4","b9-g2 b12-3 b12-2 b9-7","s2-g1 b12-9 b12-7 b12-6","s35-g1 b12-7 b12-6 b12-9"],
+b13:["b13-g1 b1-6 b13-3 b13-7","b13-g2 b13-6 b13-8 b13-1","b13-g3 b13-1 b10-2 b9-7","b5-g3 b13-8 b13-2 b13-7"],
+b14:["b9-g7 b14-2 b14-5 b14-1","b16-g9 b14-4 b14-5 b14-1","s33-g3 b14-2 b14-5 b13-2","b16-g14 b14-6 b14-3 b14-5"],
+b15:["b15:4 b15-3 b15-6 b15-1","b16-g10 b15-7 b15-4 b15-5","b9-g7 b15-1 b15-8 b15-7"],
+b16:["b16-g12 s14:13 b14-4 b13-6","b16-g1 b3-6 b14-5 b15-6","b16-g3 b4-3 b15-2 b9-11","b16-g6 b9-5 b6-4 b6-2","b16-g7 b1-6 b1-4 b14-5","b16-g9 b14-4 b15-8 b9-3","b16-g10 b15-7 b14-2 b15-1","b16-g13 b9-11 b2-4 b2-7","b16-g14 b9-2 b10-1 b10-5"],
+s1:["s1:2 s1:3 s1:9 s1:11","s1:4 s1:5 s1:13 s1:11","s1:6 s1:7 s1:3 s1:9","s1:8 s1:9 s1:7 s1:3","s1:10 s1:11 s1:9 s1:3","s1:12 s1:13 s1:1 s1:3"],
+s2:["s2:1 s2:2 s2:6 s1:11","s2:5 s2:6 s2:2 s2:10","s2:7 s2:8 s2:6 s2:2","s2-g4 s2:2 s2:6 s1:13"],
+s3:["s3:1 s3:2 s3:10 s3:12","s3:3 s3:4 s3:12 s3:2","s3:7 s3:8 s3:12 s3:10","s3:9 s3:10 s3:8 s3:2","s3:11 s3:12 s3:10 s3:6"],
+s4:["s4:1 s4:2 s4:10 s4:8","s4:3 s4:4 s4:2 s4:10","s4:5 s4:6 s4:10 s4:4","s4:7 s4:8 s4:10 s4:4","s4:9 s4:10 s4:4 s4:2"],
+s5:["s5:2 s5:3 s5:11 s5:1","s5:4 s5:5 s5:1 s6:10","s5:6 s5:7 s5:1 s5:11","s5:8 s5:9 s5:5 s5:11","s5:10 s5:11 s5:9 s5:7"],
+s6:["s6:1 s6:2 s6:10 s6:8","s6:3 s6:4 s6:2 s5:3","s6:9 s6:10 s6:4 s6:2","s6-g4 s3:10 s6:2 s6:4"],
+s7:["s7:1 s7:2 s7:4 s7:5","s7:3 s7:4 s7:2 s7:10","s7:6 s7:7 s7:5 s7:2","s7:9 s7:10 s7:2 s7:5"],
+s8:["s8:2 s8:3 s8:9 s8:1","s8:4 s8:7 s8:3 s8:1","s8:6 s8:7 s8:9 s8:5","s8:8 s8:9 s8:3 s8:7"],
+s9:["s9:1 s9:2 s9:9 s9:6","s9:3 s9:4 s9:7 s9:6","s9:5 s9:6 s9:7 s9:2","s9:8 s9:9 s9:4 s9:2"],
+s10:["s10:1 s10:2 s10:6 s9:6","s10:3 s10:4 s10:6 s10:8","s10:5 s10:6 s10:8 s10:4","s10:7 s10:8 s10:6 s10:4","s10-g5 s10:2 s10:6 s10:8"],
+s11:["s11:2 s11:3 s11:7 s11:5","s11:4 s11:5 s11:3 s11:1","s11:6 s11:7 s11:5 s11:3"],
+s12:["s12:1 s12:2 s12:8 s12:6","s12:3 s12:4 s12:6 s12:8","s12:5 s12:6 s12:8 s12:2","s12:7 s12:8 s12:6 s12:2"],
+s13:["s13:1 s13:2 s13:10 s13:12","s13:3 s13:4 s13:12 s13:10","s13:5 s13:6 s13:10 s13:4","s13:7 s13:8 s13:10 s13:2","s13:9 s13:10 s13:8 s13:2","s13:11 s13:12 s13:10 s13:2"],
+s14:["s14:2 s14:3 s14:7 s14:13","s14:4 s14:5 s14:9 s14:11","s14:6 s14:7 s14:3 s14:11","s14:8 s14:9 s14:7 s14:5","s14:10 s14:11 s14:5 s14:9","s14:12 s14:13 s14:3 s14:7"],
+s15:["s15:1 s15:2 s15:10 s15:12","s15:5 s15:6 s15:10 s15:2","s15:7 s15:8 s15:2 s15:10","s15:9 s15:10 s15:2 s15:8","s15:11 s15:12 s15:6 s15:4"],
+s16:["s16:1 s16:2 s16:6 s16:10","s16:3 s16:4 s16:2 s16:10","s16:5 s16:6 s16:4 s16:8","s16:7 s16:8 s16:6 s16:2","s16:9 s16:10 s16:2 s16:4","s16:11 s16:12 s16:4 s16:6"],
+s17:["s17:1 s17:2 s17:6 s17:4","s17:3 s17:4 s17:2 s18:6","s17:5 s17:6 s17:2 s17:4","s17-g5 s8:7 s17:2 s17:4"],
+s18:["s18:1 s18:2 s18:10 s18:8","s18:3 s18:4 s18:10 s18:6","s18:5 s18:6 s18:4 s18:10","s18:7 s18:8 s18:4 s18:10","s18:9 s18:10 s18:4 s18:8","s18:11 s18:12 s18:2 s18:4"],
+s19:["s19:1 s19:2 s19:10 s19:8","s19:3 s19:4 s18:10 s18:4","s19:5 s19:6 s19:10 s18:4","s19:7 s19:8 s19:4 s19:10","s19:9 s19:10 s19:4 s19:6"],
+s20:["s20:2 s20:3 s20:7 s20:11","s20:4 s20:5 s20:11 s20:1","s20:6 s20:7 s20:5 s20:1","s20:8 s20:9 s20:3 s20:1","s20:10 s20:11 s20:5 s20:7"],
+s21:["s21:1 s21:2 s21:8 s20:11","s21:3 s21:4 s21:8 s21:2","s21:7 s21:8 s21:4 s21:2","s21:9 s21:10 s21:8 s21:4","s21-g1 s18:4 s21:8 s21:2"],
+s22:["s22:2 s22:3 s22:1 s22:9","s22:4 s22:5 s22:3 s21:8","s22:6 s22:7 s22:5 s22:3","s22:8 s22:11 s22:7 s22:1","s22:10 s22:11 s22:9 s22:5"],
+s23:["s23:2 s23:3 s23:7 s23:11","s23:4 s23:5 s23:3 s23:1","s23:6 s23:7 s23:5 s23:3","s23:8 s23:9 s23:7 s23:1"],
+s24:["s24:2 s24:3 s24:7 s24:11","s24:6 s24:7 s24:11 s24:3","s24:8 s24:9 s24:3 s24:1","s24-g1 s24:11 s24:3 s24:1"],
+s25:["s25:1 s25:2 s24:3 s24:7","s25:3 s25:4 s25:8 s24:3","s25:5 s25:6 s25:10 s24:9","s25:7 s25:8 s25:4 s25:10","s25:9 s25:10 s25:8 s25:6"],
+s26:["s26:4 s26:5 s26:3 s26:11","s26:6 s26:7 s26:5 s26:3","s26:8 s26:9 s26:3 s26:5","s26:10 s26:11 s26:3 s26:7"],
+s27:["s27:1 s27:2 s27:6 s27:10","s27:3 s27:4 s27:6 s27:10","s27:5 s27:6 s27:2 s27:8","s27:7 s27:8 s27:4 s27:6","s27:9 s27:10 s27:4 s27:6","s27:11 s27:12 s27:10 s27:6"],
+s28:["s28:1 s28:2 s28:6 s28:4","s28:3 s28:4 s28:6 s28:2","s28:5 s28:6 s28:2 s28:10","s28:7 s28:8 s28:2 s28:6","s28:9 s28:10 s28:2 s28:8","s28:11 s28:12 s28:10 s28:6"],
+s29:["s29:1 s29:2 s29:6 s29:10","s29:3 s29:4 s29:8 s29:12","s29:5 s29:6 s29:2 s29:8","s29:7 s29:8 s29:4 s29:2","s29:9 s29:10 s29:2 s29:6","s29:11 s29:12 s29:6 s29:8"],
+s30:["s30:1 s30:2 s30:4 s30:6","s30:3 s30:4 s30:12 s30:6","s30:5 s30:6 s30:4 s30:10","s30:9 s30:10 s30:4 s30:6","s30:11 s30:12 s30:10 s30:6"],
+s31:["s31:1 s31:2 s31:6 s31:12","s31:3 s31:4 s31:8 s31:12","s31:5 s31:6 s31:8 s31:2","s31:7 s31:8 s31:10 s31:4","s31:9 s31:10 s31:12 s31:6","s31:11 s31:12 s31:6 s31:8"],
+s32:["s32:1 s32:2 s32:6 s32:4","s32:3 s32:4 s32:6 s32:12","s32:5 s32:6 s32:10 s32:4","s32:7 s32:8 s32:6 s33:12","s32:9 s32:10 s32:6 s32:8","s32:11 s32:12 s32:4 s32:10"],
+s33:["s33:1 s33:2 s33:10 s33:12","s33:3 s33:4 s33:12 s33:10","s33:7 s33:8 s33:2 s33:4","s33:9 s33:10 s33:12 s33:8","s33:11 s33:12 s33:6 s33:10"],
+s34:["s34:2 s34:3 s34:1 s34:9","s34:4 s34:5 s34:3 s34:9","s34:6 s34:7 s34:1 s34:3","s34:8 s34:9 s34:5 s34:11","s34:10 s34:11 s34:9 s34:1"],
+s35:["s35:1 s35:2 s35:12 s35:8","s35:3 s35:4 s35:2 s35:12","s35:5 s35:6 s35:2 s35:12","s35:7 s35:8 s35:4 s35:2","s35:9 s35:10 s35:4 s35:2","s35:11 s35:12 s35:4 s35:2"],
+s36:["s36:2 s36:3 s36:1 s36:9","s36:4 s36:5 s36:1 s36:3","s36:6 s36:7 s36:3 s36:1","s36:8 s36:9 s36:3 s36:1","s36:10 s36:11 s36:7 s36:1"],
+s37:["s37:2 s37:3 s37:7 s37:11","s37:4 s37:5 s37:11 s37:9","s37:6 s37:7 s37:3 s37:9","s37:8 s37:9 s37:7 s37:3","s37:10 s37:11 s37:7 s37:5"],
+s38:["s38:2 s38:3 s38:7 s38:11","s38:4 s38:5 s38:3 s38:11","s38:6 s38:7 s38:3 s38:5","s38:10 s38:11 s38:3 s38:5"],
+s39:["s39:1 s39:2 s39:10 s39:6","s39:3 s39:4 s38:3 s39:10","s39:5 s39:6 s39:10 s39:2","s39:7 s39:8 s39:6 s39:2","s39:9 s39:10 s39:2 s39:6"],
+s40:["s40:1 s40:2 s40:12 s40:8","s40:3 s40:4 s40:8 s40:10","s40:7 s40:8 s40:12 s40:2","s40:9 s40:10 s40:8 s40:2","s40:11 s40:12 s40:8 s40:2"],
+s41:["s41:2 s41:3 s41:7 s41:11","s41:4 s41:5 s41:3 s41:7","s41:6 s41:7 s41:5 s41:3","s41:8 s41:9 s41:7 s41:5","s41:10 s41:11 s41:7 s41:5"],
+s42:["s42:1 s42:2 s42:10 s42:6","s42:3 s42:4 s42:2 s42:8","s42:5 s42:6 s42:10 s42:2","s42:7 s42:8 s42:4 s42:10","s42:9 s42:10 s42:4 s42:6"],
+s43:["s43:1 s43:2 s43:10 s42:6","s43:3 s43:4 s43:2 s43:10","s43:5 s43:6 s43:2 s43:10","s43:9 s43:10 s43:2 s43:4"],
+s44:["s44:1 s44:2 s44:8 s44:10","s44:3 s44:4 s44:6 s44:10","s44:5 s44:6 s44:4 s44:10","s44:7 s44:8 s44:10 s44:4","s44:9 s44:10 s44:8 s44:4","s44:11 s44:12 s44:10 s44:4"],
+s45:["s45:2 s45:3 s45:9 s45:7","s45:4 s45:5 s45:11 s45:1","s45:6 s45:7 s45:5 s45:1","s45:8 s45:9 s45:7 s45:1","s45:10 s45:11 s45:5 s45:3"],
+s46:["s46:1 s46:2 s46:8 s46:10","s46:3 s46:4 s46:2 s46:8","s46:5 s46:6 s46:8 s46:2","s46:7 s46:8 s46:4 s46:6","s46:9 s46:10 s46:2 s46:4"],
+s47:["s47:2 s47:3 s47:9 s47:5","s47:4 s47:5 s47:3 s47:9","s47:6 s47:7 s47:5 s47:3","s47:8 s47:9 s47:3 s47:7","s47:10 s47:11 s47:7 s47:5"],
+s48:["s48:1 s48:2 s48:8 s48:6","s48:3 s48:4 s48:6 s48:8","s48:5 s48:6 s48:2 s48:12","s48:7 s48:8 s48:12 s48:6","s48:11 s48:12 s48:8 s48:6"],
+s49:["s49:1 s49:2 s49:10 s49:6","s49:3 s49:4 s49:2 s48:8","s49:5 s49:6 s49:4 s49:2","s49:7 s49:8 s49:6 s49:4","s49:11 s49:12 s49:10 s49:2"],
+s50:["s50:1 s50:2 s50:6 s50:8","s50:3 s50:4 s50:6 s50:8","s50:5 s50:6 s50:2 s50:8","s50:7 s50:8 s50:4 s50:6"],
+s51:["s51:1 s51:2 s51:8 s51:10","s51:3 s51:4 s51:10 s51:8","s51:5 s51:6 s51:10 s51:2","s51:7 s51:8 s51:6 s51:10","s51:9 s51:10 s51:2 s51:6"],
+s52:["s52:1 s52:2 s52:6 s52:8","s52:3 s52:4 s52:6 s52:8","s52:5 s52:6 s52:4 s52:8","s52:7 s52:8 s52:2 s52:4","s52:9 s52:10 s52:8 s52:6"],
+s53:["s53:1 s53:2 s53:8 s53:10","s53:3 s53:4 s53:8 s53:2","s53:5 s53:6 s53:10 s53:2","s53:7 s53:8 s53:2 s53:10","s53:9 s53:10 s53:2 s53:8"],
+s54:["s54:1 s54:2 s54:6 s54:8","s54:3 s54:4 s54:8 s54:10","s54:5 s54:6 s54:2 s54:8","s54:7 s54:8 s54:4 s54:2","s54:9 s54:10 s54:8 s54:4","s54:11 s54:12 s54:8 s54:4"]
+};
+const rtClean=en=>String(en).replace(/^\([^)]*\)\s*/,"");
+function rtRef(r){const m=/^(\w+):(\d+)$/.exec(r);if(m){const d=LESSONS[m[1]].dlg[m[2]-1];return {sid:d.sid||null,py:d.py,zh:d.zh,en:rtClean(d.en),cat:LESSONS[m[1]].cat};}
+  const s=ALL[r];return {sid:r,py:s.py,zh:s.zh,en:rtClean(s.en),cat:LESSONS[s.lesson].cat};}
+function rpItem(t){const [g,...o]=t.split(" ").map(rtRef);return {t:"reply",sid:g.sid,g,ans:o[0].zh,opts:shuffle(o),audio:g.zh,pick:null};}
+const rtBefore=lid=>{const O=CORDER[LESSONS[lid].cat];return O.slice(0,O.indexOf(lid)).reverse();};
+function genReply(Ls){const it=RPQ[Ls.id].slice(),seen=new Set(it.map(t=>rtRef(t.split(" ")[0]).zh));
+  for(const l of rtBefore(Ls.id)){if(it.length>=6)break;for(const t of shuffle(RPQ[l])){const z=rtRef(t.split(" ")[0]).zh;if(it.length<6&&!seen.has(z)){seen.add(z);it.push(t);}}}
+  return shuffle(it).map(rpItem);}
+/* --- tiles --- */
+const RTSMALL=["le","de","ma","ba","ne"];
+let RTW=null;
+function rtKey(py){const d=py.toLowerCase().normalize("NFD"),base=d.replace(/[\u0300\u0301\u0304\u030c]/g,"").replace(/[\s'’]/g,""),tone=(d.match(/[\u0300\u0301\u0304\u030c]/g)||[]).map(c=>({"\u0304":1,"\u0301":2,"\u030c":3,"\u0300":4})[c]).join("");
+  return {base,tone,flat:base.replace(/([zcs])h/g,"$1").replace(/ng/g,"n").replace(/^l/,"n").replace(/^b/,"p").replace(/^d/,"t").replace(/^g/,"k").replace(/^[jx]/,"q")};}
+function rtWords(){if(!RTW){const m=new Map();Object.values(ALL).forEach(s=>s.words.forEach(w=>{if(!/_/.test(w.py)&&!/^[A-Z]/.test(w.py)&&!m.has(w.py))m.set(w.py,{py:w.py,zh:w.zh,en:w.en,...rtKey(w.py)});}));RTW=[...m.values()];}return RTW;}
+/* words that sound almost the same: one other tone (never 2nd against 3rd, never 不 or 一, which change), or one near sound (zh/z, n/ng, b/p ...) */
+function rtNear(w){const k=rtKey(w.py),odd=/^(bu|yi)/.test(k.base);
+  return rtWords().filter(x=>x.py!==w.py&&x.zh!==w.zh&&!(x.base===k.base&&x.tone===k.tone)&&x.tone.length===k.tone.length&&k.tone.length>0&&(()=>{
+    if(x.base===k.base){if(odd)return false;let n=0,bad=false;for(let i=0;i<k.tone.length;i++)if(x.tone[i]!==k.tone[i]){n++;if("23".includes(x.tone[i])&&"23".includes(k.tone[i]))bad=true;}return n===1&&!bad;}
+    return x.flat===k.flat&&x.tone===k.tone;})());}
+function tapItem(s){const own=s.words.map(w=>w.py),have=new Set(own.map(p=>p.toLowerCase())),keys=new Set(own.map(p=>{const k=rtKey(p);return k.base+k.tone;})),n=own.length>6?2:3,ex=[];
+  const add=x=>{const k=rtKey(x.py),q=k.base+k.tone;if(have.has(x.py.toLowerCase())||keys.has(q))return false;keys.add(q);have.add(x.py.toLowerCase());ex.push(x);return true;};
+  for(const w of shuffle(s.words)){if(ex.length>=n-1)break;const c=pick(rtNear(w),1)[0];if(c)add({py:c.py,zh:c.zh,en:c.en,near:w});}
+  for(const p of shuffle(RTSMALL)){if(ex.length>=n)break;if(add({py:p}))break;}
+  for(const w of shuffle(LESSONS[s.lesson].items.flatMap(x=>x.words))){if(ex.length>=n)break;if(!/_/.test(w.py)&&w.py.length<9)add({py:w.py,zh:w.zh,en:w.en});}
+  const tiles=[...own.map(py=>({py})),...ex];
+  return {t:"tap",sid:s.id,gram:true,py:s.py,zh:s.zh,en:rtClean(s.en),audio:s.zh,own,tiles,order:shuffle(tiles.map((x,i)=>i)),built:[]};}
+const tapOK=s=>!s.py.includes("___")&&s.words.length>=3&&s.words.length<=9;
+function tapPick(P,n){const seen=new Set();P=shuffle(P).filter(s=>!seen.has(s.zh)&&seen.add(s.zh));
+  const small=P.filter(s=>s.words.some(w=>RTSMALL.includes(w.py))),a=small.slice(0,Math.ceil(n/2)),rest=P.filter(s=>!a.includes(s));
+  return [...a,...rest.slice(0,n-a.length)].sort((x,y)=>x.words.length-y.words.length).map(tapItem);}
+function genTap(Ls){let P=Ls.items.filter(tapOK);for(const l of rtBefore(Ls.id)){if(P.length>=6)break;P=[...P,...pick(LESSONS[l].items.filter(tapOK),6-P.length)];}return tapPick(P,8);}
+const rtNorm=a=>a.join(" ").toLowerCase().replace(/[\s'’]+/g,"");
+function rtSame(a,b){ // the tapped tiles that are in the right place (longest common run)
+  const n=a.length,m=b.length,T=Array.from({length:n+1},()=>new Array(m+1).fill(0));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)T[i][j]=a[i]===b[j]?1+T[i+1][j+1]:Math.max(T[i+1][j],T[i][j+1]);
+  const A1=new Set(),B1=new Set();let i=0,j=0;while(i<n&&j<m){if(a[i]===b[j]){A1.add(i++);B1.add(j++);}else if(T[i+1][j]>=T[i][j+1])i++;else j++;}return [A1,B1];}
+/* --- screens --- */
+const rtPlayBtns=()=>`<button class="btn main full" style="font-size:1.2rem" onclick="App.rtPlay()">🔊 Play again</button><button class="btn full" onclick="App.rtPlay(1)">🐢 Play slowly</button>`;
+function replyHTML(it){const done=EX.answered,daily=it.g.cat==="daily",good=done&&it.pick===it.ans;
+  return `<div class="card"><div class="small" style="font-weight:800;color:var(--accent)">Choose the reply</div>${rtPlayBtns()}
+    <div><b>Listen. ${daily?"Someone says this to you.":"A guest says this to you."}</b> What is your best answer?</div>
+    ${done?`<div class="bub G">${abtn(it.g.zh)}<div class="txt"><div class="who">${daily?"They said":"The guest said"}</div><div class="py mid">${pyHTML(it.g.py)}</div><div class="zh">${esc(it.g.zh)}</div><div class="small">${esc(it.g.en)}</div></div></div>`:""}
+    <div class="stack" style="gap:8px">${it.opts.map((o,k)=>{const c=!done?"":o.zh===it.ans?"right":o.zh===it.pick?"wrong":"";return `<button class="opt rp ${c}" ${done?"disabled":""} onclick="App.rtReply(${k})"><span><span class="py mid">${pyHTML(o.py)}</span><span class="zh">${esc(o.zh)}</span>${done?`<span class="en">${esc(o.en)}</span>`:""}</span></button>`;}).join("")}</div>
+    ${done?`<div class="fb ${good?"good":"badfb"}"><div class="verdict">${good?"✓ Good answer":"✗ Not the best answer"}</div><div class="small">${good?"Now say it out loud.":"The green one fits. Say it out loud."}</div><div class="row">${abtn(it.ans)}<span class="small">Hear the right answer</span></div><button class="btn main full" onclick="App.next()">Next →</button></div>`:""}</div>`;}
+function tapHTML(it){const done=EX.answered,b=it.built.map(k=>it.tiles[k].py),[okA]=done?rtSame(b,it.own):[null];
+  return `<div class="card"><div class="small" style="font-weight:800;color:var(--accent)">Tap what you heard</div>${rtPlayBtns()}
+    <div class="small muted">Build the sentence that you hear. ${it.own.length} tiles are right. The others are traps. Tap a tile above to take it back.</div>
+    <div class="pz">${b.map((p,k)=>`<button class="pc ${done&&!EX.correct&&!okA.has(k)?"miss":""}" ${done?"disabled":""} onclick="App.unpiece(${k})">${esc(p)}</button>`).join("")||'<span class="muted small" style="align-self:center">What you heard</span>'}</div>
+    ${done?"":`<div class="row">${it.order.map(k=>`<button class="pc ${it.built.includes(k)?"used":""}" ${it.built.includes(k)?"disabled":""} onclick="App.piece(${k})">${esc(it.tiles[k].py)}</button>`).join("")}</div>`}
+    ${done?tapDiff(it)+feedback(EX.correct,it):`<button class="btn main full" ${it.built.length?"":"disabled"} onclick="App.rtCheck()">Check</button>`}</div>`;}
+function tapDiff(it){if(EX.correct)return "";const near=it.built.map(k=>it.tiles[k]).filter(x=>x.near);if(!near.length)return "";
+  const w=x=>`${REC[rk(x.zh)]?abtn(x.zh):""}<span><b class="py mid">${pyHTML(x.py)}</b> <span class="small">${esc(x.en)}</span></span>`;
+  return `<div class="panel rtdiff"><b class="small">Hear the difference:</b>${near.map(x=>`<div class="row"><span class="small">You tapped</span>${w(x)}</div><div class="row"><span class="small">You heard</span>${w(x.near)}</div>`).join("")}</div>`;}
+/* --- start a round --- */
+const RT={reply:{name:"Choose the reply",icon:"💬",sub:"Hear a sentence. Choose the best answer."},tap:{name:"Tap what you heard",icon:"🧩",sub:"Hear a sentence. Build it from tiles."}};
+function rtBest(k){const s=wcSet();if(!s.rt)s.rt={};if(!s.rt[k])s.rt[k]={};return s.rt[k];}
+function rtOpen(cat){return CORDER[cat].filter(unlocked);}
+function rtStart(k,lid,back,quiet){const Ls=LESSONS[lid],items=k==="reply"?genReply(Ls):genTap(Ls);
+  EX={kind:k,lid,title:Ls.short+" · "+RT[k].name,items,i:0,res:[],answered:false,mode:"practice",back:back||"lesson-"+lid,redo:()=>rtStart(k,lid,back)};
+  EX.onDone=p=>{const b=rtBest(k);b[lid]=Math.max(b[lid]||0,p);save();};
+  EX.doneExtra=()=>{const O=CORDER[Ls.cat],nx=O[O.indexOf(lid)+1];return back&&nx?`<button class="btn full" onclick="App.rtLesson('${k}','${nx}','${back}')">Next: ${esc(LESSONS[nx].name)}, ${esc(LESSONS[nx].title)} →</button>`:"";};
+  render();scrollTo(0,0);if(!quiet)autoPlay();}
+function rtMix(k,cat){const O=rtOpen(cat);let items;
+  if(k==="reply"){const seen=new Set();items=shuffle(O.flatMap(l=>RPQ[l])).filter(t=>{const z=rtRef(t.split(" ")[0]).zh;return !seen.has(z)&&seen.add(z);}).slice(0,10).map(rpItem);}
+  else items=tapPick(O.flatMap(l=>LESSONS[l].items.filter(tapOK)),8);
+  EX={kind:k+"mix",title:RT[k].name,items,i:0,res:[],answered:false,mode:"practice",back:"convos",redo:()=>rtMix(k,cat)};render();scrollTo(0,0);autoPlay();}
+/* --- the listening page: 3 ways to listen, Bar Chinese or Daily Speaking, then the lessons --- */
+let LPM="whole",LPC=null,LPL=null;
+const lpCat=()=>LPC||(S.cat&&CORDER[S.cat]&&CORDER[S.cat].length?S.cat:"bar");
+const LPMODES=[["whole","👂","Whole conversations","Hear a full talk with no text. Then 3 questions."],...Object.keys(RT).map(k=>[k,RT[k].icon,RT[k].name,RT[k].sub])];
+const lpBtns=(go,on)=>`<div class="lpmode">${LPMODES.map(([k,ic,n,s])=>`<button class="btn ${on===k?"on":""}" ${on?`aria-pressed="${on===k}"`:""} onclick="App.${go}('${k}')"><span class="ic" aria-hidden="true">${ic}</span><span>${n}<small>${s}</small></span></button>`).join("")}</div>`;
+const lpDone=l=>LPM==="whole"?wcSet().best[l]:rtBest(LPM)[l];
+function lpNext(){const O=CORDER[lpCat()];return O.find(l=>lpDone(l)==null)||O[0];}
+function wcCard(home){const c=CATS[S.cat&&CORDER[S.cat]?S.cat:"bar"],h=home?"h3":"h2";return `<div class="card"><${h}>👂 Listening practice</${h}><p class="small">Three ways to train your ears. They open with ${c.icon} <b>${esc(c.name)}</b>. You can change it there.</p>${lpBtns("lpOpen")}</div>`;}
+function renderConvos(){const cat=lpCat(),O=CORDER[cat],nx=lpNext(),n=O.filter(l=>lpDone(l)!=null).length,W=LPM==="whole",LV=uniq(O.map(levelOf)).filter(Boolean),open=rtOpen(cat).length;
+  if(LV.length&&!LV.includes(LPL))LPL=levelOf(nx);const M=LPMODES.find(m=>m[0]===LPM);
+  const chip=l=>{const b=lpDone(l);return b==null?'<span class="chip">New</span>':W?`<span class="chip ${b===3?"ok":""}">${b===3?"✓ ":""}${b}/3</span>`:`<span class="chip ${b>=80?"ok":""}">${b>=80?"✓ ":""}${b}%</span>`;};
+  const go=l=>W?`App.wcOpen('${l}','convos')`:`App.rtLesson('${LPM}','${l}','convos')`;
+  return `<div class="topbar"><button class="btn" style="min-height:44px;padding:8px 12px" onclick="App.go('home')">← Home</button>${charsBtn()}</div>
+  <div class="stack"><h1>👂 Listening practice</h1>
+   <div class="tabs two" role="tablist">${Object.keys(CATS).map(k=>`<button class="tab ${k===cat?"on":""}" role="tab" aria-selected="${k===cat}" onclick="App.lpCat('${k}')">${CATS[k].icon} ${esc(CATS[k].name)}</button>`).join("")}</div>
+   ${lpBtns("lpMode",LPM)}
+   <div class="card"><h2>${M[1]} ${M[2]}</h2>
+    ${W?`<ol class="tight small"><li><b>Listen:</b> no text on the screen.</li><li><b>Answer:</b> 3 easy questions.</li><li><b>Check:</b> hear it again, line by line, with pinyin and English.</li></ol>${wcTogs()}`
+      :LPM==="reply"?`<p class="small">You hear ${cat==="daily"?"what someone says to you":"what a guest says"}. There is no text. Choose the best answer from 3. After that you see the English for all of them.</p>`
+      :`<p class="small">You hear one sentence. Tap the pinyin tiles to build it. Some tiles are traps: they sound almost the same, or they are small words like <b>le</b>, <b>de</b> and <b>ma</b>.</p>`}
+    <div class="prog"><i style="width:${Math.round(100*n/O.length)}%"></i></div><div class="small muted">${esc(CATS[cat].name)}: ${n} of ${O.length} ${W?"conversations heard":"lessons done"}</div>
+    <button class="btn main full" onclick="${go(nx)}">▶ ${n?"Next":"Start"}: ${esc(LESSONS[nx].name)}, ${esc(LESSONS[nx].title)}</button>
+    ${W?"":`<button class="btn full" onclick="App.rtMix('${LPM}')">🔀 Mixed round${open>1?`: your ${open} open lessons`:""}</button>`}</div>
+   <h2>${esc(CATS[cat].name)}: ${O.length} ${W?"conversations":"lessons"}</h2>
+   ${LV.length?`<div class="tabs three" role="tablist">${LV.map(g=>`<button class="tab ${g===LPL?"on":""}" role="tab" aria-selected="${g===LPL}" onclick="App.lpLevel('${g}')">${g}</button>`).join("")}</div>`:""}
+   <div class="card">${O.filter(l=>!LV.length||levelOf(l)===LPL).map(l=>{const Ls=LESSONS[l];return `<div class="lessonrow go" onclick="${go(l)}" role="button" tabindex="0"><div class="n">${Ls.num}</div><div class="t"><div><b>${esc(Ls.title)}</b></div><div class="small muted">${esc(Ls.name)}${W?` · ${Ls.dlg.length} lines`:""}${unlocked(l)?"":" · 🔒 lesson not open yet"}</div></div>${chip(l)}</div>`;}).join("")}</div>
+   <p class="small muted">🔒 = you have not opened this lesson yet. You can still listen here, to prepare your ears.</p>
+   ${W?'<p class="small muted">🍻 The bar noise is many voices at the same time, and glasses. It is quieter than the conversation.</p>':""}</div>`;}
+const RTAPP={
+ lpOpen(k){LPM=k;LPC=null;LPL=null;App.go("convos");},
+ lpMode(k){LPM=k;LPL=null;render();},
+ lpCat(c){LPC=c;LPL=null;render();},
+ lpLevel(g){LPL=g;render();},
+ rtLesson(k,lid,back){rtStart(k,lid,back);},
+ rtMix(k){rtMix(k,lpCat());},
+ rtPlay(slow){speak(EX.items[EX.i].audio,slow?"slow":undefined);},
+ rtReply(k){const it=EX.items[EX.i];if(EX.answered)return;EX.answered=true;it.pick=it.opts[k].zh;const good=it.pick===it.ans;EX.res.push({sid:it.sid,s:good?1:0});record(it.sid,good);render();speak(it.ans);},
+ rtCheck(){const it=EX.items[EX.i];if(EX.answered||!it.built.length)return;const good=rtNorm(it.built.map(k=>it.tiles[k].py))===rtNorm(it.own);EX.answered=true;EX.correct=good;EX.res.push({sid:it.sid,s:good?1:0});record(it.sid,good);render();speak(it.zh);}
+};
+/* REPLY_TAP_END */
 const App={
  go(h){EX=null;if(location.hash==="#"+h)render();else location.hash=h;scrollTo(0,0);},
  setCat(c){S.cat=c;save();render();scrollTo(0,0);},
@@ -2305,7 +2483,7 @@ const App={
 };
 window.App=App;
 /* PINYIN_HOOK: pinyin actions + sound stats */
-Object.assign(App,PYAPP);Object.assign(App,WCAPP);
+Object.assign(App,PYAPP);Object.assign(App,WCAPP);Object.assign(App,RTAPP);
 {const _c=App.choose;App.choose=k=>{const it=EX&&EX.items[EX.i];const was=!EX||EX.answered;_c(k);if(it&&it.pk&&!was&&EX){pyStat(it.pk,EX.chosen===it.ans);save();}};
  const _s=App.self;App.self=r=>{const it=EX&&EX.items[EX.i];if(it&&it.t==="pyread")pyStat(it.pk,r==="ok");_s(r);};}
 window.addEventListener("hashchange",()=>{EX=null;if(location.hash!=="#audio"&&(HF.playing||HF.held))hfStop();render();});
