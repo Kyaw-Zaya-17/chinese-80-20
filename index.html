@@ -479,7 +479,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));padding-left:en
 .wctog .btn.on{background:var(--ok);color:#fff;box-shadow:0 4px 0 var(--edge-ok)}
 :root[data-theme="dark"] .wctog .btn.on{color:#0c1530}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wctog .btn.on{color:#0c1530}}
-.wcbar{position:sticky;top:0;z-index:4;background:var(--card);border-radius:0 0 20px 20px;padding:12px;margin:0 -4px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 20px -14px rgba(var(--shadow),.6)}
+.wcbar{position:sticky;top:0;z-index:4;background:var(--card);border-radius:0 0 20px 20px;padding:12px;margin:0 -4px 10px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 20px -14px rgba(var(--shadow),.6)}
 .wcscene{text-align:center;font-size:.85rem;color:var(--muted);padding:6px 0 0}
 .wcans{display:inline-block;margin-top:4px}
 #wclines{display:flex;flex-direction:column;gap:8px}
@@ -2030,7 +2030,7 @@ const PYAPP={
 /* [question, line numbers that hold the answer, right answer, wrong, wrong] */
 const WCQ={
 b1:[["How many guests came?",[4],"Two","Three","Four"],["What do you give the guests?",[6],"The menu","Some water","The bill"],["What do the guests order?",[8],"Beer","Cocktails","Water"]],
-b2:[["What is the problem when the guest arrives?",[3],"There are no free seats","The bar is closed","The guest is too late"],["How long does the guest have to wait?",[4],"Ten minutes","Twenty minutes","Half an hour"],["At the end, what do you offer to do?",[9],"Call a taxi","Save a table","Bring some water"]],
+b2:[["What is the problem when the guest arrives?",[3],"There are no seats","The bar is closed","The guest is too late"],["How long does the guest have to wait?",[4],"Ten minutes","Twenty minutes","Half an hour"],["At the end, what do you offer to do?",[9],"Call a taxi","Save a table","Bring some water"]],
 b3:[["What does the guest order?",[1],"Two mojitos and one beer","One mojito and two beers","Two mojitos and two beers"],["How does the guest want the beer?",[2,3],"Cold","Not cold","With lemon"],["What does the guest say about snacks?",[4,5],"The guest doesn't want any","The guest orders one plate","The guest will decide later"]],
 b4:[["Which taste does the guest choose?",[4],"Sour","Sweet","Bitter"],["What is in the drink?",[7],"Lemon and whiskey","Orange and gin","Mint and rum"],["What will you do if the guest doesn't like it?",[11],"Change the drink","Add some sugar","Give the money back"]],
 b5:[["What kind of drink does the guest want today?",[3],"Something special","Something simple","Something hot"],["How strong should the drink be?",[4],"Not too strong","Very strong","No alcohol at all"],["What do you say about the drink?",[8],"It is the most popular tonight","It is the cheapest tonight","It is a new drink tonight"]],
@@ -2172,7 +2172,7 @@ WA.onplaying=()=>{if(!wcMine()||WC.playing||WA.paused)return;WC.playing=true;wcL
 /* --- screen parts that change while the sound plays --- */
 function wcPhase(){const it=EX&&EX.kind==="whole"&&EX.items[EX.i];return it?(it.t==="wc"?it.ph:"hear"):null;}
 function wcBtnTxt(){return WC.playing?"⏸ Pause":WC.want?"Getting the voices ready…":WC.tk&&WC.at>.3&&WC.at<WC.tk.dur-.05?"▶ Go on":WC.tk&&WC.at>.3?"▶ Play again":"▶ Play";}
-function wcNow(){const n=LESSONS[EX.lid].dlg.length;if(WC.err)return WC.err;const k=Math.max(0,WC.i),sc=WC.playing&&WC.i>=0?wcScene(EX.lid,k):"";
+function wcNow(){const n=LESSONS[EX.lid].dlg.length;if(WC.err)return WC.err;if(EX.items[EX.i]&&EX.items[EX.i].t==="wcq"&&!WC.playing)return "You can listen again before you answer.";const k=Math.max(0,WC.i),sc=WC.playing&&WC.i>=0?wcScene(EX.lid,k):"";
   return sc?sc:WC.playing&&WC.i>=0?`Line ${k+1} of ${n}`:WC.tk&&WC.at>=WC.tk.dur-.05?"That's the end.":WC.at>.3?`Stopped at line ${k+1} of ${n}`:`${n} lines`;}
 function wcUI(line){if(!EX||EX.kind!=="whole")return;const g=id=>document.getElementById(id);
   const b=g("wcbtn");if(b){b.textContent=wcBtnTxt();b.setAttribute("aria-pressed",WC.playing);}const nw=g("wcnow");if(nw)nw.textContent=wcNow();
@@ -2186,7 +2186,7 @@ function wcSegs(){return `<div class="wcseg" id="wcseg" aria-hidden="true">${LES
 function wcHTML(it){const Ls=LESSONS[EX.lid],them=Ls.cat==="daily"?["🙂","The other person"]:["🙂","The guest"];
   if(it.ph==="hear")return `<div class="card"><div class="small" style="font-weight:800;color:var(--accent)">1. Listen</div>
     <div>Listen to the whole conversation. There is no text. Don't worry about every word. Ask yourself: <b>what do they want?</b></div>
-    <div class="wcwho" aria-hidden="true"><div class="wcp G" id="wcG"><span class="ic">${them[0]}</span>${them[1]}</div><div class="wcp M" id="wcM"><span class="ic">🍸</span>You</div></div>
+    <div class="wcwho" aria-hidden="true"><div class="wcp G" id="wcG"><span class="ic">${them[0]}</span>${them[1]}</div><div class="wcp M" id="wcM"><span class="ic">🍸</span>Me</div></div>
     ${wcSegs()}<div class="small muted wcnote" id="wcnow" aria-live="off">${esc(wcNow())}</div>
     <button class="btn main full" id="wcbtn" style="font-size:1.2rem" onclick="App.wcToggle()">${wcBtnTxt()}</button>
     <button class="btn full" onclick="App.wcTop()">↺ From the start</button>${wcTogs()}
