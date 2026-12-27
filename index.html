@@ -493,7 +493,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));padding-left:en
 .v-convos .tabs.two{grid-template-columns:1fr 1fr}.v-convos .tabs.three{grid-template-columns:repeat(3,1fr)}
 .v-ex .opt.rp{align-items:flex-start}.v-ex .opt.rp .en{font-size:.92rem;font-weight:500;margin-top:3px}
 .v-ex .opt.rp:disabled:not(.right):not(.wrong){opacity:.8}
-.v-ex .pz .pc.miss,.v-ex .pc.miss{border-color:var(--bad);color:var(--bad);text-decoration:line-through;text-decoration-thickness:2px;box-shadow:0 4px 0 var(--edge-bad)}
+.v-ex .pz .pc.miss,.v-ex .pc.miss{border-color:var(--bad);color:var(--bad);border-style:dashed;box-shadow:0 4px 0 var(--edge-bad)}
 .rtdiff{display:flex;flex-direction:column;gap:6px}.rtdiff .row{align-items:center;gap:8px;flex-wrap:wrap}
 .opt.rp .py,.opt.rp .en,body:not(.nochars) .opt.rp .zh{display:block}
 .v-convos .tabs{position:static}
@@ -2356,14 +2356,14 @@ function rtSame(a,b){ // the tapped tiles that are in the right place (longest c
 /* --- screens --- */
 const rtPlayBtns=()=>`<button class="btn main full" style="font-size:1.2rem" onclick="App.rtPlay()">🔊 Play again</button><button class="btn full" onclick="App.rtPlay(1)">🐢 Play slowly</button>`;
 function replyHTML(it){const done=EX.answered,daily=it.g.cat==="daily",good=done&&it.pick===it.ans;
-  return `<div class="card"><div class="small" style="font-weight:800;color:var(--accent)">Choose the reply</div>${rtPlayBtns()}
-    <div><b>Listen. ${daily?"Someone says this to you.":"A guest says this to you."}</b> What is your best answer?</div>
+  return `<div class="card"><div class="small" style="font-weight:800;color:var(--accent)">Choose the reply</div>${done?"":`${rtPlayBtns()}
+    <div><b>Listen. ${daily?"Someone says this to you.":"A guest says this to you."}</b> What is your best answer?</div>`}
     ${done?`<div class="bub G">${abtn(it.g.zh)}<div class="txt"><div class="who">${daily?"They said":"The guest said"}</div><div class="py mid">${pyHTML(it.g.py)}</div><div class="zh">${esc(it.g.zh)}</div><div class="small">${esc(it.g.en)}</div></div></div>`:""}
     <div class="stack" style="gap:8px">${it.opts.map((o,k)=>{const c=!done?"":o.zh===it.ans?"right":o.zh===it.pick?"wrong":"";return `<button class="opt rp ${c}" ${done?"disabled":""} onclick="App.rtReply(${k})"><span><span class="py mid">${pyHTML(o.py)}</span><span class="zh">${esc(o.zh)}</span>${done?`<span class="en">${esc(o.en)}</span>`:""}</span></button>`;}).join("")}</div>
-    ${done?`<div class="fb ${good?"good":"badfb"}"><div class="verdict">${good?"✓ Good answer":"✗ Not the best answer"}</div><div class="small">${good?"Now say it out loud.":"The green one fits. Say it out loud."}</div><div class="row">${abtn(it.ans)}<span class="small">Hear the right answer</span></div><button class="btn main full" onclick="App.next()">Next →</button></div>`:""}</div>`;}
+    ${done?`<div class="fb ${good?"good":"badfb"}"><div class="verdict">${good?"Good answer":"Not the best answer"}</div><div class="small">${good?"Now say it out loud.":"The green one fits. Say it out loud."}</div><div class="row">${abtn(it.ans)}<span class="small">Hear the right answer</span></div><button class="btn main full" onclick="App.next()">Next →</button></div>`:""}</div>`;}
 function tapHTML(it){const done=EX.answered,b=it.built.map(k=>it.tiles[k].py),[okA]=done?rtSame(b,it.own):[null];
-  return `<div class="card"><div class="small" style="font-weight:800;color:var(--accent)">Tap what you heard</div>${rtPlayBtns()}
-    <div class="small muted">Build the sentence that you hear. ${it.own.length} tiles are right. The others are traps. Tap a tile above to take it back.</div>
+  return `<div class="card"><div class="small" style="font-weight:800;color:var(--accent)">Tap what you heard</div>${done?"":`${rtPlayBtns()}
+    <div class="small muted">Build the sentence that you hear. You need ${it.own.length} tiles. The others are traps. To take a tile back, tap it on the line.</div>`}
     <div class="pz">${b.map((p,k)=>`<button class="pc ${done&&!EX.correct&&!okA.has(k)?"miss":""}" ${done?"disabled":""} onclick="App.unpiece(${k})">${esc(p)}</button>`).join("")||'<span class="muted small" style="align-self:center">What you heard</span>'}</div>
     ${done?"":`<div class="row">${it.order.map(k=>`<button class="pc ${it.built.includes(k)?"used":""}" ${it.built.includes(k)?"disabled":""} onclick="App.piece(${k})">${esc(it.tiles[k].py)}</button>`).join("")}</div>`}
     ${done?tapDiff(it)+feedback(EX.correct,it):`<button class="btn main full" ${it.built.length?"":"disabled"} onclick="App.rtCheck()">Check</button>`}</div>`;}
