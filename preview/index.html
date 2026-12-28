@@ -3347,7 +3347,7 @@ const nlK=k=>`--k:var(--${NLK[k][0]});--kd:var(--${NLK[k][1]})`;
 function nlLine(Ls){const ok=(Ls.listenOnly?Ls.guest:Ls.me).filter(m=>!m.py.includes("___")).map(m=>({m,p:sylPairs(m.py,m.zh).filter(x=>!x.brk)})).filter(x=>x.p.length&&x.p.every(c=>c.c));
   const n=x=>x.p.length;return ok.find(x=>n(x)>=3&&n(x)<=5)||ok.sort((a,b)=>n(a)-n(b))[0]||null;}
 function nlTable(Ls){const x=nlLine(Ls);if(!x)return "";const p=x.p.slice(0,6),n=p.length;
-  return `<div class="nl-stage" id="nlstage" role="button" tabindex="0" aria-label="${esc(x.m.py)}. Turn the table to see the meaning." onclick="nlTurn()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();nlTurn()}"><div class="nl-leg"></div><div class="nl-spin" id="nlspin" aria-hidden="true"><div class="nl-tray"><i></i><i></i><i></i><i></i><i></i></div>
+  return `<div class="nl-stage" id="nlstage" role="button" tabindex="0" aria-label="${esc(x.m.py)} Turn the table to see the meaning." onclick="nlTurn()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();nlTurn()}"><div class="nl-leg"></div><div class="nl-spin" id="nlspin" aria-hidden="true"><div class="nl-tray"><i></i><i></i><i></i><i></i><i></i></div>
    <div class="nl-mean3">${nlB("",{b:esc(x.m.en)})}</div>
    <div class="nl-line" style="--n:${n}">${p.map((c,i)=>nlB(`<span class="zh" lang="zh-Hans">${esc(c.c)}</span><span class="s">${esc(c.s)}</span>`,{f:"t"+c.t,c:n<4?"w"+n:"",s:`--i:${i}`})).join("")}</div></div></div>
    <div class="nl-act"><button class="btn t" onclick="App.play(${A(x.m.zh)})">🔊 Hear it</button><button class="btn t" id="nlturn" onclick="nlTurn()">↺ <span>Meaning</span></button></div><p class="nl-sr" id="nlsaid" aria-live="polite"></p>`;}
@@ -3447,6 +3447,7 @@ render();
 initRemote();initDict();initDownloads();initTTS();if(HAS_REC)preloadPacks();
 
 </script>
-
+<script>/* the test page must never stay as the saved offline copy of the real app */
+if(window.caches)setTimeout(async()=>{try{const r=await fetch("../index.html",{cache:"no-store"});if(!r.ok)return;const u=new URL("/chinese-80-20/index.html",location.href).href;for(const k of await caches.keys())if(k.startsWith("app-"))await(await caches.open(k)).put(u,r.clone());}catch(e){}},6000);</script>
 </body>
 </html>
