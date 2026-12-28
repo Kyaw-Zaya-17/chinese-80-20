@@ -1243,7 +1243,8 @@ body:has(.gm-play:not(.done)){padding-bottom:calc(12px + env(safe-area-inset-bot
 <style id="back">
 .nv-home{flex:none;width:44px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
 .nl-top:has(.nv-home) h1{margin-right:auto}
-@media (max-width:379px){.nl-top:has(.nv-home) h1{font-size:1.2rem}}
+.nl-top:has(.nv-home) .row{flex:none;flex-wrap:nowrap}
+.nl-top:has(.nv-home) h1{min-width:0;font-size:min(1.45rem,5.2vw)}
 /* a round that was not finished: one bar above the bottom menu */
 .nv-on{position:fixed;z-index:4;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom,0px));margin:0 auto;width:min(calc(100% - 24px),560px);display:flex;gap:8px;align-items:stretch;padding:8px 8px 14px;border-radius:26px;background:var(--card);box-shadow:var(--lift)}
 .nv-on .btn{margin:0;min-height:52px}.nv-on .btn.main{flex:1;min-width:0;line-height:1.2}.nv-on .btn:last-child{flex:none;width:52px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
