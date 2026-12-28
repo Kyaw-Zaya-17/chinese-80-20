@@ -3513,7 +3513,7 @@ render=function(){nlArea();old();const app=document.getElementById("app"),x=EX&&
   else if(EX&&!x&&app.querySelector(".card.done.pass"))nlFly(null,26,true);};}
 /* the end of a round: the number stands on a big block */
 function nlScore(app){const c=app.querySelector(".card.done");if(!c)return;const p=[...c.children].find(e=>e.tagName==="P"&&/^\d+%$/.test(e.textContent)),ok=c.classList.contains("pass"),d=document.createElement("div");d.className="nl-score";
-  d.innerHTML=nlB(p?p.textContent:"✓",{c:"k",s:nlK(ok?"tap":"no"),h:false});if(p)p.replaceWith(d);else c.prepend(d);}
+  d.innerHTML=nlB(p?p.textContent:"✓",{c:"k",s:nlK(ok?"w":"no"),h:false});if(p)p.replaceWith(d);else c.prepend(d);}
 /* NEW_LOOK_END */
 render();
 initRemote();initDict();initDownloads();initTTS();if(HAS_REC)preloadPacks();
