@@ -2,7 +2,7 @@
    App files: change APP_V after every update so phones get the new version.
    Voice files (audio/*.json): saved the first time they load. If you replace a
    voice file that already exists, change AUDIO_V too. New voice files need no change. */
-const APP_V = "app-2026-12-28i";
+const APP_V = "app-2026-12-28j";
 const AUDIO_V = "audio-1";
 const FONT_C = "fonts-1";
 const CORE = ["./", "index.html", "manifest.webmanifest",
