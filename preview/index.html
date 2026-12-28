@@ -1171,7 +1171,9 @@ body:has(.gm-play:not(.done)){padding-bottom:calc(12px + env(safe-area-inset-bot
 .gm-face{width:66px;height:66px;fill:none;stroke:#2a1c1a;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}.gm-face .f,.gm-face .e{fill:#2a1c1a}.gm-face .e{stroke:none}
 .gm-face .mo{display:none}.gm-stage.talk .gm-face .mo{display:block}.gm-stage.talk .gm-face .mt{display:none}
 .gm-stage.tired .gm-face .mt{transform:scaleY(-1);transform-origin:50% 45px}
-.gm-counter{position:absolute;left:0;right:0;bottom:-6px;transform-style:preserve-3d;transform:translateZ(60px) rotateX(-12deg)}
+.gm-counter{position:absolute;left:-24px;right:-24px;bottom:-6px;transform-style:preserve-3d;transform:translateZ(60px) rotateX(-12deg)}
+.gm-bots{position:absolute;left:14px;bottom:42px;display:flex;gap:7px;transform-style:preserve-3d;transform:rotateX(-9deg) rotateY(14deg)}
+.gm-bots span{position:relative;display:block;transform-style:preserve-3d;width:20px;height:calc(48px + var(--x)*7px)}.gm-bots .nl-b{position:absolute;left:0;bottom:0;--w:20px;--d:18px;--h:calc(34px + var(--x)*7px)}.gm-bots .nl-b+.nl-b{left:6px;bottom:calc(34px + var(--x)*7px);--w:8px;--d:8px;--h:14px}.gm-bots .nl-b>.fr{border-radius:3px}
 .gm-counter .nl-b{--w:100%;width:100%;--h:46px;--d:56px;height:46px}.gm-counter .nl-b>.lf,.gm-counter .nl-b>.rt{display:none}
 .gm-again{position:absolute;right:12px;top:12px;border:0;border-radius:var(--pill);background:var(--card);color:var(--ink);min-height:48px;padding:8px 16px;font-weight:700;display:flex;gap:8px;align-items:center;box-shadow:0 5px 0 var(--sce)}
 .gm-again:active{translate:0 4px;box-shadow:0 1px 0 var(--sce)}.gm-again .i{font-size:1.2rem}
@@ -3442,6 +3444,9 @@ async function gmSay(z,mode){if(WC.playing||WC.want)wcPause();if(MS.playing||MS.
       phoneSpeak(z,r);await gmWait(max*.7);}
     else{speak(z,mode);await gmWait(max*.7);}}catch(e){}
   return live();}
+/* a phone lets the page play sound only after a tap: when the first voice is still loading, a silent sound keeps that permission */
+function gmWake(z){if(engine()==="rec"&&!recUrlNow(z,"zh"))playRec("data:audio/wav;base64,"+GMSIL,1);}
+const GMSIL=btoa("RIFF"+String.fromCharCode(180,1,0,0)+"WAVEfmt "+String.fromCharCode(16,0,0,0,1,0,1,0,64,31,0,0,64,31,0,0,1,0,8,0)+"data"+String.fromCharCode(144,1,0,0)+String.fromCharCode(128).repeat(400));
 function gmPre(zs){uniq(zs.map(z=>(REC[rk(z)]||[])[0]).filter(Boolean)).forEach(p=>loadPack(p));}
 function gmTick(){const n=Date.now(),dt=Math.min(250,n-GM.last)/1000;GM.last=n;if(!GM.on||GM.ph!=="ask"||document.hidden)return;
   GM.left-=dt;gmClock();if(GM.left<=0){GM.left=0;GM.g==="bar"?gbLose(true):trEnd();}}
@@ -3473,7 +3478,7 @@ function gbTiles(n,g){if(n.tiles)return n.tiles;const s=new Set(g.need);shuffle(
 function gbStart(k){gmStart("bar");const n=GBN[k-1],miss=gmS().bar.miss,by=new Map();
   shuffle(n.q).map(gbParse).sort((a,b)=>(miss[b.say.join("+")]?1:0)-(miss[a.say.join("+")]?1:0)).forEach(g=>{const id=g.need.join();if(!by.has(id))by.set(id,g);});
   const all=[...by.values()];GM.q=shuffle(all.slice(0,GBTOTAL));GM.n=k;GM.i=-1;GM.hearts=3;GM.tips=0;GM.row=0;GM.first=0;GM.log=[];GM.looks=shuffle([0,1,2,3,4,5,6,7]);
-  gmPre(GM.q.flatMap(g=>[...g.say,g.re]));scrollTo(0,0);gbNext();}
+  gmPre(GM.q.flatMap(g=>[...g.say,g.re]));scrollTo(0,0);gmWake(GM.q[0].say[0]);gbNext();}
 function gbNext(){clearTimeout(GM.to);if(GM.hearts<=0||GM.i+1>=GM.q.length)return gbEnd();
   GM.i++;const n=GBN[GM.n-1],g=GM.q[GM.i];GM.cur=g;GM.tiles=gbTiles(n,g);GM.sec=Math.max(6,n.sec-GM.i*.3);GM.left=GM.sec;GM.tray=[];GM.tries=0;GM.hint=false;GM.msg="";GM.ph="say";GM.fresh=true;render();GM.fresh=false;gbSay();}
 async function gbSay(slow){const g=GM.cur,t=GM.tok,i=GM.i;gbTalk(true);
@@ -3506,7 +3511,7 @@ function gbFace(m){const eye=m==="ok"||m==="win"?'<path d="M15 27q4-6 8 0M37 27q
   const mouth=m==="win"?'<path class="f" d="M20 38h20q-2 11-10 11t-10-11z"/>':m==="ok"?'<path d="M21 39q9 8 18 0"/>':m==="lose"?'<path d="M22 45q8-8 16 0"/>':'<ellipse class="f mo" cx="30" cy="42" rx="6" ry="2.500"/><path class="mt" d="M23 45q7-6 14 0"/>';
   return `<svg viewBox="0 0 60 60" class="gm-face" aria-hidden="true">${eye}${mouth}</svg>`;}
 function gbGuest(l,m){const L0=GBL[l],s=(a,b)=>`--k:${a};--kd:${b}`;return `<div class="gm-guest ${m}" aria-hidden="true"><span class="gm-body">${gmB("","k",s(`var(${L0[3]})`,`var(${L0[3]}-deep)`))}</span><span class="gm-head">${gmB(gbFace(m),"k",s(L0[0],L0[1]))}</span><span class="gm-hair">${gmB("","k",s(L0[2],"#15121a"))}</span></div>`;}
-const gbCounter=()=>`<div class="gm-counter" aria-hidden="true">${gmB("","k","--k:var(--tray);--kd:var(--tray3)")}</div>`;
+const gbCounter=()=>`<div class="gm-bots" aria-hidden="true">${["--ar3","--mint","--pear"].map((c,i)=>`<span style="--x:${i}">${gmB("","k",`--k:var(${c});--kd:var(${c}-deep)`)}${gmB("","k",`--k:var(${c});--kd:var(${c}-deep)`)}</span>`).join("")}</div><div class="gm-counter" aria-hidden="true">${gmB("","k","--k:var(--tray);--kd:var(--tray3)")}</div>`;
 function gbHead(){return `<div class="gm-head-row"><button class="btn" style="min-height:44px;padding:8px 12px" onclick="App.gmQuit()">✗ Stop</button><span class="gm-hearts" role="img" aria-label="${GM.hearts} hearts left">${[1,2,3].map(k=>`<i class="${k<=GM.hearts?"on":""}">${gmIc("heart")}</i>`).join("")}</span><span class="gm-money">${gmIc("coins")}<b>${GM.tips}</b><span class="nl-sr">baht in tips</span></span></div>
   <div class="gm-line" role="img" aria-label="Guest ${Math.min(GM.i+1,GM.q.length)} of ${GM.q.length}">${GM.q.map((x,i)=>`<i class="${i<GM.log.length?["bad","mid","good"][GM.log[i]]:i===GM.i?"now":""}"></i>`).join("")}</div>`;}
 const gbSaid=g=>g.say.map(z=>{const l=gmLine(z);return `<div class="line">${abtn(l.zh)}<div class="txt"><div class="py mid">${pyHTML(l.py)}</div><div class="zh">${esc(l.zh)}</div><div class="en">${esc(l.en)}</div></div></div>`;}).join("");
@@ -3538,7 +3543,7 @@ function trHome(){const g=gmS().tone;return gmTop("games","Games")+`<div class="
   <div class="gm-road">${[1,2,3,4].map(t=>`<div class="gm-tn t${t}">${trCurve(t)}<b>${TNAME[t]}</b><span>${TRN[t]}</span></div>`).join("")}</div>
   <div class="card"><p>You have 60 seconds. Hear it, then tap the tone. Five right answers in a row give you double points. Ten give you triple.</p><p class="small muted">After a wrong answer the clock stops, and you hear the sound again. The game gives you more of the tones that you miss.</p></div>
   <h2>Choose a level</h2><div class="gm-nights">${TRL.map((l,i)=>`<button class="gm-night" onclick="App.trStart(${i+1})"><span class="gm-ob">${gmB(i+1,"k","--k:var(--ar);--kd:var(--ar-deep)")}</span><span class="t"><b>${l[0]}</b><span>${l[1]}</span>${g.best[i+1]?`<span class="gm-rec">Best: ${g.best[i+1]} points</span>`:""}</span></button>`).join("")}</div></div>`;}
-function trStart(k){gmStart("tone");Object.assign(GM,{n:k,sec:TRSEC,left:TRSEC,pts:0,row:0,top:0,ok:0,all:0,seen:[],per:{},mix:{},bad:[]});scrollTo(0,0);trNext();}
+function trStart(k){gmStart("tone");Object.assign(GM,{n:k,sec:TRSEC,left:TRSEC,pts:0,row:0,top:0,ok:0,all:0,seen:[],per:{},mix:{},bad:[]});scrollTo(0,0);trNext();gmWake(GM.it.e.zh);}
 function trWeak(){const t=gmS().tone.t;return [1,2,3,4].map(k=>{const r=t[k]||[0,0],n=r[0]+r[1],now=GM.per[k]||[0,0];return 1+(n>3?2.5*r[1]/n:0)+Math.min(2,now[1]*.5);});}
 function trPick(P,key){const fresh=P.filter(e=>!GM.seen.includes(e.zh)),have=fresh.filter(e=>recUrlNow(e.zh,"zh")),Q=have.length>3?have:fresh.length?fresh:P;const e=Q[Math.floor(Math.random()*Q.length)];GM.seen.push(e.zh);if(GM.seen.length>14)GM.seen.shift();return e;}
 function trNext(){clearTimeout(GM.to);if(GM.left<=0)return trEnd();const w=trWeak(),T=()=>{let r=Math.random()*w.reduce((a,b)=>a+b,0),k=0;while((r-=w[k])>0&&k<3)k++;return k+1;};let e;
