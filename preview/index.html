@@ -3424,10 +3424,10 @@ function nlFlash(app){const it=EX.items[EX.i];if(!it||(it.t!=="speak"&&it.t!=="f
 /* small blocks fly out of the right answer, or rain down when a round is passed */
 const nlCalm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 function nlFly(from,n,rain){if(nlCalm()||!document.body.animate)return;const L=document.createElement("div");L.className="nl-fly";L.setAttribute("aria-hidden","true");const W=innerWidth,H=innerHeight,r=from?from.getBoundingClientRect():{left:W/2,top:H/2,width:0,height:0},ks=["go","ok","y","no","w"],R=(a,b)=>a+Math.random()*(b-a);let left=n;
-  for(let i=0;i<n;i++){const z=Math.round(R(12,rain?30:22)),t=document.createElement("template");t.innerHTML=nlB("",{c:"k",s:`--z:${z}px;${nlK(ks[i%5])}`});const e=t.content.firstChild;L.append(e);
+  for(let i=0;i<n;i++){const z=Math.round(R(rain?16:14,rain?34:26)),t=document.createElement("template");t.innerHTML=nlB("",{c:"k",s:`--z:${z}px;${nlK(ks[i%5])}`});const e=t.content.firstChild;L.append(e);
     const x=rain?R(0,W):r.left+r.width*R(.1,.9),y=rain?-60:r.top+r.height/2,dx=rain?R(-50,50):R(-120,120),up=rain?0:R(70,210),a=R(-300,300),b=R(-400,400);
     const T=(X,Y,k,s)=>`translate3d(${X}px,${Y}px,0) rotateX(${a*k}deg) rotateY(${b*k}deg) scale(${s})`;
-    e.animate(rain?[{transform:T(x,y,0,1),opacity:1},{transform:T(x+dx*.8,H*.8,1.6,1),opacity:1,offset:.85},{transform:T(x+dx,H+40,2,1),opacity:0}]:[{transform:T(x,y,0,.3),opacity:1},{transform:T(x+dx*.6,y-up,1,1),opacity:1,offset:.42,easing:"ease-in"},{transform:T(x+dx,y+130,2,.8),opacity:0}],{duration:rain?R(1300,2100):R(750,1050),delay:rain?R(500,1200):R(0,70),easing:rain?"cubic-bezier(.4,0,.8,1)":"ease-out",fill:"both"}).onfinish=()=>{if(!--left)L.remove();};}
+    e.animate(rain?[{transform:T(x,y,0,1)},{transform:T(x+dx*.8,H*.8,1.6,1),offset:.85},{transform:T(x+dx,H+40,2,1)}]:[{transform:T(x,y,0,.3)},{transform:T(x+dx*.6,y-up,1,1),offset:.42,easing:"ease-in"},{transform:T(x+dx,y+150,2,0)}],{duration:rain?R(1300,2100):R(750,1050),delay:rain?R(500,1200):R(0,70),easing:rain?"cubic-bezier(.4,0,.8,1)":"ease-out",fill:"both"}).onfinish=()=>{if(!--left)L.remove();};}
   document.body.append(L);}
 
 /* movement happens only when something new comes: a new page (nl-go) or an answer (nl-ans). A plain redraw stays still. */
