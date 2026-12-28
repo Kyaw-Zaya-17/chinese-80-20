@@ -3163,8 +3163,8 @@ function nlDeco(root){if(root.nodeType===3)return nlText(root);if(root.nodeType!
 
 /* after an answer: move the page down just enough to show the whole answer box and its Next button, once per question */
 let nlSeen="";
-function nlShowAnswer(){const f=document.querySelector("#app .v-ex>.card>.fb:last-child"),k=f&&EX?EX.kind+EX.i:"";if(k===nlSeen)return;nlSeen=k;
-  if(k&&f.scrollIntoView)setTimeout(()=>{const g=document.querySelector("#app .v-ex>.card>.fb:last-child");if(g)g.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});},60);}
+function nlShowAnswer(){const f=document.querySelector(".v-ex>.card>.fb:last-child"),k=f&&EX?EX.kind+EX.i:"";if(k===nlSeen)return;nlSeen=k;
+  if(k&&f.scrollIntoView)setTimeout(()=>{const g=document.querySelector(".v-ex>.card>.fb:last-child");if(g)g.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});},60);}
 
 /* the next lesson's own short sentence, as tiles: one tile = one sound */
 function nlLine(Ls){const ok=(Ls.listenOnly?Ls.guest:Ls.me).filter(m=>!m.py.includes("___")).map(m=>({m,p:sylPairs(m.py,m.zh).filter(x=>!x.brk)})).filter(x=>x.p.length&&x.p.every(c=>c.c));
