@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Look check</title>
 <style>body{margin:0;background:#777;font:14px/1.4 monospace}#g{display:flex;flex-wrap:wrap;gap:12px;padding:12px}figure{margin:0}iframe{border:0;display:block;background:#fff}figcaption{color:#fff}pre{background:#fff;margin:12px;padding:12px;white-space:pre-wrap}</style>
-<div id="g"></div><pre id="out">checking</pre>
+<div id="g" aria-hidden="true"></div><pre id="out">checking</pre>
 <script>
 /* h.html#set,width,height,theme   sets are fixed lists below */
 const [set,W="390",H="844",TH="light"]=(location.hash.slice(1)||"home").split(","),K="nlpreview.v1";
@@ -41,5 +41,5 @@ function audit(w,name){const d=w.document,R=[],vw=d.documentElement.clientWidth;
   await new Promise(r=>{f.onload=r;f.src="index.html?"+n+"#"+h});const w=f.contentWindow;w.document.documentElement.dataset.theme=TH;try{w.speak=()=>{};run&&run(w)}catch(e){out.push(n+" ERROR "+e.message)}
   await new Promise(r=>setTimeout(r,all?700:2200));try{out.push(audit(w,n))}catch(e){out.push(n+" AUDIT ERROR "+e.message)}
   if(/^\d+$/.test(location.search.slice(1)))w.scrollTo(0,+location.search.slice(1));document.getElementById("out").textContent=out.join("\n");if(all)fg.remove()}
- localStorage.removeItem(K);document.getElementById("out").textContent=out.join("\n")+"\nDONE "+set+" "+W+" "+TH})();
+ localStorage.removeItem(K);document.getElementById("out").textContent=out.join("\n")+"\nALLCHECKED "+set+" "+W+" "+TH})();
 </script></html>
