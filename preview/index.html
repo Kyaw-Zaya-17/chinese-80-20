@@ -962,16 +962,16 @@ body:has(.v-ex) .nav{display:none}
 
 /* home: the table */
 .v-home{padding-top:0}
-.nl-scene{margin:0 calc(-1*var(--s4)) 28px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 28px;background:radial-gradient(120% 62% at 50% 47%,var(--scene),var(--scene2));color:var(--night-ink);border-radius:0 0 34px 34px;box-shadow:0 10px 0 var(--night-edge);overflow:clip}
+.nl-scene{margin:0 calc(-1*var(--s4)) 28px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 28px;background:var(--scene2) radial-gradient(120% 62% at 50% 40%,var(--scene),var(--scene2));color:var(--night-ink);border-radius:0 0 34px 34px;box-shadow:0 10px 0 var(--night-edge);overflow:clip}
 .nl-scene h1,.nl-scene h2{color:var(--night-ink)}
 .nl-scene .btn[style*="min-height:44px"],.nl-scene .btn.t{background:var(--night2);color:var(--night-ink);box-shadow:0 5px 0 var(--night-edge)}
 .nl-days{margin:4px 0 0;color:var(--night-muted)}.nl-days .muted{color:var(--night-muted)}
 .nl-days b{color:var(--night-ink);gap:14px}.nl-streak{--c:var(--pear);--ct:oklch(91% .1 75);--cs:var(--tray3);--cd:7px;display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;color:var(--on-tile);font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums}
-.nl-stage{position:relative;height:232px;margin:0 -16px;perspective:900px;perspective-origin:50% 20%;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;border-radius:20px}
+.nl-stage{position:relative;height:246px;margin:0 -16px;perspective:900px;perspective-origin:50% 20%;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;border-radius:20px}
 .nl-stage:active{cursor:grabbing}
 .nl-stage:focus-visible{outline-offset:-6px;outline-color:var(--gold)}
-.nl-leg{position:absolute;left:50%;top:150px;width:344px;height:96px;margin-left:-172px;border-radius:50%;background:var(--night-edge)}
-.nl-spin{position:absolute;left:50%;top:46px;width:0;height:92px;transform-style:preserve-3d;transform:rotateX(-17deg) rotateY(var(--ry,-15deg))}
+.nl-leg{position:absolute;left:50%;top:146px;width:330px;height:88px;margin-left:-165px;border-radius:50%;background:oklch(22% .05 187)}
+.nl-spin{position:absolute;left:50%;top:46px;width:0;height:92px;transform-style:preserve-3d;transform:rotateX(-17deg) rotateY(var(--ry,-12deg))}
 .nl-spin.go{transition:transform .85s cubic-bezier(.3,1.32,.45,1)}
 .nl-tray{position:absolute;left:-158px;top:calc(100% - 158px);width:316px;height:316px;transform-style:preserve-3d;transform:rotateX(90deg)}
 .nl-tray i{position:absolute;inset:0;border-radius:50%;background:var(--tray3)}
@@ -987,7 +987,7 @@ body.nochars .nl-line .s{font-size:clamp(1.1rem,5vw,1.5rem)}
 .nl-line .fr.t1{color:var(--p1)}.nl-line .fr.t2{color:var(--p2)}.nl-line .fr.t3{color:var(--p3)}.nl-line .fr.t4{color:var(--p4)}.nl-line .fr.t0{color:var(--p0)}
 .nl-mean3{position:absolute;bottom:0;left:0;transform-style:preserve-3d;transform:translateX(-50%) translateZ(-34px)}
 .nl-mean3 .nl-b{--w:246px;--h:98px;--d:24px;transform-origin:50% 100%}
-.nl-mean3 .bk{padding:8px 14px;color:var(--on-tile);background:var(--jade2);font-weight:800;font-size:1.3rem;line-height:1.2;text-align:center;text-wrap:balance}
+.nl-mean3 .bk{padding:8px 14px;color:var(--on-tile);background:var(--jade2);font-weight:800;font-size:1.5rem;line-height:1.15;text-align:center;text-wrap:balance}
 .nl-act{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
 .nl-act .btn{min-height:50px}
 .nl-due{display:flex;align-items:center;gap:18px;margin-bottom:16px}
@@ -1016,7 +1016,7 @@ body.nochars .nl-line .s{font-size:clamp(1.1rem,5vw,1.5rem)}
 .nl-flip .f,.nl-flip .b{grid-area:1/1;min-height:208px;border-radius:24px;padding:24px 18px;display:flex;flex-direction:column;justify-content:center;gap:10px;backface-visibility:hidden;background:var(--card);box-shadow:0 4px 0 var(--lip),0 13px 0 var(--side)}
 .nl-flip .f{font-size:1.75rem;font-weight:800;line-height:1.25;letter-spacing:-.02em;text-wrap:balance;text-align:center;align-items:center}
 .nl-flip .f>div:not(.line){font-size:inherit!important}
-.nl-flip.up .f{transform:rotateY(180deg);background:var(--jade);color:var(--on-tile)}
+.nl-flip.up .f{transform:rotateY(180deg)}
 .nl-flip .b .q{font-weight:700;color:var(--ink2)}
 .nl-flip .b .py{font-size:1.9rem}.nl-flip .b .zh{font-size:1.3rem}
 .nl-flip .line{width:100%;text-align:left}
@@ -1069,6 +1069,7 @@ body.nochars .nl-line .s{font-size:clamp(1.1rem,5vw,1.5rem)}
 @media (min-width:700px){.nl-scene{border-radius:34px;margin-top:20px}.v-home{padding-top:0}}
 
 .nl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.step{column-gap:30px}.step>span:last-child{padding-left:2px}
 /* M PLUS Rounded 1c, Latin letters only: it has every pinyin mark. Its kanji are Japanese shapes, so Chinese characters always use Noto Sans SC. */
 @font-face { font-family: "M PLUS Rounded Latin"; font-style: normal; font-weight: 500; font-display: swap; src: url(https://fonts.gstatic.com/s/mplusrounded1c/v22/VdGBAYIAV6gnpUpoWwNkYvrugw9RuM1y56sDz-uEzRRLclI.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "M PLUS Rounded Latin"; font-style: normal; font-weight: 500; font-display: swap; src: url(https://fonts.gstatic.com/s/mplusrounded1c/v22/VdGBAYIAV6gnpUpoWwNkYvrugw9RuM1y56sNz-uEzRRL.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -3350,16 +3351,16 @@ function nlTable(Ls){const x=nlLine(Ls);if(!x)return "";const p=x.p.slice(0,6),n
    <div class="nl-mean3">${nlB("",{b:esc(x.m.en)})}</div>
    <div class="nl-line" style="--n:${n}">${p.map((c,i)=>nlB(`<span class="zh" lang="zh-Hans">${esc(c.c)}</span><span class="s">${esc(c.s)}</span>`,{f:"t"+c.t,c:n<4?"w"+n:"",s:`--i:${i}`})).join("")}</div></div></div>
    <div class="nl-act"><button class="btn t" onclick="App.play(${A(x.m.zh)})">🔊 Hear it</button><button class="btn t" id="nlturn" onclick="nlTurn()">↺ <span>Meaning</span></button></div><p class="nl-sr" id="nlsaid" aria-live="polite"></p>`;}
-let nlRY=-15;
-function nlFace(a){return Math.round((a+15)/180);}
+let nlRY=-12;
+function nlFace(a){return Math.round((a+12)/180);}
 function nlSet(a,go){nlRY=a;const e=document.getElementById("nlspin");if(!e)return;e.classList.toggle("go",!!go);e.style.setProperty("--ry",a+"deg");
   if(go){const back=nlFace(a)%2!==0,t=document.querySelector("#nlturn span"),q=document.getElementById("nlsaid");if(t)t.textContent=back?"Chinese":"Meaning";if(q)q.textContent=back?e.querySelector(".nl-mean3 .bk").textContent:"";}}
-function nlTurn(){if(nlDrag.moved){nlDrag.moved=false;return;}nlSet(-15+180*(nlFace(nlRY)+1),true);}
+function nlTurn(){if(nlDrag.moved){nlDrag.moved=false;return;}nlSet(-12+180*(nlFace(nlRY)+1),true);}
 const nlDrag={on:false,moved:false,x:0,a:0,v:0};
 /* drag the table with a finger: it follows, then stops at the nearest side */
 document.addEventListener("pointerdown",e=>{const s=e.target.closest&&e.target.closest("#nlstage");if(!s)return;Object.assign(nlDrag,{on:true,moved:false,x:e.clientX,a:nlRY,v:0,l:e.clientX});});
 document.addEventListener("pointermove",e=>{const d=nlDrag;if(!d.on)return;const dx=e.clientX-d.x;if(!d.moved&&Math.abs(dx)<7)return;d.moved=true;d.v=e.clientX-d.l;d.l=e.clientX;nlSet(d.a+dx*.62,false);});
-const nlDrop=e=>{const d=nlDrag;if(!d.on)return;d.on=false;if(d.moved){nlSet(-15+180*Math.round((nlRY+15+d.v*9)/180),true);if(e.type==="pointercancel")d.moved=false;else setTimeout(()=>{d.moved=false;},60);}};
+const nlDrop=e=>{const d=nlDrag;if(!d.on)return;d.on=false;if(d.moved){nlSet(-12+180*Math.round((nlRY+12+d.v*9)/180),true);if(e.type==="pointercancel")d.moved=false;else setTimeout(()=>{d.moved=false;},60);}};
 document.addEventListener("pointerup",nlDrop);document.addEventListener("pointercancel",nlDrop);
 const nlBox=(p,t,k)=>`<div class="nl-box" role="img" aria-label="Lesson ${t}, ${p}% done">${nlB(t,{c:"k",s:nlK(k||"go")})}</div>`;
 const nlBar=p=>`<div class="prog" role="img" aria-label="${p}% done"><i style="width:${p}%"></i></div>`;
@@ -3369,7 +3370,7 @@ renderHome=function(){
   const cat=(S.cat&&CORDER[S.cat]&&CORDER[S.cat].length)?S.cat:"bar",O=CORDER[cat],C=CATS[cat];
   const due=dueIds().length,any=Object.keys(ALL).some(id=>card(id).stage>=0);
   const cur=O.find(id=>!L(id).passed)||O[O.length-1],CL=LESSONS[cur],cp=lessonProgress(cur);
-  const say=nlTable(CL);let hero;nlRY=-15;
+  const say=nlTable(CL);let hero;nlRY=-12;
   if(due)hero=`<div class="nl-due"><b>${due}</b><p>sentence${due>1?"s":""} due. Review first, then a lesson.</p></div><button class="btn main full" onclick="App.startReview()">Start today's review</button>`;
   else if(any)hero=`<div class="nl-due"><p>Nothing is due. Practice your weakest sentences, or go on with your lesson.</p></div><button class="btn main full" onclick="App.startExtra()">Extra practice</button>`;
   else hero=`<div class="nl-due"><div><h2>Welcome, Kyaw</h2><p>Learn the sentences first. Your daily review starts the next day.</p></div></div><button class="btn main full" onclick="App.go('lesson-${O[0]}')">Open ${esc(LESSONS[O[0]].name)}</button>`;
