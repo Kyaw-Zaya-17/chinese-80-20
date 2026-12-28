@@ -524,7 +524,7 @@ details.card>summary{cursor:pointer;min-height:28px}
   --me-bub:oklch(90.5% .05 248); --them-bub:oklch(91.5% .06 155); --good-bg:oklch(92.5% .08 152); --bad-bg:oklch(92.5% .045 15);
   --t1:oklch(50% .19 27); --t2:oklch(49% .11 66); --t3:oklch(44% .115 153); --t4:oklch(45% .17 260); --t0:oklch(48% .02 200);
   /* the same in light and dark: the table, the tiles on it, the players */
-  --tab:var(--night); --night-edge:oklch(19% .045 188); --stock:oklch(98.6% .008 100); --stock2:oklch(100% 0 0); --stock3:oklch(85% .022 100); --jade:oklch(58% .1 180); --jade2:oklch(66% .1 179); --jade3:oklch(45% .085 182); --jade4:oklch(37% .075 184);
+  --tabon:var(--card); --night-edge:oklch(19% .045 188); --stock:oklch(98.6% .008 100); --stock2:oklch(100% 0 0); --stock3:oklch(85% .022 100); --jade:oklch(58% .1 180); --jade2:oklch(66% .1 179); --jade3:oklch(45% .085 182); --jade4:oklch(37% .075 184);
   --tray:oklch(71% .17 48); --tray2:oklch(66.5% .172 45); --tray3:oklch(45% .13 38); --scene:oklch(36% .075 185); --scene2:oklch(28% .06 187); --gold:oklch(84% .13 85);
   --p1:oklch(50% .19 27); --p2:oklch(49% .11 66); --p3:oklch(44% .115 153); --p4:oklch(45% .17 260); --p0:oklch(48% .02 200); --night-line:oklch(58% .07 184); --n1:oklch(81% .13 25); --n2:oklch(87% .13 82); --n3:oklch(86% .15 150); --n4:oklch(84% .095 250); --n0:oklch(83% .016 180); --night-ink2:oklch(93% .015 100); --night-soft:oklch(43% .06 185); --night-rule:oklch(47% .06 185); --night-lip:oklch(68% .04 180); --shade:oklch(23% .035 190/.35);
   --on-tile:oklch(22% .035 190); --focus:oklch(45% .17 255);
@@ -539,7 +539,7 @@ details.card>summary{cursor:pointer;min-height:28px}
   --bg:oklch(19.5% .028 190); --well:oklch(23% .032 188); --soft:oklch(33% .036 186); --card:oklch(28.5% .036 187); --lip:oklch(35% .036 187); --side:oklch(15% .028 190);
   --ink:oklch(96% .012 100); --ink2:oklch(88% .016 110); --muted:oklch(77% .028 170); --line:oklch(39% .036 186); --edge:oklch(15% .028 190);
   --pear-deep:oklch(56% .125 56); --mint-deep:oklch(48% .1 155); --coral-deep:oklch(47% .15 16); --sand-deep:oklch(56% .11 88);
-  --night:oklch(32% .06 186); --night2:oklch(39% .058 186); --tab:oklch(46% .07 185);
+  --night:oklch(32% .06 186); --night2:oklch(39% .058 186); --tabon:oklch(47% .07 185);
   --accent:oklch(82% .1 245); --accent-ink:oklch(19% .03 190); --me:oklch(82% .1 245); --guest:oklch(84% .11 158); --seal:oklch(77% .13 27);
   --ok:oklch(85% .14 154); --slow:oklch(86% .12 88); --bad:oklch(78% .14 18);
   --me-bub:oklch(36% .065 250); --them-bub:oklch(36% .06 165); --good-bg:oklch(35% .075 158); --bad-bg:oklch(34% .075 15);
@@ -549,7 +549,7 @@ details.card>summary{cursor:pointer;min-height:28px}
   --bg:oklch(19.5% .028 190); --well:oklch(23% .032 188); --soft:oklch(33% .036 186); --card:oklch(28.5% .036 187); --lip:oklch(35% .036 187); --side:oklch(15% .028 190);
   --ink:oklch(96% .012 100); --ink2:oklch(88% .016 110); --muted:oklch(77% .028 170); --line:oklch(39% .036 186); --edge:oklch(15% .028 190);
   --pear-deep:oklch(56% .125 56); --mint-deep:oklch(48% .1 155); --coral-deep:oklch(47% .15 16); --sand-deep:oklch(56% .11 88);
-  --night:oklch(32% .06 186); --night2:oklch(39% .058 186); --tab:oklch(46% .07 185);
+  --night:oklch(32% .06 186); --night2:oklch(39% .058 186); --tabon:oklch(47% .07 185);
   --accent:oklch(82% .1 245); --accent-ink:oklch(19% .03 190); --me:oklch(82% .1 245); --guest:oklch(84% .11 158); --seal:oklch(77% .13 27);
   --ok:oklch(85% .14 154); --slow:oklch(86% .12 88); --bad:oklch(78% .14 18);
   --me-bub:oklch(36% .065 250); --them-bub:oklch(36% .06 165); --good-bg:oklch(35% .075 158); --bad-bg:oklch(34% .075 15);
@@ -629,7 +629,7 @@ input[type=checkbox]{accent-color:var(--accent);width:24px;height:24px;flex:none
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:var(--s2);margin-bottom:var(--s4);min-height:48px}
 .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--soft);border-radius:18px;padding:4px}
 .tab{border:0;background:transparent;border-radius:14px;min-height:46px;padding:8px 4px;font-weight:700;font-size:.94rem;color:var(--ink2);transition:background-color var(--micro) var(--out)}
-.tab.on{background:var(--tab);color:var(--night-ink)}
+.tab.on{color:var(--ink)}
 .tab .i{margin-right:4px}.v-lesson .tab .i{display:none}
 .v-lesson .tabs{position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:3}
 
@@ -716,7 +716,7 @@ sup.tn{font-size:.78rem;font-weight:700;color:var(--muted);margin-left:1px}
 .nl-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
 .nl-head h1{font-size:1.6rem}
 .nl-head .btn,.nl-head .row{grid-column:1/-1}
-.v-lesson .step{border:0;display:flex;align-items:center;gap:16px;background:transparent;text-align:left;width:100%;min-height:72px;padding:12px 0;position:relative;border-radius:var(--r-md)}
+.step{border:0;display:flex;align-items:center;gap:16px;background:transparent;text-align:left;width:100%;min-height:72px;padding:12px 0;position:relative;border-radius:var(--r-md)}
 .step .num{width:52px;height:52px;flex:none;border-radius:17px;display:grid;place-items:center;font-weight:800;font-size:1.25rem;background:var(--pear);color:var(--pear-ink);box-shadow:0 6px 0 var(--pear-deep);z-index:1}
 .step.done .num{background:var(--mint);color:var(--on-tile);box-shadow:0 6px 0 var(--mint-deep)}
 .step+.step::before{content:"";position:absolute;left:24px;top:-14px;width:4px;height:26px;background:var(--soft)}
@@ -908,7 +908,7 @@ body:has(.v-ex) .nav{display:none}
 .prog i,.timer i{border-radius:8px;box-shadow:inset 0 4px 0 oklch(100% 0 0/.45),inset 0 -4px 0 var(--pear-deep)}
 .prog i[style*="width:0%"]{box-shadow:none}
 .tabs,.mstabs{background:var(--soft);box-shadow:inset 0 5px 0 var(--edge);border-radius:18px;padding:9px 5px 9px}
-.tab.on{background:var(--card);color:var(--ink);box-shadow:0 2px 0 var(--lip),0 6px 0 var(--side);border-radius:12px;translate:0 -3px}
+.tab.on{background:var(--tabon);color:var(--ink);box-shadow:0 2px 0 var(--lip),0 6px 0 var(--side);border-radius:12px;translate:0 -3px}
 .au{border-radius:14px;background:var(--well);box-shadow:0 4px 0 var(--edge)}
 .au:active{scale:1;translate:0 3px;box-shadow:0 1px 0 var(--pear-deep)}
 .bub .au,.fb .au{box-shadow:0 4px 0 color-mix(in oklab,var(--ink) 28%,transparent)}
