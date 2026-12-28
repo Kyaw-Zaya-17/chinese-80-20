@@ -38,7 +38,7 @@ function audit(w,name){const d=w.document,R=[],vw=d.documentElement.clientWidth;
 (async()=>{const names=SETS[set]||(S[set]?[set]:Object.keys(S)),all=!SETS[set]&&!S[set],out=[];
  for(const n of names){const [sd,h,run]=S[n];localStorage.removeItem(K);if(sd)localStorage.setItem(K,JSON.stringify(seed()));
   const fg=document.createElement("figure"),f=document.createElement("iframe");f.width=W;f.height=H;fg.innerHTML=`<figcaption>${n}</figcaption>`;fg.append(f);document.getElementById("g").append(fg);
-  await new Promise(r=>{f.onload=r;f.src="index.html?"+n+"#"+h});const w=f.contentWindow;w.document.documentElement.dataset.theme=TH;try{w.speak=()=>{};run&&run(w)}catch(e){out.push(n+" ERROR "+e.message)}
+  await new Promise(r=>{f.onload=r;f.src="index.html?"+n+location.search.slice(1)+"#"+h});const w=f.contentWindow;w.document.documentElement.dataset.theme=TH;try{w.speak=()=>{};run&&run(w)}catch(e){out.push(n+" ERROR "+e.message)}
   await new Promise(r=>setTimeout(r,all?700:2200));try{out.push(audit(w,n))}catch(e){out.push(n+" AUDIT ERROR "+e.message)}
   if(/^\d+$/.test(location.search.slice(1)))w.scrollTo(0,+location.search.slice(1));document.getElementById("out").textContent=out.join("\n");if(all)fg.remove()}
  localStorage.removeItem(K);document.getElementById("out").textContent=out.join("\n")+"\nALLCHECKED "+set+" "+W+" "+TH;setTimeout(()=>document.getElementById("g").style.visibility="visible",1200)})();

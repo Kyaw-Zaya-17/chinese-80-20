@@ -524,7 +524,7 @@ details.card>summary{cursor:pointer;min-height:28px}
   --me-bub:oklch(92.5% .035 250); --them-bub:oklch(92.5% .04 152); --good-bg:oklch(93% .06 152); --bad-bg:oklch(93% .04 25);
   --t1:oklch(50% .19 27); --t2:oklch(50% .11 66); --t3:oklch(45% .115 153); --t4:oklch(45% .17 260); --t0:oklch(50% .014 258);
   /* the same in light and dark: tiles are always white card, players are always dark */
-  --night-edge:oklch(12% .02 262); --stock:oklch(99.2% .006 95); --p1:oklch(50% .19 27); --p2:oklch(50% .11 66); --p3:oklch(45% .115 153); --p4:oklch(45% .17 260); --p0:oklch(50% .014 258); --night-line:oklch(48% .03 262); --n1:oklch(77% .14 25); --n2:oklch(85% .13 82); --n3:oklch(82% .14 154); --n4:oklch(78% .115 252); --n0:oklch(78% .014 255); --night-ink2:oklch(92% .01 95); --night-soft:oklch(36% .034 262); --night-rule:oklch(42% .03 262); --night-lip:oklch(70% .02 95); --shade:oklch(21% .02 262/.5);
+  --tab:var(--night); --night-edge:oklch(12% .02 262); --stock:oklch(99.2% .006 95); --p1:oklch(50% .19 27); --p2:oklch(50% .11 66); --p3:oklch(45% .115 153); --p4:oklch(45% .17 260); --p0:oklch(50% .014 258); --night-line:oklch(48% .03 262); --n1:oklch(77% .14 25); --n2:oklch(85% .13 82); --n3:oklch(82% .14 154); --n4:oklch(78% .115 252); --n0:oklch(78% .014 255); --night-ink2:oklch(92% .01 95); --night-soft:oklch(36% .034 262); --night-rule:oklch(42% .03 262); --night-lip:oklch(70% .02 95); --shade:oklch(21% .02 262/.5);
   --on-tile:oklch(21% .02 262); --focus:oklch(48% .17 255);
   --font:"M PLUS Rounded Latin",ui-rounded,"SF Pro Rounded",system-ui,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
   --zh:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
@@ -537,7 +537,7 @@ details.card>summary{cursor:pointer;min-height:28px}
   --bg:oklch(17.5% .018 262); --well:oklch(21.5% .02 262); --soft:oklch(29% .022 262); --card:oklch(23.5% .021 262);
   --ink:oklch(95% .01 95); --ink2:oklch(88% .012 95); --muted:oklch(74% .016 250); --line:oklch(33% .02 262); --edge:oklch(14% .015 262);
   --pear:oklch(86% .155 96); --pear-deep:oklch(62% .125 88); --mint-deep:oklch(50% .1 153); --coral-deep:oklch(48% .13 25); --sand-deep:oklch(52% .1 65);
-  --night:oklch(27% .035 262); --night2:oklch(35% .038 262);
+  --night:oklch(27% .035 262); --night2:oklch(35% .038 262); --tab:oklch(43% .045 262);
   --accent:oklch(80% .1 250); --accent-ink:oklch(17.5% .018 262); --me:oklch(80% .1 250); --guest:oklch(82% .11 158); --seal:oklch(77% .13 27);
   --ok:oklch(83% .13 154); --slow:oklch(84% .12 78); --bad:oklch(77% .14 25);
   --me-bub:oklch(31% .055 256); --them-bub:oklch(30% .045 160); --good-bg:oklch(30% .05 155); --bad-bg:oklch(30% .055 25);
@@ -548,7 +548,7 @@ details.card>summary{cursor:pointer;min-height:28px}
   --bg:oklch(17.5% .018 262); --well:oklch(21.5% .02 262); --soft:oklch(29% .022 262); --card:oklch(23.5% .021 262);
   --ink:oklch(95% .01 95); --ink2:oklch(88% .012 95); --muted:oklch(74% .016 250); --line:oklch(33% .02 262); --edge:oklch(14% .015 262);
   --pear:oklch(86% .155 96); --pear-deep:oklch(62% .125 88); --mint-deep:oklch(50% .1 153); --coral-deep:oklch(48% .13 25); --sand-deep:oklch(52% .1 65);
-  --night:oklch(27% .035 262); --night2:oklch(35% .038 262);
+  --night:oklch(27% .035 262); --night2:oklch(35% .038 262); --tab:oklch(43% .045 262);
   --accent:oklch(80% .1 250); --accent-ink:oklch(17.5% .018 262); --me:oklch(80% .1 250); --guest:oklch(82% .11 158); --seal:oklch(77% .13 27);
   --ok:oklch(83% .13 154); --slow:oklch(84% .12 78); --bad:oklch(77% .14 25);
   --me-bub:oklch(31% .055 256); --them-bub:oklch(30% .045 160); --good-bg:oklch(30% .05 155); --bad-bg:oklch(30% .055 25);
@@ -629,7 +629,7 @@ input[type=checkbox]{accent-color:var(--accent);width:24px;height:24px;flex:none
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:var(--s2);margin-bottom:var(--s4);min-height:48px}
 .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--soft);border-radius:18px;padding:4px}
 .tab{border:0;background:transparent;border-radius:14px;min-height:46px;padding:8px 4px;font-weight:700;font-size:.94rem;color:var(--ink2);transition:background-color var(--micro) var(--out)}
-.tab.on{background:var(--night);color:var(--night-ink)}
+.tab.on{background:var(--tab);color:var(--night-ink)}
 .tab .i{margin-right:4px}.v-lesson .tab .i{display:none}
 .v-lesson .tabs{position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:3}
 
@@ -697,7 +697,7 @@ body.nochars .nl-tile{padding:20px 2px}body.nochars .nl-tile .s{font-size:clamp(
 .nl-mean{display:flex;align-items:center;gap:8px;font-weight:700;padding-top:4px}
 .nl-due{display:flex;align-items:center;gap:16px}
 .nl-due b{font-size:3.6rem;font-weight:800;line-height:.95;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
-.nl-due p{flex:1;line-height:1.45}.nl-due h2{font-size:1.35rem;margin-bottom:2px}
+.nl-due p{flex:1;line-height:1.45}.nl-due h2{font-size:1.35rem;margin-bottom:2px;color:var(--pear-ink)}
 .nl-ear{display:flex;align-items:center;gap:16px;background:var(--good-bg);border-radius:var(--r-lg);padding:16px 16px}
 .nl-ear div{flex:1;min-width:0}
 .nl-now{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
@@ -793,7 +793,7 @@ body:has(.v-ex) .nav{display:none}
 .v-ex{min-height:min(100dvh - 24px,820px);display:flex;flex-direction:column}
 .v-ex>.card{flex:1 0 auto}
 .v-ex>.card>.btn:last-child,.v-ex>.card>.fb:last-child{margin-top:auto}
-.v-ex>.card>.fb:last-child{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 0 0 6px var(--bg);z-index:2}
+.v-ex>.card>.fb:last-child{scroll-margin:16px 0 calc(16px + env(safe-area-inset-bottom,0px))}
 /* the end of a round */
 .v-ex>.card.done{flex:none;background:var(--card);box-shadow:var(--lift);border-radius:30px;padding:24px 16px}
 .v-ex>.card.done.pass{background:var(--mint);box-shadow:none;color:var(--on-tile)}
@@ -3158,8 +3158,13 @@ function nlText(n){const p=n.parentNode;if(!p||p.nodeType!==1||p.closest("svg,te
     if(nm){const t=document.createElement("template");t.innerHTML=nlIc(nm,e);f.append(t.content);}else if(s[k]===" ")k++;return m;});
   if(s.slice(k))f.append(s.slice(k));n.replaceWith(f);}
 function nlDeco(root){if(root.nodeType===3)return nlText(root);if(root.nodeType!==1)return;const w=document.createTreeWalker(root,4),L=[];while(w.nextNode()){const d=w.currentNode.data;if(NLR.test(d)||d.includes(" · ")||d.includes("→")||d.includes("–"))L.push(w.currentNode);}L.forEach(nlText);}
-{const seen=new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")nlText(m.target);else m.addedNodes.forEach(nlDeco);}});
+{const seen=new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")nlText(m.target);else m.addedNodes.forEach(nlDeco);}nlShowAnswer();});
  ["app","nav","toast"].forEach(id=>seen.observe(document.getElementById(id),{childList:true,subtree:true,characterData:true}));}
+
+/* after an answer: move the page down just enough to show the whole answer box and its Next button, once per question */
+let nlSeen="";
+function nlShowAnswer(){const f=document.querySelector("#app .v-ex>.card>.fb:last-child"),k=f&&EX?EX.kind+EX.i:"";if(k===nlSeen)return;nlSeen=k;
+  if(k&&f.scrollIntoView)setTimeout(()=>{if(f.isConnected)f.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});},60);}
 
 /* the next lesson's own short sentence, as tiles: one tile = one sound */
 function nlLine(Ls){const ok=(Ls.listenOnly?Ls.guest:Ls.me).filter(m=>!m.py.includes("___")).map(m=>({m,p:sylPairs(m.py,m.zh).filter(x=>!x.brk)})).filter(x=>x.p.length&&x.p.every(c=>c.c));
