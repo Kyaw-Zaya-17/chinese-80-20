@@ -810,10 +810,11 @@ body:has(.v-ex) .nav{display:none}
 #hfnow .py{font-size:1.9rem}
 .hfdone{font-size:1.4rem;font-weight:800}
 #hfnow .hfdone{color:var(--mint)}
-.msnow{min-height:190px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.msnow{min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:8px}
 .msnow .py{font-size:1.75rem}
 .msbig{font-size:1.5rem;font-weight:800;line-height:1.25;letter-spacing:-.02em;padding:8px 0;text-wrap:balance}
 .msans{background:var(--well);border-radius:var(--r-md);padding:12px 16px;margin-top:8px}
+.card:has(>#msnow)>.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 #msbtn{min-height:68px;border-radius:22px;font-size:1.15rem}
 .card:has(>#msnow) .btn.main:not(#msbtn){background:var(--night-ink);color:var(--night);--e:var(--night-lip)}
 .mstabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--soft);border-radius:18px;padding:4px}
@@ -3148,7 +3149,7 @@ const NLR=new RegExp("("+Object.keys(NLE).join("|")+")\\uFE0F?","u"),NLG=new Reg
 /* emoji become one set of line icons. "a · b" becomes "a, b". The arrow at the end of a button goes away. */
 function nlText(n){const p=n.parentNode;if(!p||p.nodeType!==1||p.closest("svg,textarea,select,script,style,[style*='pre-wrap']"))return;
   let s=n.data;const s0=s;
-  if(s.includes(" · "))s=s.replace(/^\s*·\s*/,n.previousSibling?" ":"").replace(/\s·\s*$/," ").replace(/(.) · /g,(m,c)=>c===","?m:c+", ");
+  if(s.includes(" · "))s=s.replace(/^\s*·\s*/,n.previousSibling?" ":"").replace(/\s·\s*$/," ").replace(/(.) · (.)/g,(m,c,x)=>c===","?m:/[?!.]/.test(c)?c+" "+x.toUpperCase():c+", "+x);
   if(s.includes("–"))s=s.replace(/(\d)–(\d)/g,"$1 to $2");
   if(s.includes("→")&&p.closest("button"))s=s.replace(/\s*→\s*$/,"");
   if(!NLR.test(s)){if(s!==s0)n.data=s;return;}
