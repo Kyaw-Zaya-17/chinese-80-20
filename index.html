@@ -1130,6 +1130,116 @@ body.nochars .nl-line .s{font-size:clamp(1.1rem,5vw,1.5rem)}
 @font-face { font-family: "M PLUS Rounded Latin"; font-style: normal; font-weight: 800; font-display: swap; src: url(https://fonts.gstatic.com/s/mplusrounded1c/v22/VdGBAYIAV6gnpUpoWwNkYvrugw9RuM0m4qsDz-uEzRRLclI.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "M PLUS Rounded Latin"; font-style: normal; font-weight: 800; font-display: swap; src: url(https://fonts.gstatic.com/s/mplusrounded1c/v22/VdGBAYIAV6gnpUpoWwNkYvrugw9RuM0m4qsNz-uEzRRL.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 </style>
+<style id="games">
+/* ================= games: Busy Bar and Tone Rush ================= */
+.gm-doors,.gm-nights{display:flex;flex-direction:column;gap:14px}
+.gm-door,.gm-night{border:0;background:var(--card);border-radius:var(--r-lg);box-shadow:inset 0 0 0 1.5px var(--line),0 7px 0 var(--edge);padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;width:100%;min-height:92px;transition:translate var(--micro) var(--out)}
+.gm-door:active,.gm-night:active,.gm-item:active,.gm-pad:not(:disabled):active,.gm-w:not(:disabled):active{translate:0 5px;box-shadow:0 1px 0 var(--edge)}
+.gm-door .t,.gm-night .t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.gm-door b,.gm-night b{font-size:1.12rem;font-weight:800;line-height:1.25}.gm-door .t>span,.gm-night .t>span{font-size:.92rem;line-height:1.4;color:var(--muted)}
+.gm-door .t>.gm-rec,.gm-night .t>.gm-rec{font-weight:700;color:var(--ink2)}
+.gm-ob{width:68px;height:68px;display:grid;place-items:center;perspective:500px}
+.gm-ob .nl-b{--w:46px;--h:46px;--d:46px;transform:rotateX(-20deg) rotateY(-28deg)}
+.gm-ob .fr{color:var(--on-tile);font-weight:800;font-size:1.4rem}.gm-ob .fr .i{font-size:1.35rem}.gm-ob .fr .gm-cv{width:34px}
+.gm-night .nl-b .fr{color:var(--ar-ink)}
+.gm-stars{display:inline-flex;gap:2px;color:var(--line)}.gm-stars i{display:grid}.gm-stars .i{font-size:1.1rem;fill:currentColor;stroke:var(--edge)}.gm-stars i.on{color:var(--pear)}.gm-stars i.on .i{stroke:var(--pear-deep)}
+.gm-cv{width:48px;height:32px;fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* playing: one screen, no bottom bar, no page behind it */
+body:has(.gm-play:not(.done)) .nav{display:none}
+body:has(.gm-play:not(.done)){padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.gm-play{display:flex;flex-direction:column;gap:12px;-webkit-user-select:none;user-select:none}
+.gm-play:not(.done){min-height:calc(100svh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+@media (min-height:900px){.gm-play:not(.done){min-height:0}}
+.gm-head-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;min-height:46px}
+.gm-head-row>.btn{justify-self:start}
+.gm-hearts{display:flex;gap:4px;color:var(--line)}.gm-hearts i{display:grid}.gm-hearts .i{font-size:1.45rem;fill:currentColor;stroke:var(--edge)}.gm-hearts i.on{color:var(--coral)}.gm-hearts i.on .i{stroke:var(--coral-deep)}
+.gm-money,.gm-time{display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}.gm-money{justify-self:end}
+.gm-money b,.gm-time b{font-size:1.35rem;font-weight:800}.gm-money>span:not(.nl-sr){font-size:.9rem;color:var(--muted)}
+.gm-time b{min-width:1.3em}
+.gm-line{display:flex;gap:5px}.gm-line i{flex:1;height:12px;border-radius:4px;background:var(--soft)}
+.gm-line i.now{background:var(--ar);box-shadow:0 3px 0 var(--ar-deep)}.gm-line i.good{background:var(--mint);box-shadow:0 3px 0 var(--mint-deep)}.gm-line i.mid{background:var(--sand);box-shadow:0 3px 0 var(--sand-deep)}.gm-line i.bad{background:var(--coral);box-shadow:0 3px 0 var(--coral-deep)}
+/* while a guest waits, everything fits on one screen: the tiles give way, never the Serve button */
+.gm-play.ask{height:calc(100svh - 28px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));max-height:800px;min-height:470px!important}
+.gm-play.ask .gm-items{flex:1 1 0;min-height:0;grid-auto-rows:auto;grid-template-rows:repeat(3,minmax(48px,92px))}
+.gm-play.ask #gmserve{flex:none;margin-bottom:6px}
+/* the bar */
+.gm-stage{position:relative;height:clamp(148px,25svh,214px);border-radius:24px;background:var(--scene2) radial-gradient(120% 90% at 50% 30%,var(--scene),var(--scene2));overflow:clip;perspective:900px;perspective-origin:50% 10%;flex:none}
+.gm-stage.show{height:176px}
+.gm-guest{position:absolute;left:50%;bottom:40px;width:0;height:0;transform-style:preserve-3d;transform:rotateX(-9deg) rotateY(-20deg) scale(var(--gs,1))}
+@media (max-height:760px){.gm-guest{--gs:.84}}
+.gm-guest>span{position:absolute;transform-style:preserve-3d}
+.gm-body{left:-46px;bottom:-26px}.gm-body .nl-b{--w:92px;--h:52px;--d:46px}
+.gm-head{left:-37px;bottom:26px;transform-origin:50% 100%}.gm-head .nl-b{--w:74px;--h:74px;--d:62px}
+.gm-hair{left:-40px;bottom:92px}.gm-hair .nl-b{--w:80px;--h:20px;--d:68px}
+.gm-head .fr{border-radius:4px}
+.gm-face{width:66px;height:66px;fill:none;stroke:#2a1c1a;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}.gm-face .f,.gm-face .e{fill:#2a1c1a}.gm-face .e{stroke:none}
+.gm-face .mo{display:none}.gm-stage.talk .gm-face .mo{display:block}.gm-stage.talk .gm-face .mt{display:none}
+.gm-stage.tired .gm-face .mt{transform:scaleY(-1);transform-origin:50% 45px}
+.gm-counter{position:absolute;left:0;right:0;bottom:0;height:52px;background:linear-gradient(color-mix(in oklab,var(--tray),var(--lt) 55%) 0 22px,var(--tray) 22px 46px,var(--tray3) 46px)}
+.gm-bots{position:absolute;left:14px;bottom:40px;width:86px;height:84px}
+.gm-again{position:absolute;right:12px;top:12px;border:0;border-radius:var(--pill);background:var(--card);color:var(--ink);min-height:48px;padding:8px 16px;font-weight:700;display:flex;gap:8px;align-items:center;box-shadow:0 5px 0 var(--sce)}
+.gm-again:active{translate:0 4px;box-shadow:0 1px 0 var(--sce)}.gm-again .i{font-size:1.2rem}
+.gm-pay{position:absolute;right:12px;top:12px;background:var(--mint);color:var(--on-tile);font-weight:800;font-size:1.15rem;border-radius:12px;padding:8px 14px;box-shadow:0 5px 0 var(--mint-deep);text-align:center}.gm-pay span{display:block;font-size:.88rem;font-weight:700}
+.gm-clock{height:16px;border-radius:8px;background:var(--soft);overflow:hidden;flex:none}.gm-clock i{display:block;height:100%;border-radius:8px;background:var(--mint);box-shadow:inset 0 -4px 0 var(--mint-deep);transform-origin:0 50%}
+.gm-clock.low i{background:var(--coral);box-shadow:inset 0 -4px 0 var(--coral-deep)}
+.gm-hint{text-align:center;line-height:1.35}
+.gm-tray{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;justify-content:center;min-height:56px;border-radius:16px;background:var(--well);box-shadow:inset 0 3px 0 var(--edge);padding:6px 8px;overflow:hidden}
+.gm-chip{border:0;border-radius:12px;background:var(--ar);color:var(--ar-ink);box-shadow:0 4px 0 var(--ar-deep);min-height:44px;padding:4px 10px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:.9rem;line-height:1.15;flex:0 1 auto;min-width:44px;justify-content:center;overflow:hidden}
+.gm-tray:has(.gm-chip:nth-child(3)) .gm-chip span{display:none}
+.gm-chip .i{font-size:1.2rem}
+.gm-empty{color:var(--muted);font-size:.95rem}
+.gm-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;align-content:center}
+.gm-item{position:relative;border:0;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line),0 6px 0 var(--edge);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 4px;font-weight:700;font-size:.9rem;line-height:1.15;transition:translate var(--micro) var(--out)}
+.gm-item .i{font-size:1.45rem}
+.gm-item.on{background:var(--ar);color:var(--ar-ink);box-shadow:0 6px 0 var(--ar-deep)}
+.gm-item .n{position:absolute;right:8px;top:4px;font-size:1rem;font-weight:800}
+.gm-turn .py{font-size:1.75rem}.gm-turn #gmyou{font-weight:700;color:var(--ink2)}
+.gm-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.gm-next{position:relative;overflow:hidden}.gm-next span{position:relative}
+.gm-next::before{content:"";position:absolute;inset:0;background:color-mix(in oklab,var(--pear-deep) 32%,transparent);transform:scaleX(0);transform-origin:0 50%}.gm-next.fill::before{transform:none;transition:transform 2.6s linear}
+.gm-what{background:var(--well);border-radius:var(--r);padding:4px 16px}.gm-what .line{padding:4px 0 12px}
+.gm-end{align-items:center;text-align:center;border-radius:28px;padding:24px 16px}.gm-end .btn{width:100%}
+.gm-end .gm-stars .i{font-size:2.6rem}.gm-end .gm-stars{gap:8px}
+.gm-big{font-size:3.4rem;font-weight:800;line-height:1.05;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.gm-big span{display:block;font-size:1rem;font-weight:700;letter-spacing:0;color:var(--muted);margin-top:4px}
+@media (max-height:740px){.gm-play{gap:9px}.gm-stage,.gm-stage.tone{height:118px}.gm-guest{--gs:.68!important;bottom:32px}.gm-bots{width:66px;height:64px;bottom:32px}.gm-counter{bottom:-8px}.gm-hint .py.mid{font-size:1.05rem}.gm-items{gap:10px 8px}.gm-item .i{font-size:1.25rem}.gm-item{font-size:.84rem;gap:2px}.gm-word,.gm-stage.tone:has(.gm-row) .gm-word{min-height:84px;padding:6px 20px}.gm-word .py{font-size:1.6rem}.gm-stage.tone:has(.gm-row) .gm-word{margin-top:14px}.gm-turn{padding:14px 16px}}
+/* tones */
+.gm-road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.gm-road.two{grid-template-columns:1fr 1fr}
+.gm-tn{background:var(--card);border-radius:14px;box-shadow:var(--lift);padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.gm-tn span,.gm-pad span{font-size:.84rem;color:var(--muted);line-height:1.25}
+.gm-stage.tone{display:grid;place-items:center;height:clamp(140px,25svh,214px)}
+.gm-word{border:0;border-radius:22px;background:var(--stock);color:var(--on-tile);min-width:min(230px,70%);max-width:92%;min-height:116px;padding:12px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 5px 0 var(--stock3),0 14px 0 var(--jade);--t1:var(--p1);--t2:var(--p2);--t3:var(--p3);--t4:var(--p4);--t0:var(--p0)}
+.gm-word:not(:disabled):active{translate:0 8px;box-shadow:0 2px 0 var(--stock3),0 6px 0 var(--jade)}
+.gm-word .py{font-size:2rem;line-height:1.15}.gm-word .zh{color:var(--on-tile);line-height:1.3}.gm-word .en{color:var(--on-tile);font-size:.95rem;line-height:1.3;text-align:center}
+.gm-word:disabled{cursor:default}
+.gm-q{display:grid;place-items:center}.gm-q .i{font-size:3rem}
+.gm-row{position:absolute;left:50%;top:8px;transform:translateX(-50%);white-space:nowrap;font-weight:800;font-size:.88rem;background:var(--ar3);color:var(--ar-ink);border-radius:8px;padding:2px 12px;box-shadow:0 3px 0 var(--ar3-deep)}
+.gm-stage.tone:has(.gm-row) .gm-word{margin-top:18px;min-height:100px}
+.gm-say{text-align:center;font-weight:700;min-height:1.5em}.gm-say.no{color:var(--bad)}.gm-say.yes{color:var(--ok)}
+.gm-pads,.gm-words{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;flex:1;align-content:center}
+.gm-pad,.gm-w{border:0;border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line),0 7px 0 var(--edge);min-height:clamp(92px,15svh,132px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 6px;transition:translate var(--micro) var(--out)}
+.gm-pad b{color:var(--ink);font-size:1.1rem;line-height:1.1}.gm-pad .gm-cv{width:62px;height:40px}
+.gm-w .py{font-size:1.7rem;line-height:1.2}.gm-w .en{font-size:.95rem;line-height:1.25;text-align:center}
+.gm-pad.right,.gm-w.right{background:var(--mint);box-shadow:0 7px 0 var(--mint-deep)}.gm-pad.wrong,.gm-w.wrong{background:var(--coral);box-shadow:0 7px 0 var(--coral-deep)}
+.gm-pad:is(.right,.wrong),.gm-pad:is(.right,.wrong) *,.gm-w:is(.right,.wrong) *{color:var(--on-tile)}
+.gm-pad:disabled:not(.right):not(.wrong),.gm-w:disabled:not(.right):not(.wrong){box-shadow:inset 0 0 0 1.5px var(--line),0 2px 0 var(--edge)}
+.gm-slots{display:flex;justify-content:center;gap:12px}
+.gm-slot{width:84px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--well);box-shadow:inset 0 3px 0 var(--edge)}
+.gm-slot.now{outline:3px solid var(--ar-deep);outline-offset:0}.gm-slot.on{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line)}
+.gm-slot.right{background:var(--mint);color:var(--on-tile)}.gm-slot.wrong{background:var(--coral);color:var(--on-tile)}
+.gm-bar{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:36px;font-variant-numeric:tabular-nums}
+@keyframes gm-come{from{transform:translateX(-190px) rotateX(-9deg) rotateY(50deg) scale(var(--gs,1))}60%{transform:translateX(8px) translateY(-10px) rotateX(-9deg) rotateY(-26deg) scale(var(--gs,1))}}
+@keyframes gm-joy{30%{transform:translateY(-26px) rotateX(-9deg) rotateY(8deg) scale(var(--gs,1))}60%{transform:rotateX(-9deg) rotateY(-30deg) scale(var(--gs,1))}80%{transform:translateY(-10px) rotateX(-9deg) rotateY(-14deg) scale(var(--gs,1))}}
+@keyframes gm-off{25%{transform:translateX(-10px) rotateX(-9deg) rotateY(-34deg) scale(var(--gs,1))}50%{transform:translateX(10px) rotateX(-9deg) rotateY(-6deg) scale(var(--gs,1))}75%{transform:translateX(-6px) rotateX(-9deg) rotateY(-26deg) scale(var(--gs,1))}}
+@keyframes gm-nod{50%{transform:rotateX(5deg) translateY(-2px)}}
+@keyframes gm-drop{from{transform:perspective(700px) translateY(-70px) rotateX(60deg);opacity:0}}
+@media (prefers-reduced-motion:no-preference){
+.gm-stage.in .gm-guest{animation:gm-come .6s var(--out) backwards}.gm-stage.win .gm-guest{animation:gm-joy .8s var(--out)}.gm-stage.no .gm-guest{animation:gm-off .5s ease-out}
+.gm-stage.talk .gm-head{animation:gm-nod .42s ease-in-out infinite}
+.gm-stage.tone.in .gm-word{animation:gm-drop .26s var(--out) backwards}.gm-stage.tone.yes .gm-word{animation:nl-hop .5s var(--out)}.gm-stage.tone.no .gm-word{animation:nl-no .4s ease-out}
+.gm-pay{animation:nl-pop .4s var(--hop) backwards}
+.nl-go .gm-ob .nl-b{animation:nl-roll .8s cubic-bezier(.3,1.25,.5,1) .15s backwards}}
+@media (prefers-reduced-motion:reduce){.gm-next.fill::before{transition:none;transform:scaleX(0)}}
+</style>
 </head>
 <body>
 <div id="app" class="wrap"></div>
@@ -1824,9 +1934,10 @@ function render(){
   const h=(location.hash||"#home").slice(1);const app=document.getElementById("app");let cur=h;
   app.className="wrap "+(EX?"v-ex":h.startsWith("lesson-")?"v-lesson":"v-"+(h||"home").replace(/[^a-z]/g,""));
   if(WC.lid&&!(EX&&EX.kind==="whole"))wcStop();
-  msLeave(h,!!EX);
+  msLeave(h,!!EX);gmLeave(h,!!EX);
   if(EX){app.innerHTML=renderEx();cur="";afterEx();}
   else if(msRoute(h)){app.innerHTML=renderMS(h);cur="home";}
+  else if(gmRoute(h)){app.innerHTML=renderGM(h);cur="home";}
   else if(h.startsWith("lesson-")&&LESSONS[h.slice(7)]){app.innerHTML=renderLesson(h.slice(7));cur="home";}
   else if(h==="review")app.innerHTML=renderReview();
   else if(h==="starred")app.innerHTML=renderStarred();
@@ -1939,6 +2050,7 @@ function renderNotes(){const ids=Object.keys(S.notes).filter(id=>S.notes[id]&&S.
 function renderExtras(){
   return `<div class="topbar"><h1>🧰 Tools</h1>${charsBtn()}</div><div class="stack">
   ${msCard()}
+  ${gmCard()}
   ${wcCard()}
   ${pyToolsCard()}
   <div class="card"><h2>🎧 Hands-free audio</h2><p class="small">Practice without looking: English → you say it in Chinese → the Chinese answer 2 times. It repeats until you stop it. For the BTS, walking or cleaning the bar.</p><button class="btn main full" onclick="App.go('audio')">Open hands-free audio</button></div>
@@ -1958,6 +2070,7 @@ function renderHowto(){return `<div class="topbar"><h1>How to use</h1>${charsBtn
   <div class="card"><h2>How to study</h2><p>All lessons are open, so you can start anywhere. Say every sentence aloud at full speed, 3 times. A lesson is ready when it feels easy (no pause longer than 3 seconds). Check it with the lesson test: 80% is a pass.</p></div>
   <div class="card"><h2>Daily routine (25–35 min)</h2><ol class="tight"><li><b>Today's review first (5–10 min).</b> Old sentences before new ones.</li><li><b>One lesson (10–15 min).</b> Practice tab: Learn → Speak it → Listening → Conversation → Test.</li><li><b>Pingo role-play.</b> Prompts are in Extras.</li><li><b>At work: say 3 sentences to real guests.</b></li></ol></div>
   <div class="card"><h2>Where things are</h2><p>In a lesson: <b>🎯 Practice</b> has the steps and all exercises. <b>📋 Sentences</b> has every sentence with its own grammar note (📖). <b>💬 Conversation</b> shows the lesson as a real guest visit.</p></div>
+  <div class="card"><h2>Games</h2><p>Open them on the home page or in Tools. <b>Busy Bar:</b> a guest orders in Chinese. Tap what they want, serve it, and say your answer out loud. <b>Tone Rush:</b> 60 seconds of tones. One or two rounds a day is enough, after your review.</p></div>
   <div class="card"><h2>📖 Mini-stories</h2><p>Open them on the home page or in Tools. Each story is more than 4 minutes long. Do one story a day, and let two stories take turns for two weeks. Press Play on the practice for today, listen, and answer out loud. It takes about 11 minutes. The first time you open a story, you need the internet. After that the app keeps it on your phone.</p></div>
   <div class="card"><h2>👂 Listening practice</h2><p>It is on the home page and in Tools. First choose 🍸 Bar Chinese or 🏙 Daily Speaking.</p><ul class="tight"><li><b>Whole conversations:</b> hear a full talk with no text, answer 3 questions, then check it line by line. When it feels easy, turn on the bar noise.</li><li><b>Choose the reply:</b> hear one line and choose the best answer.</li><li><b>Tap what you heard:</b> hear one sentence and build it from tiles. This trains small words like le and de.</li></ul></div>
   <div class="card"><h2>Spaced review</h2><p>Day 1 learn. Then Day 2, 4, 8, 16 and 30. A right answer makes the sentence wait longer. A blank brings it back today. Memory gets stronger each time you pull a sentence back just before you forget it.</p></div>
@@ -3298,6 +3411,181 @@ const MSAPP={
  msLearn(id){LESSONS[id].items.forEach(s=>{const c=card(s.id);if(c.stage<0){c.stage=0;c.due=addDays(1);}});touch();save();toast("✓ They come back in your review tomorrow.");render();}
 };
 /* MINI_STORIES_END */
+/* ======================= GAMES: BUSY BAR + TONE RUSH ======================= */
+/* Both games use only the recorded voices. Scores: S.gm. Sources: chinese-80-20/games/ */
+const GMI={"beer":"<path d=\"M17 11h1a3 3 0 0 1 0 6h-1\"/><path d=\"M9 12v6\"/><path d=\"M13 12v6\"/><path d=\"M14 7.5c-1 0-1.44.5-3 .5s-2-.5-3-.5-1.72.5-2.5.5a2.5 2.5 0 0 1 0-5c.78 0 1.57.5 2.5.5S9.44 2 11 2s2 1.5 3 1.5 1.72-.5 2.5-.5a2.5 2.5 0 0 1 0 5c-.78 0-1.5-.5-2.5-.5\"/><path d=\"M5 8v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8\"/>","glass-water":"<path d=\"M5.116 4.104A1 1 0 0 1 6.11 3h11.78a1 1 0 0 1 .994 1.105L17.19 20.21A2 2 0 0 1 15.2 22H8.8a2 2 0 0 1-2-1.79z\"/><path d=\"M6 12a5 5 0 0 1 6 0 5 5 0 0 0 6 0\"/>","coffee":"<path d=\"M10 2v2\"/><path d=\"M14 2v2\"/><path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\"/><path d=\"M6 2v2\"/>","wine":"<path d=\"M8 22h8\"/><path d=\"M7 10h10\"/><path d=\"M12 15v7\"/><path d=\"M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5\"/>","leaf":"<path d=\"M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20\"/><path d=\"M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13\"/>","martini":"<path d=\"M12 12 4.207 4.207A.707.707 0 0 1 4.707 3h14.586a.707.707 0 0 1 .5 1.207z\"/><path d=\"M12 12v10\"/><path d=\"M7 22h10\"/>","citrus":"<path d=\"M21.66 17.67a1.08 1.08 0 0 1-.04 1.6A12 12 0 0 1 4.73 2.38a1.1 1.1 0 0 1 1.61-.04z\"/><path d=\"M19.65 15.66A8 8 0 0 1 8.35 4.34\"/><path d=\"m14 10-5.5 5.5\"/><path d=\"M14 17.85V10H6.15\"/>","grape":"<path d=\"M22 5V2l-5.89 5.89\"/><circle cx=\"16.6\" cy=\"15.89\" r=\"3\"/><circle cx=\"8.11\" cy=\"7.4\" r=\"3\"/><circle cx=\"12.35\" cy=\"11.65\" r=\"3\"/><circle cx=\"13.91\" cy=\"5.85\" r=\"3\"/><circle cx=\"18.15\" cy=\"10.09\" r=\"3\"/><circle cx=\"6.56\" cy=\"13.2\" r=\"3\"/><circle cx=\"10.8\" cy=\"17.44\" r=\"3\"/><circle cx=\"5\" cy=\"19\" r=\"3\"/>","snowflake":"<path d=\"m10 20-1.25-2.5L6 18\"/><path d=\"M10 4 8.75 6.5 6 6\"/><path d=\"m14 20 1.25-2.5L18 18\"/><path d=\"m14 4 1.25 2.5L18 6\"/><path d=\"m17 21-3-6h-4\"/><path d=\"m17 3-3 6 1.5 3\"/><path d=\"M2 12h6.5L10 9\"/><path d=\"m20 10-1.5 2 1.5 2\"/><path d=\"M22 12h-6.5L14 15\"/><path d=\"m4 10 1.5 2L4 14\"/><path d=\"m7 21 3-6-1.5-3\"/><path d=\"m7 3 3 6h4\"/>","candy-off":"<path d=\"M10 10v7.9\"/><path d=\"M11.802 6.145a5 5 0 0 1 6.053 6.053\"/><path d=\"M14 6.1v2.243\"/><path d=\"m15.5 15.571-.964.964a5 5 0 0 1-7.071 0 5 5 0 0 1 0-7.07l.964-.965\"/><path d=\"M16 7V3a1 1 0 0 1 1.707-.707 2.5 2.5 0 0 0 2.152.717 1 1 0 0 1 1.131 1.131 2.5 2.5 0 0 0 .717 2.152A1 1 0 0 1 21 8h-4\"/><path d=\"m2 2 20 20\"/><path d=\"M8 17v4a1 1 0 0 1-1.707.707 2.5 2.5 0 0 0-2.152-.717 1 1 0 0 1-1.131-1.131 2.5 2.5 0 0 0-.717-2.152A1 1 0 0 1 3 16h4\"/>","candy":"<path d=\"M10 7v10.9\"/><path d=\"M14 6.1V17\"/><path d=\"M16 7V3a1 1 0 0 1 1.707-.707 2.5 2.5 0 0 0 2.152.717 1 1 0 0 1 1.131 1.131 2.5 2.5 0 0 0 .717 2.152A1 1 0 0 1 21 8h-4\"/><path d=\"M16.536 7.465a5 5 0 0 0-7.072 0l-2 2a5 5 0 0 0 0 7.07 5 5 0 0 0 7.072 0l2-2a5 5 0 0 0 0-7.07\"/><path d=\"M8 17v4a1 1 0 0 1-1.707.707 2.5 2.5 0 0 0-2.152-.717 1 1 0 0 1-1.131-1.131 2.5 2.5 0 0 0-.717-2.152A1 1 0 0 1 3 16h4\"/>","feather":"<path d=\"M14.086 18.412A2 2 0 0 1 12.67 19H5v-7.672a2 2 0 0 1 .586-1.414L11.75 3.75a6 6 0 1 1 8.49 8.49z\"/><path d=\"M16 8 2 22\"/><path d=\"M17.488 15H9\"/>","copy-plus":"<line x1=\"15\" x2=\"15\" y1=\"12\" y2=\"18\"/><line x1=\"12\" x2=\"18\" y1=\"15\" y2=\"15\"/><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>","repeat":"<path d=\"m17 2 4 4-4 4\"/><path d=\"M3 11v-1a4 4 0 0 1 4-4h14\"/><path d=\"m7 22-4-4 4-4\"/><path d=\"M21 13v1a4 4 0 0 1-4 4H3\"/>","wine-off":"<path d=\"M8 22h8\"/><path d=\"M7 10h3m7 0h-1.343\"/><path d=\"M12 15v7\"/><path d=\"M7.307 7.307A12.3 12.3 0 0 0 7 10a5 5 0 0 0 7.391 4.391M8.638 2.981Q8.807 2.511 9 2h6c1.5 4 2 6 2 8q-.001.613-.145 1.198\"/><line x1=\"2\" x2=\"22\" y1=\"2\" y2=\"22\"/>","banknote":"<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><path d=\"M6 12h.01M18 12h.01\"/>","book-open":"<path d=\"M12 5v16\"/><path d=\"M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z\"/>","camera":"<path d=\"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>","toilet":"<path d=\"M7 12h13a1 1 0 0 1 1 1 5 5 0 0 1-5 5h-.598a.5.5 0 0 0-.424.765l1.544 2.47a.5.5 0 0 1-.424.765H5.402a.5.5 0 0 1-.424-.765L7 18\"/><path d=\"M8 18a5 5 0 0 1-5-5V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8\"/>","qr-code":"<rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/><path d=\"M21 16h-3a2 2 0 0 0-2 2v3\"/><path d=\"M21 21v.01\"/><path d=\"M12 7v3a2 2 0 0 1-2 2H7\"/><path d=\"M3 12h.01\"/><path d=\"M12 3h.01\"/><path d=\"M12 16v.01\"/><path d=\"M16 12h1\"/><path d=\"M21 12v.01\"/><path d=\"M12 21v-1\"/>","receipt-text":"<path d=\"M13 16H8\"/><path d=\"M14 8H8\"/><path d=\"M16 12H8\"/><path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>","volume-1":"<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"/><path d=\"M16 9a5 5 0 0 1 0 6\"/>","volume-2":"<path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"/><path d=\"M16 9a5 5 0 0 1 0 6\"/><path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\"/>","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6\"/><path d=\"M10 22h4\"/>","heart":"<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\"/>","coins":"<path d=\"M13.744 17.736a6 6 0 1 1-7.48-7.48\"/><path d=\"M15 6h1v4\"/><path d=\"m6.134 14.768.866-.5 2 3.464\"/><circle cx=\"16\" cy=\"8\" r=\"6\"/>","star":"<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z\"/>","timer":"<line x1=\"10\" x2=\"14\" y1=\"2\" y2=\"2\"/><line x1=\"12\" x2=\"15\" y1=\"14\" y2=\"11\"/><circle cx=\"12\" cy=\"14\" r=\"8\"/>","no-ice":"<path d=\"m10 20-1.25-2.5L6 18\"/><path d=\"M10 4 8.75 6.5 6 6\"/><path d=\"m14 20 1.25-2.5L18 18\"/><path d=\"m14 4 1.25 2.5L18 6\"/><path d=\"m17 21-3-6h-4\"/><path d=\"m17 3-3 6 1.5 3\"/><path d=\"M2 12h6.5L10 9\"/><path d=\"m20 10-1.5 2 1.5 2\"/><path d=\"M22 12h-6.5L14 15\"/><path d=\"m4 10 1.5 2L4 14\"/><path d=\"m7 21 3-6-1.5-3\"/><path d=\"m7 3 3 6h4\"/><path d=\"M3 21 21 3\"/>","less":"<path d=\"M4 8h16\"/><path d=\"M7 13h10\"/><path d=\"M10 18h4\"/>"};
+const gmIc=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${GMI[n]||""}</svg>`;
+const gmB=(fr,c,s)=>typeof nlB==="function"?nlB(fr,{c,s}):`<span>${fr}</span>`;
+/* what stands on the bar: icon, name */
+const GBT={beer:["beer","Beer"],water:["glass-water","Water"],tea:["coffee","Hot tea"],wine:["wine","Red wine"],mojito:["leaf","Mojito"],gt:["martini","Gin and tonic"],mango:["citrus","Mango juice"],grape:["grape","Grape juice"],
+ noice:["no-ice","No ice"],lessice:["snowflake","Less ice"],nosugar:["candy-off","No sugar"],sweeter:["candy","Sweeter"],lesssweet:["less","Not too sweet"],light:["feather","Not strong"],double:["copy-plus","Double"],same:["repeat","Same again"],noalc:["wine-off","No alcohol"],
+ bill:["banknote","The bill"],menu:["book-open","Menu"],photo:["camera","Take a photo"],wc:["toilet","Restroom"],scan:["qr-code","Scan to pay"],receipt:["receipt-text","Receipt"],clock:["clock","Closing time"],music:["volume-1","Music down"],lamp:["lightbulb","Light on"]};
+const GBK=Object.keys(GBT);
+/* a guest: what they say | what to put on the tray | what you answer. "+" = two lines, one after the other */
+const GBN=[
+ {t:"Drinks",s:"Beer, water, tea and wine. How many?",sec:11,tiles:GBK.slice(0,9),q:["两杯啤酒|beer beer|啤酒要冰的吗","来两瓶啤酒|beer beer|啤酒要冰的吗","再来两瓶啤酒|beer beer|好的马上来","两杯莫吉托一瓶啤酒|mojito mojito beer|好的马上来","我要两瓶水|water water|好的马上来","我要一杯热茶|tea|请稍等","这位女士要一杯红酒|wine|请稍等","我要芒果的去冰|mango noice|好的马上来","我要葡萄的去冰|grape noice|好的马上来","那我要芒果的|mango|正常冰还是去冰","金汤力|gt|好的马上来"]},
+ {t:"Just how I like it",s:"Ice, sugar, strong or light.",sec:10,tiles:GBK.slice(8,17),q:["少一点冰|lessice|好的马上来","冰块少一点|lessice|没问题","不要放冰|noice|好的马上来","不要放冰块|noice|没问题","不要放糖|nosugar|没问题","去冰不要放糖|noice nosugar|好的马上来","我想喝甜一点的|sweeter|你喜欢甜的话可以试试这个","别太甜|lesssweet|这杯不太甜","我不喜欢太甜的|lesssweet|这杯不太甜","不要太烈|light|太烈的话我少放一点酒","有没有不太烈的|light|你想喝容易入口的吗","我要双份|double|好的马上来","一样的再来一杯|same|好的马上来","我也要一样的|same|两杯一样的吗","我不喝酒|noalc|我可以做无酒精的"]},
+ {t:"Not a drink",s:"The bill, a photo, the restroom.",sec:10,tiles:GBK.slice(17),q:["买单|bill|请稍等","可以把账单给我吗|bill|请稍等","请把菜单给我|menu|这是酒单","我看一下菜单|menu|这是酒单","帮我们拍张照|photo|没问题","洗手间在哪儿|wc|厕所在右边","可以用支付宝吗|scan|可以扫码","能开发票吗|receipt|请稍等","可以给我收据吗|receipt|这是你的收据","你们几点关门|clock|我们两点关门","请把音乐关小一点|music|没问题","你可以开一下灯吗我看不见菜单|lamp|没问题"]},
+ {t:"A bit of everything",s:"All three nights mixed. The bar changes for every guest.",sec:9,q:null},
+ {t:"Full house",s:"Each guest wants two things at once.",sec:14,q:["来两瓶啤酒+帮我们拍张照|beer beer photo|没问题","我要一杯热茶+不要放糖|tea nosugar|请稍等","这位女士要一杯红酒+我要双份|wine double|好的马上来","我要芒果的去冰+不要放糖|mango noice nosugar|好的马上来","再来两瓶啤酒+请把音乐关小一点|beer beer music|没问题","买单+可以用支付宝吗|bill scan|可以扫码","请把菜单给我+洗手间在哪儿|menu wc|厕所在右边","一样的再来一杯+少一点冰|same lessice|好的马上来","我不喝酒+我要两瓶水|noalc water water|好的马上来","金汤力+不要太烈|gt light|太烈的话我少放一点酒","两杯莫吉托一瓶啤酒+别太甜|mojito mojito beer lesssweet|好的马上来","买单+能开发票吗|bill receipt|请稍等","我要两瓶水+你们几点关门|water water clock|我们两点关门","我要葡萄的去冰+买单|grape noice bill|请稍等"]}];
+GBN[3].q=GBN.slice(0,3).flatMap(n=>n.q);
+const GBNEAR={beer:["water","wine"],water:["tea","beer"],tea:["water"],wine:["mojito","gt"],mojito:["gt","wine"],gt:["mojito"],mango:["grape"],grape:["mango"],noice:["lessice","nosugar"],lessice:["noice"],nosugar:["lesssweet","noice"],sweeter:["lesssweet","nosugar"],lesssweet:["sweeter","nosugar"],light:["double","noalc"],double:["same","light"],same:["double"],noalc:["light"],bill:["receipt","menu"],menu:["bill"],photo:["scan"],wc:["clock"],scan:["bill","photo"],receipt:["bill"],clock:["wc"],music:["lamp"],lamp:["music","menu"]};
+const GBTOTAL=8;
+/* text of a recorded line, taken from the lessons, so the games never have their own copy */
+let GMX=null;
+function gmLine(z){if(!GMX){GMX=new Map();const add=(x,sid)=>{const k=rk(x.zh);const o=GMX.get(k);if(!o)GMX.set(k,{py:x.py,zh:x.zh,en:String(x.en).replace(/^\([^)]*\)\s*/,""),sid:sid||null});else if(sid&&!o.sid)o.sid=sid;};
+  ORDER.forEach(l=>{const L0=LESSONS[l];L0.items.forEach(x=>add(x,x.id));L0.dlg.forEach(x=>add(x,x.sid));L0.swaps.forEach(x=>add(x));});}
+  return GMX.get(rk(z))||{py:"",zh:z,en:"",sid:null};}
+const GM={g:"",on:false,ph:"",tok:0,say:0,iv:null,last:0};
+function gmS(){if(!S.gm)S.gm={};const g=S.gm;if(!g.bar)g.bar={best:{},stars:{},miss:{}};if(!g.tone)g.tone={best:{},t:{},mix:{}};return g;}
+const gmWait=ms=>new Promise(r=>setTimeout(r,ms));
+/* say a line and wait until it is finished */
+async function gmSay(z,mode){if(WC.playing||WC.want)wcPause();if(MS.playing||MS.want)msPause();
+  const tok=GM.tok,say=++GM.say,live=()=>tok===GM.tok&&say===GM.say,r=mode==="slow"?0.75:S.rate,max=1800+rk(z).length*420/r;
+  try{if(engine()==="rec"){const u=recUrlNow(z,"zh")||await recUrl(z,"zh");if(!live())return false;
+      if(u){const ok=await Promise.race([playRec(u,r),gmWait(max+2500).then(()=>true)]);if(!live())return false;if(ok!==false)return true;}
+      phoneSpeak(z,r);await gmWait(max*.7);}
+    else{speak(z,mode);await gmWait(max*.7);}}catch(e){}
+  return live();}
+/* a phone lets the page play sound only after a tap: when the first voice is still loading, a silent sound keeps that permission */
+function gmWake(z){if(engine()==="rec"&&!recUrlNow(z,"zh"))playRec("data:audio/wav;base64,"+GMSIL,1);}
+const GMSIL=btoa("RIFF"+String.fromCharCode(180,1,0,0)+"WAVEfmt "+String.fromCharCode(16,0,0,0,1,0,1,0,64,31,0,0,64,31,0,0,1,0,8,0)+"data"+String.fromCharCode(144,1,0,0)+String.fromCharCode(128).repeat(400));
+function gmPre(zs){uniq(zs.map(z=>(REC[rk(z)]||[])[0]).filter(Boolean)).forEach(p=>loadPack(p));}
+function gmTick(){const n=Date.now(),dt=Math.min(250,n-GM.last)/1000;GM.last=n;if(!GM.on||GM.ph!=="ask"||document.hidden)return;
+  GM.left-=dt;gmClock();if(GM.left<=0){GM.left=0;GM.g==="bar"?gbLose(true):trEnd();}}
+function gmClock(){const b=document.getElementById("gmclock");if(!b)return;const p=Math.max(0,Math.min(1,GM.left/GM.sec));b.firstChild.style.transform=`scaleX(${p})`;b.classList.toggle("low",p<.34);
+  const t=document.getElementById("gmsec");if(t)t.textContent=Math.ceil(GM.left);const s=document.querySelector(".gm-stage");if(s&&GM.g==="bar")s.classList.toggle("tired",p<.34&&GM.ph==="ask");}
+function gmStart(g){GM.tok++;GM.say++;GM.g=g;GM.on=true;GM.last=Date.now();clearInterval(GM.iv);GM.iv=setInterval(gmTick,100);}
+function gmStop(){GM.tok++;GM.say++;GM.on=false;GM.ph="";clearInterval(GM.iv);clearTimeout(GM.to);}
+function gmLater(f,ms){const t=GM.tok;clearTimeout(GM.to);GM.to=setTimeout(()=>{if(t===GM.tok)f();},ms);}
+const gmRoute=h=>h==="games"||h==="game-bar"||h==="game-tone";
+function gmLeave(h,ex){if(GM.on&&(ex||h!=="game-"+GM.g)){gmStop();stopRec();}}
+const gmStars=n=>`<span class="gm-stars" role="img" aria-label="${n} of 3 stars">${[1,2,3].map(k=>`<i class="${k<=n?"on":""}">${gmIc("star")}</i>`).join("")}</span>`;
+/* --- the doors on the home page, in Tools and on the games page --- */
+function gmDoors(){const g=gmS(),b=Object.values(g.bar.stars).reduce((a,x)=>a+x,0),t=Math.max(0,...Object.values(g.tone.best));
+  return `<div class="gm-doors"><button class="gm-door" onclick="App.go('game-bar')"><span class="gm-ob">${gmB(gmIc("beer"),"k","--k:var(--sand);--kd:var(--sand-deep)")}</span><span class="t"><b>Busy Bar</b><span>Guests order in Chinese. Serve them before they get tired.</span>${b?`<span class="gm-rec">${b} of 15 stars</span>`:""}</span></button>
+   <button class="gm-door" onclick="App.go('game-tone')"><span class="gm-ob">${gmB(trCurve(2),"k","--k:var(--mint);--kd:var(--mint-deep)")}</span><span class="t"><b>Tone Rush</b><span>60 seconds. Hear a word and tap its tone.</span>${t?`<span class="gm-rec">Best: ${t} points</span>`:""}</span></button></div>`;}
+function gmCard(){return `<section class="card gm-card"><h2>Games</h2>${gmDoors()}</section>`;}
+const gmTop=(back,t)=>`<div class="topbar"><button class="btn" style="min-height:44px;padding:8px 12px" onclick="App.go('${back}')">← ${t}</button>${charsBtn()}</div>`;
+function renderGM(h){if(GM.on&&GM.g===h.slice(5))return GM.g==="bar"?gbPlay():trPlay();
+  if(h==="game-bar")return gbHome();if(h==="game-tone")return trHome();
+  return gmTop("home","Home")+`<div class="stack"><h1>Games</h1><p>Short games for your ears and your mouth. Play one round when you have two or three minutes.</p>${gmDoors()}</div>`;}
+
+/* ======================= BUSY BAR ======================= */
+function gbHome(){const b=gmS().bar;return gmTop("games","Games")+`<div class="stack"><h1>Busy Bar</h1>
+  <div class="gm-stage show">${gbGuest(1,"ok")}${gbCounter()}</div>
+  <div class="card"><ol class="tight"><li><b>Listen</b> to the guest. There is no text.</li><li><b>Tap</b> what they want, then tap <b>Serve</b>. For two beers, tap Beer two times.</li><li><b>Say</b> your answer out loud. Then you hear it.</li></ol><p class="small muted">Eight guests come each night. You have three hearts. A fast answer gets a bigger tip.</p></div>
+  <h2>Choose a night</h2><div class="gm-nights">${GBN.map((n,i)=>{const k=i+1;return `<button class="gm-night" onclick="App.gbStart(${k})"><span class="gm-ob">${gmB(k,"k",`--k:var(--ar);--kd:var(--ar-deep)`)}</span><span class="t"><b>${n.t}</b><span>${n.s}</span>${b.best[k]?`<span class="gm-rec">Best: ${b.best[k]} baht in tips</span>`:""}</span>${b.stars[k]?gmStars(b.stars[k]):""}</button>`;}).join("")}</div></div>`;}
+function gbParse(x){const [a,b,c]=x.split("|");return {say:a.split("+"),need:b.split(" ").sort(),re:c};}
+function gbTiles(n,g){if(n.tiles)return n.tiles;const s=new Set(g.need);shuffle(g.need.flatMap(k=>GBNEAR[k]||[])).forEach(k=>{if(s.size<9)s.add(k);});shuffle(GBK).forEach(k=>{if(s.size<9)s.add(k);});return GBK.filter(k=>s.has(k));}
+function gbStart(k){gmStart("bar");const n=GBN[k-1],miss=gmS().bar.miss,by=new Map();
+  shuffle(n.q).map(gbParse).sort((a,b)=>(miss[b.say.join("+")]?1:0)-(miss[a.say.join("+")]?1:0)).forEach(g=>{const id=g.need.join();if(!by.has(id))by.set(id,g);});
+  const all=[...by.values()];GM.q=shuffle(all.slice(0,GBTOTAL));GM.n=k;GM.i=-1;GM.hearts=3;GM.tips=0;GM.row=0;GM.first=0;GM.log=[];GM.looks=shuffle([0,1,2,3,4,5,6,7]);
+  gmPre(GM.q.flatMap(g=>[...g.say,g.re]));scrollTo(0,0);gmWake(GM.q[0].say[0]);gbNext();}
+function gbNext(){clearTimeout(GM.to);if(GM.hearts<=0||GM.i+1>=GM.q.length)return gbEnd();
+  GM.i++;const n=GBN[GM.n-1],g=GM.q[GM.i];GM.cur=g;GM.tiles=gbTiles(n,g);GM.sec=Math.max(6,n.sec-GM.i*.3);GM.left=GM.sec;GM.tray=[];GM.tries=0;GM.hint=false;GM.msg="";GM.ph="say";GM.fresh=true;render();GM.fresh=false;gbSay();}
+async function gbSay(slow){const g=GM.cur,t=GM.tok,i=GM.i;gbTalk(true);
+  for(let k=0;k<g.say.length;k++){if(k)await gmWait(250);if(t!==GM.tok||i!==GM.i||(GM.ph!=="say"&&GM.ph!=="ask"))return;if(!await gmSay(gmLine(g.say[k]).zh,slow?"slow":undefined))return;}
+  if(t!==GM.tok||i!==GM.i)return;gbTalk(false);if(GM.ph==="say"){GM.ph="ask";GM.last=Date.now();}}
+function gbTalk(on){const s=document.querySelector(".gm-stage");if(s)s.classList.toggle("talk",on);}
+const gbSame=(a,b)=>a.length===b.length&&[...a].sort().join()===b.join();
+function gbTap(k){if(GM.ph!=="say"&&GM.ph!=="ask"||GM.tray.length>=5)return;GM.tray.push(k);gbTray();}
+function gbUntap(i){if(GM.ph!=="say"&&GM.ph!=="ask")return;GM.tray.splice(i,1);gbTray();}
+function gbTrayHTML(){return GM.tray.length?GM.tray.map((k,i)=>`<button class="gm-chip" onclick="App.gbUntap(${i})" aria-label="Take back: ${GBT[k][1]}">${gmIc(GBT[k][0])}<span>${GBT[k][1]}</span></button>`).join(""):`<span class="gm-empty">${GM.msg||"Your tray is empty"}</span>`;}
+function gbTray(){const e=document.getElementById("gmtray");if(!e)return;e.innerHTML=gbTrayHTML();const s=document.getElementById("gmserve");if(s)s.disabled=!GM.tray.length;
+  document.querySelectorAll(".gm-item").forEach(b=>{const n=GM.tray.filter(k=>k===b.dataset.k).length;b.classList.toggle("on",n>0);b.querySelector(".n").textContent=n>1?"×"+n:"";});}
+function gbServe(){if((GM.ph!=="say"&&GM.ph!=="ask")||!GM.tray.length)return;const g=GM.cur;
+  if(gbSame(GM.tray,g.need))return gbWin();
+  GM.tries++;if(GM.tries>1)return gbLose(false);
+  GM.tray=[];GM.hint=true;GM.msg="Not quite. Listen again.";if(GM.ph==="ask")GM.left=Math.max(GM.sec*.45,GM.left);else GM.left=GM.sec;GM.ph="say";render();gbShake();gbSay(true);}
+function gbShake(){const s=document.querySelector(".gm-stage");if(s)s.classList.add("no");}
+function gbMark(ok){const g=GM.cur,m=gmS().bar.miss,id=g.say.join("+");if(ok)delete m[id];else m[id]=1;g.say.forEach(z=>{const l=gmLine(z);if(l.sid)record(l.sid,ok);});touch();save();}
+function gbWin(){const g=GM.cur,quick=GM.left/GM.sec,first=!GM.tries;GM.say++;stopRec();GM.pay=first?20+Math.round(6*quick)*5:10;GM.tips+=GM.pay;GM.row=first?GM.row+1:0;if(first)GM.first++;if(first&&GM.row>=3){GM.pay+=10;GM.tips+=10;}
+  GM.log.push(first?2:1);gbMark(first);GM.ph="win";GM.heard=false;render();if(typeof nlFly==="function")nlFly(document.querySelector(".gm-guest"),8);
+  const t=GM.tok;gmLater(async()=>{GM.heard=true;const e=document.getElementById("gmyou");if(e)e.textContent="Now listen and check:";await gmSay(gmLine(g.re).zh);if(t===GM.tok&&GM.ph==="win"&&GM.cur===g){const b=document.getElementById("gmnext");if(b)b.classList.add("fill");gmLater(gbNext,2600);}},2600);}
+function gbHold(){clearTimeout(GM.to);const b=document.getElementById("gmnext");if(b)b.classList.remove("fill");gmSay(gmLine(GM.cur.re).zh);}
+function gbLose(late){GM.say++;stopRec();GM.hearts--;GM.row=0;GM.late=late;GM.log.push(0);gbMark(false);GM.ph="lose";render();gbShake();const g=GM.cur,t=GM.tok;
+  gmLater(async()=>{for(const z of g.say){if(t!==GM.tok||GM.ph!=="lose"||GM.cur!==g)return;await gmSay(gmLine(z).zh,"slow");}},500);}
+function gbEnd(){const b=gmS().bar,k=GM.n,happy=GM.log.filter(x=>x).length,full=GM.log.length===GM.q.length&&GM.hearts>0;GM.st=!full?0:GM.first>=7?3:happy>=7||GM.first>=6?2:1;GM.newb=GM.tips>(b.best[k]||0);
+  if(GM.newb)b.best[k]=GM.tips;b.stars[k]=Math.max(b.stars[k]||0,GM.st);GM.happy=happy;GM.full=full;GM.ph="end";save();render();scrollTo(0,0);if(GM.st>=2&&typeof nlFly==="function")nlFly(null,24,true);}
+/* guests are solid blocks: skin, hair, shirt */
+const GBL=[["#f2c9a0","#d39d70","#2b2430","--ar"],["#e3b08a","#bd8259","#4a2c1d","--mint"],["#f6d7b8","#dba981","#8a5a2b","--coral"],["#c98f66","#9b663f","#1f1b22","--sand"],["#f2c9a0","#d39d70","#5b5f6b","--ar2"],["#a8714b","#7c4d2f","#241a17","--ar3"],["#f6d7b8","#dba981","#b5482f","--mint"],["#e3b08a","#bd8259","#2b2430","--pear"]];
+function gbFace(m){const eye=m==="ok"||m==="win"?'<path d="M15 27q4-6 8 0M37 27q4-6 8 0"/>':m==="lose"?'<path d="M15 24l8 4M45 24l-8 4"/><circle cx="19.500" cy="30" r="1.500"/><circle cx="40.500" cy="30" r="1.500"/>':'<circle class="e" cx="19" cy="27" r="2.600"/><circle class="e" cx="41" cy="27" r="2.600"/>';
+  const mouth=m==="win"?'<path class="f" d="M20 38h20q-2 11-10 11t-10-11z"/>':m==="ok"?'<path d="M21 39q9 8 18 0"/>':m==="lose"?'<path d="M22 45q8-8 16 0"/>':'<ellipse class="f mo" cx="30" cy="42" rx="6" ry="2.500"/><path class="mt" d="M23 45q7-6 14 0"/>';
+  return `<svg viewBox="0 0 60 60" class="gm-face" aria-hidden="true">${eye}${mouth}</svg>`;}
+function gbGuest(l,m){const L0=GBL[l],s=(a,b)=>`--k:${a};--kd:${b}`;return `<div class="gm-guest ${m}" aria-hidden="true"><span class="gm-body">${gmB("","k",s(`var(${L0[3]})`,`var(${L0[3]}-deep)`))}</span><span class="gm-head">${gmB(gbFace(m),"k",s(L0[0],L0[1]))}</span><span class="gm-hair">${gmB("","k",s(L0[2],"#15121a"))}</span></div>`;}
+const gbCounter=()=>`<svg class="gm-bots" viewBox="0 0 86 84" aria-hidden="true">${[[0,34,"--ar3"],[29,44,"--mint"],[58,38,"--pear"]].map(([x,h,c])=>`<g style="fill:var(${c})"><path d="M${x} ${84-h}h22v${h}h-22z"/><path d="M${x+6} ${70-h}h9v14h-9z"/><g style="fill:var(${c}-deep)"><path d="M${x+22} ${84-h}l5-4v${h}l-5 4z"/><path d="M${x+15} ${70-h}l3-2v14l-3 2z"/></g><path style="fill:var(--stock)" d="M${x+3} ${96-h}h16v11h-16z"/></g>`).join("")}</svg><div class="gm-counter" aria-hidden="true"></div>`;
+function gbHead(){return `<div class="gm-head-row"><button class="btn" style="min-height:44px;padding:8px 12px" onclick="App.gmQuit()">✗ Stop</button><span class="gm-hearts" role="img" aria-label="${GM.hearts} ${GM.hearts===1?"heart":"hearts"} left">${[1,2,3].map(k=>`<i class="${k<=GM.hearts?"on":""}">${gmIc("heart")}</i>`).join("")}</span><span class="gm-money">${gmIc("coins")}<b>${GM.tips}</b><span class="nl-sr">baht in tips</span></span></div>
+  <div class="gm-line" role="img" aria-label="Guest ${Math.min(GM.i+1,GM.q.length)} of ${GM.q.length}">${GM.q.map((x,i)=>`<i class="${i<GM.log.length?["bad","mid","good"][GM.log[i]]:i===GM.i?"now":""}"></i>`).join("")}</div>`;}
+const gbSaid=g=>g.say.map(z=>{const l=gmLine(z);return `<div class="line">${abtn(l.zh)}<div class="txt"><div class="py mid">${pyHTML(l.py)}</div><div class="zh">${esc(l.zh)}</div><div class="en">${esc(l.en)}</div></div></div>`;}).join("");
+function gbPlay(){const g=GM.cur,ph=GM.ph;if(ph==="end")return gbDone();const m=ph==="win"?"win":ph==="lose"?"lose":"";
+  const stage=`<div class="gm-stage ${GM.fresh?"in":""} ${ph}">${gbGuest(GM.looks[GM.i%8],m)}${gbCounter()}${ph==="say"||ph==="ask"?`<button class="gm-again" onclick="App.gbAgain()">${gmIc("volume-2")}<span>Again</span></button>`:ph==="win"?`<div class="gm-pay">+${GM.pay} baht${GM.row>=3?`<span>${GM.row} in a row</span>`:""}</div>`:""}</div>`;
+  let body;
+  if(ph==="win"){const r=gmLine(g.re);body=`<div class="card gm-turn"><p class="small" id="gmyou">${GM.heard?"Now listen and check:":"Your turn. Say it out loud:"}</p><div class="py">${pyHTML(r.py)}</div><div class="zh">${esc(r.zh)}</div><div class="en">${esc(r.en)}</div><div class="gm-two"><button class="btn" onclick="App.gbHold()">🔊 Hear it</button><button class="btn main gm-next" id="gmnext" onclick="App.gbNext()"><span>${GM.i+1<GM.q.length?"Next guest":"Close the bar"}</span></button></div></div>
+    <details class="gm-what"><summary>What did the guest say?</summary>${gbSaid(g)}</details>`;}
+  else if(ph==="lose")body=`<div class="card gm-turn"><p><b>${GM.late?"Too slow. The guest left.":"That's not it. The guest left."}</b></p>${gbSaid(g)}<p class="small">They wanted: <b>${gbList(g.need)}</b></p><button class="btn main full" onclick="App.gbNext()">${GM.hearts>0&&GM.i+1<GM.q.length?"Next guest":"See your night"}</button></div>`;
+  else body=`<div class="gm-clock" id="gmclock"><i style="transform:scaleX(${GM.left/GM.sec})"></i></div>
+    ${GM.hint?`<div class="gm-hint" role="status">${g.say.map(z=>`<span class="py mid">${pyHTML(gmLine(z).py)}</span>`).join(" ")}</div>`:""}
+    <div class="gm-tray" id="gmtray" aria-label="Your tray">${gbTrayHTML()}</div>
+    <div class="gm-items">${GM.tiles.map(k=>{const n=GM.tray.filter(x=>x===k).length;return `<button class="gm-item ${n?"on":""}" data-k="${k}" onclick="App.gbTap('${k}')">${gmIc(GBT[k][0])}<span>${GBT[k][1]}</span><b class="n">${n>1?"×"+n:""}</b></button>`;}).join("")}</div>
+    <button class="btn main full" id="gmserve" ${GM.tray.length?"":"disabled"} onclick="App.gbServe()">Serve</button>`;
+  return `<div class="gm-play ${ph==="say"||ph==="ask"?"ask":""}" data-game="bar">${gbHead()}${stage}${body}</div>`;}
+function gbList(a){const c={};a.forEach(k=>c[k]=(c[k]||0)+1);return Object.keys(c).map(k=>(c[k]>1?c[k]+" × ":"")+GBT[k][1]).join(" + ");}
+function gbDone(){const bad=GM.q.filter((g,i)=>i<GM.log.length&&GM.log[i]<2),k=GM.n;
+  return `<div class="gm-play done" data-game="bar"><div class="stack"><div class="card gm-end"><h1>${GM.full?["","The bar is closed","Good night at the bar","What a night!"][GM.st]:"The bar closed early"}</h1>${gmStars(GM.st)}<p class="gm-big">${GM.tips} <span>baht in tips</span></p><p>${GM.happy} of ${GM.q.length} guests got what they wanted. ${GM.first} on your first try.${GM.newb&&GM.tips?" <b>New best!</b>":""}</p>
+   <button class="btn main full" onclick="App.gbStart(${GM.st>=2&&k<GBN.length?k+1:k})">${GM.st>=2&&k<GBN.length?"Next night: "+GBN[k].t:"Play again"}</button>${GM.st>=2&&k<GBN.length?`<button class="btn full" onclick="App.gbStart(${k})">Play this night again</button>`:""}<button class="btn full" onclick="App.gmQuit()">All nights</button></div>
+   ${bad.length?`<div class="card"><h2>Say these again</h2><p class="small muted">These guests come first the next time you play this night.</p>${bad.map(gbSaid).join("")}</div>`:""}</div></div>`;}
+
+/* ======================= TONE RUSH ======================= */
+const TRSEC=60,TRL=[["One sound","Hear one sound. Tap its tone."],["Two sounds","Hear a word with two sounds. Tap both tones, in order."],["Which word?","The same letters, a different tone. Tap the word you hear."]];
+const TRN=["","High and flat","Goes up","Low","Falls fast"];
+const trCurve=t=>`<svg class="gm-cv" viewBox="0 0 48 32" aria-hidden="true"><path d="${["","M6 7H42","M7 25Q24 22 41 6","M6 13Q15 28 24 27T42 15","M8 5L40 27"][t]}"/></svg>`;
+const TR2=PYB2.filter(w=>w.t1>0&&w.t2>0&&!(w.t1===3&&w.t2===3)&&!/[一不]/.test(w.zh));
+const TR3=(()=>{const m={};PYB1.filter(e=>e.t>0).forEach(e=>{const g=m[e.b]||(m[e.b]={});if(!g[e.t])g[e.t]=e;});return Object.values(m).map(g=>Object.values(g)).filter(g=>g.length>1);})();
+function trHome(){const g=gmS().tone;return gmTop("games","Games")+`<div class="stack"><h1>Tone Rush</h1>
+  <div class="gm-road">${[1,2,3,4].map(t=>`<div class="gm-tn t${t}">${trCurve(t)}<b>${TNAME[t]}</b><span>${TRN[t]}</span></div>`).join("")}</div>
+  <div class="card"><p>You have 60 seconds. Hear it, then tap the tone. Five right answers in a row give you double points. Ten give you triple.</p><p class="small muted">After a wrong answer the clock stops, and you hear the sound again. The game gives you more of the tones that you miss.</p></div>
+  <h2>Choose a level</h2><div class="gm-nights">${TRL.map((l,i)=>`<button class="gm-night" onclick="App.trStart(${i+1})"><span class="gm-ob">${gmB(i+1,"k","--k:var(--ar);--kd:var(--ar-deep)")}</span><span class="t"><b>${l[0]}</b><span>${l[1]}</span>${g.best[i+1]?`<span class="gm-rec">Best: ${g.best[i+1]} points</span>`:""}</span></button>`).join("")}</div></div>`;}
+function trStart(k){gmStart("tone");Object.assign(GM,{n:k,sec:TRSEC,left:TRSEC,pts:0,row:0,top:0,ok:0,all:0,seen:[],per:{},mix:{},bad:[]});scrollTo(0,0);trNext();gmWake(GM.it.e.zh);}
+function trWeak(){const t=gmS().tone.t;return [1,2,3,4].map(k=>{const r=t[k]||[0,0],n=r[0]+r[1],now=GM.per[k]||[0,0];return 1+(n>3?2.5*r[1]/n:0)+Math.min(2,now[1]*.5);});}
+function trPick(P,key){const fresh=P.filter(e=>!GM.seen.includes(e.zh)),have=fresh.filter(e=>recUrlNow(e.zh,"zh")),Q=have.length>3?have:fresh.length?fresh:P;const e=Q[Math.floor(Math.random()*Q.length)];GM.seen.push(e.zh);if(GM.seen.length>14)GM.seen.shift();return e;}
+function trNext(){clearTimeout(GM.to);if(GM.left<=0)return trEnd();const w=trWeak(),T=()=>{let r=Math.random()*w.reduce((a,b)=>a+b,0),k=0;while((r-=w[k])>0&&k<3)k++;return k+1;};let e;
+  if(GM.n===1){const t=T();e=trPick(PYB1.filter(x=>x.t===t));GM.it={e,ans:[e.t]};}
+  else if(GM.n===2){const a=T(),b=T();let P=TR2.filter(x=>x.t1===a&&x.t2===b);if(P.length<3)P=TR2.filter(x=>x.t1===a);e=trPick(P);GM.it={e,ans:[e.t1,e.t2]};}
+  else{const t=T(),G=TR3.filter(g=>g.some(x=>x.t===t));e=trPick(G.map(g=>g.find(x=>x.t===t)));GM.it={e,ans:[e.t],opts:shuffle(G.find(g=>g.includes(e)))};}
+  GM.a=[];GM.ph="wait";GM.fresh=true;render();GM.fresh=false;const t=GM.tok,it=GM.it;
+  (async()=>{if(engine()==="rec"&&!recUrlNow(e.zh,"zh"))await recUrl(e.zh,"zh");if(t!==GM.tok||GM.it!==it)return;GM.ph="ask";GM.last=Date.now();const s=document.querySelector(".gm-stage");if(s)s.classList.add("talk");await gmSay(e.zh);const s2=document.querySelector(".gm-stage");if(s2&&GM.it===it)s2.classList.remove("talk");})();}
+function trTap(k){if(GM.ph!=="ask")return;const it=GM.it;GM.a.push(k);
+  if(GM.a.length<it.ans.length){const x=document.querySelectorAll(".gm-slot")[0];if(x){x.className="gm-slot on t"+k;x.innerHTML=trCurve(k);}const y=document.querySelectorAll(".gm-slot")[1];if(y)y.classList.add("now");return;}
+  const ok=GM.a.join()===it.ans.join(),g=gmS().tone;GM.all++;it.ans.forEach((t,i)=>{const r=GM.per[t]||(GM.per[t]=[0,0]),q=g.t[t]||(g.t[t]=[0,0]),y=GM.a[i]===t;r[y?0:1]++;q[y?0:1]++;if(!y){const m=t+""+GM.a[i];GM.mix[m]=(GM.mix[m]||0)+1;g.mix[m]=(g.mix[m]||0)+1;}});
+  pyStat(GM.n===2?["p"+it.ans.join("")]:["t"+it.ans[0]],ok);
+  if(ok){GM.ok++;GM.row++;GM.top=Math.max(GM.top,GM.row);GM.add=10*GM.n*trX();GM.pts+=GM.add;GM.ph="yes";render();if(GM.row%5===0&&typeof nlFly==="function")nlFly(document.querySelector(".gm-word"),10);gmLater(trNext,650);}
+  else{GM.row=0;GM.bad.push({e:it.e,a:GM.a.slice()});GM.ph="no";render();gbShake();const t=GM.tok;gmLater(async()=>{await gmSay(it.e.zh,"slow");if(t===GM.tok&&GM.it===it&&GM.ph==="no")gmLater(trNext,1500);},250);}}
+const trX=()=>GM.row>=10?3:GM.row>=5?2:1;
+function trEnd(){const g=gmS().tone;GM.say++;stopRec();clearTimeout(GM.to);GM.newb=GM.pts>(g.best[GM.n]||0);if(GM.newb)g.best[GM.n]=GM.pts;GM.ph="end";touch();save();render();scrollTo(0,0);if(GM.newb&&GM.pts&&typeof nlFly==="function")nlFly(null,24,true);}
+function trPlay(){if(GM.ph==="end")return trDone();const it=GM.it,e=it.e,ph=GM.ph,shown=ph==="yes"||ph==="no",two=GM.n===2;
+  const word=shown?`<div class="py">${pyHTML(e.py)}</div><div class="zh">${esc(e.zh)}</div><div class="en">${esc(e.en)}</div>`:`<span class="gm-q">${gmIc("volume-2")}</span>`;
+  const st=t=>!shown||two?"":it.ans[0]===t?"right":GM.a[0]===t?"wrong":"";
+  const pads=GM.n===3?`<div class="gm-words">${it.opts.map(o=>`<button class="gm-w ${st(o.t)}" ${shown?"disabled":""} onclick="App.trTap(${o.t})"><span class="py">${pyHTML(o.py)}</span><span class="en">${esc(o.en)}</span></button>`).join("")}</div>`
+    :`<div class="gm-pads">${[1,2,3,4].map(t=>`<button class="gm-pad t${t} ${st(t)}" ${shown?"disabled":""} onclick="App.trTap(${t})">${trCurve(t)}<b>${TNAME[t]}</b><span>${TRN[t]}</span></button>`).join("")}</div>`;
+  const slots=two?`<div class="gm-slots">${[0,1].map(i=>{const a=GM.a[i];return a?`<span class="gm-slot on t${a} ${shown?(a===it.ans[i]?"right":"wrong"):""}">${trCurve(a)}</span>`:`<span class="gm-slot ${i===GM.a.length?"now":""}"></span>`;}).join("")}</div>`:"";
+  const say=ph==="no"?(two?`It was ${TNAME[it.ans[0]]} + ${TNAME[it.ans[1]]}. Listen again.`:`You tapped ${TNAME[GM.a[0]]}. It was ${TNAME[it.ans[0]]}. Listen again.`):ph==="yes"?`+${GM.add} points`:two?"Tap the first tone, then the second.":GM.n===3?"Which word do you hear?":"Which tone do you hear?";
+  return `<div class="gm-play" data-game="tone"><div class="gm-head-row"><button class="btn" style="min-height:44px;padding:8px 12px" onclick="App.gmQuit()">✗ Stop</button><span class="gm-time">${gmIc("timer")}<b id="gmsec">${Math.ceil(GM.left)}</b></span><span class="gm-money"><b>${GM.pts}</b><span>points</span></span></div>
+   <div class="gm-clock" id="gmclock"><i style="transform:scaleX(${GM.left/GM.sec})"></i></div>
+   <div class="gm-stage tone ${GM.fresh?"in":""} ${ph}"><button class="gm-word" onclick="App.trAgain()" ${shown?"disabled":""} aria-label="${shown?esc(e.py+", "+e.en):"Hear it again"}">${word}</button>${GM.row>1?`<span class="gm-row">${GM.row} in a row${trX()>1?`, points ×${trX()}`:""}</span>`:""}</div>
+   ${slots}<p class="gm-say ${ph}" role="status">${say}</p>${pads}</div>`;}
+function trDone(){const p=GM.all?Math.round(100*GM.ok/GM.all):0,m=Object.entries(GM.mix).sort((a,b)=>b[1]-a[1])[0];let weak="";
+  if(m){const [t,a]=m[0].split("").map(Number),ex=PYB1.filter(e=>e.t===t),f=GM.bad.map(b=>b.e).find(e=>e.t===t&&TR3.some(g=>g.some(x=>x.b===e.b&&x.t===a)))||(TR3.filter(g=>g.some(x=>x.t===t)&&g.some(x=>x.t===a))[0]||[]).find(x=>x.t===t)||ex[0],o=(TR3.find(g=>g.some(x=>x.b===f.b))||[]).find(x=>x.t===a)||PYB1.find(e=>e.t===a);
+    weak=`<div class="card"><h2>Your tone to practice</h2><p>You heard the <b class="t${t}">${TNAME[t]}</b> tone as the <b class="t${a}">${TNAME[a]}</b> tone${m[1]>1?` ${m[1]} times`:""}. Hear the difference:</p>${[f,o].map(e=>sentLine(e.py,e.zh,e.en)).join("")}<div class="gm-road two">${[t,a].map(x=>`<div class="gm-tn t${x}">${trCurve(x)}<b>${TNAME[x]}</b><span>${TRN[x]}</span></div>`).join("")}</div></div>`;}
+  const bars=Object.keys(GM.per).length?`<div class="card"><h2>Your tones</h2>${[1,2,3,4].filter(t=>GM.per[t]).map(t=>{const [a,b]=GM.per[t],q=Math.round(100*a/(a+b));return `<div class="gm-bar"><b class="t${t}">${TNAME[t]}</b><span class="prog"><i style="width:${q}%"></i></span><span>${a} of ${a+b}</span></div>`;}).join("")}</div>`:"";
+  return `<div class="gm-play done" data-game="tone"><div class="stack"><div class="card gm-end"><h1>${GM.newb&&GM.pts?"New best!":"Time is up"}</h1><p class="gm-big">${GM.pts} <span>points</span></p><p>${GM.ok} of ${GM.all} right${GM.all?`, ${p}%`:""}.${GM.top>1?` Longest run: ${GM.top} in a row.`:""}</p><button class="btn main full" onclick="App.trStart(${GM.n})">Play again</button>${GM.n<3&&p>=80&&GM.all>9?`<button class="btn full" onclick="App.trStart(${GM.n+1})">Next level: ${TRL[GM.n][0]}</button>`:""}<button class="btn full" onclick="App.gmQuit()">All levels</button></div>${weak}${bars}</div></div>`;}
+/* keys on a computer: 1 to 9, Enter, space = hear it again */
+document.addEventListener("keydown",e=>{if(!GM.on||EX||e.ctrlKey||e.metaKey||e.altKey)return;const n=+e.key;
+  if(GM.g==="tone"){if(n>=1&&n<=4&&GM.n<3)trTap(n);else if(GM.n===3&&n>=1&&GM.ph==="ask"&&GM.it.opts[n-1])trTap(GM.it.opts[n-1].t);else if(e.key===" "&&GM.ph==="ask"){e.preventDefault();GMAPP.trAgain();}}
+  else if(GM.ph==="say"||GM.ph==="ask"){if(n>=1&&n<=9&&GM.tiles[n-1])gbTap(GM.tiles[n-1]);else if(e.key==="Enter"&&!(e.target.closest&&e.target.closest("button"))){e.preventDefault();gbServe();}else if(e.key==="Backspace")gbUntap(GM.tray.length-1);else if(e.key===" "&&!(e.target.closest&&e.target.closest("button"))){e.preventDefault();GMAPP.gbAgain();}}
+  else if((GM.ph==="win"||GM.ph==="lose")&&e.key==="Enter"&&!e.repeat&&!(e.target.closest&&e.target.closest("button"))){e.preventDefault();gbNext();}});
+const GMAPP={gbStart,gbTap,gbUntap,gbServe,gbNext,gbHold,gbAgain(){if(GM.ph==="say"||GM.ph==="ask")gbSay(GM.hint);},trStart,trTap,trAgain(){if(GM.ph==="ask")gmSay(GM.it.e.zh);},gmQuit(){gmStop();stopRec();render();scrollTo(0,0);}};
+/* GAMES_END */
 const App={
  go(h){EX=null;if(location.hash==="#"+h)render();else location.hash=h;scrollTo(0,0);},
  setCat(c){S.cat=c;save();render();scrollTo(0,0);},
@@ -3358,7 +3646,7 @@ const App={
 };
 window.App=App;
 /* PINYIN_HOOK: pinyin actions + sound stats */
-Object.assign(App,PYAPP);Object.assign(App,WCAPP);Object.assign(App,RTAPP);Object.assign(App,MSAPP);
+Object.assign(App,PYAPP);Object.assign(App,WCAPP);Object.assign(App,RTAPP);Object.assign(App,MSAPP);Object.assign(App,GMAPP);
 {const _c=App.choose;App.choose=k=>{const it=EX&&EX.items[EX.i];const was=!EX||EX.answered;_c(k);if(it&&it.pk&&!was&&EX){pyStat(it.pk,EX.chosen===it.ans);save();}};
  const _s=App.self;App.self=r=>{const it=EX&&EX.items[EX.i];if(it&&it.t==="pyread")pyStat(it.pk,r==="ok");_s(r);};}
 window.addEventListener("hashchange",()=>{EX=null;if(location.hash!=="#audio"&&(HF.playing||HF.held))hfStop();render();});
@@ -3447,7 +3735,7 @@ renderHome=function(){
   const n=pyDoneN();
   return `<section class="nl-scene"><header class="nl-top"><h1>Chinese 80/20</h1><div class="row"><button class="btn" style="min-height:44px;padding:8px 12px" onclick="App.go('howto')" aria-label="How to use">❓</button>${charsBtn()}</div></header>
   <div class="nl-days small"><b><span class="nl-streak ${nlStreakUp()?"up":""}">${streakNow()}</span>day streak</b><span class="sync muted">${esc(SYNC)}</span></div>
-  ${say}${hero}</section><div class="stack">${ear}${tabs}${now}${story}${listen}
+  ${say}${hero}</section><div class="stack">${ear}${tabs}${now}${gmCard()}${story}${listen}
   <section class="nl-sec"><h2>${esc(C.name)} units</h2><div class="nl-units">${units}${final}</div></section>
   <div class="nl-two"><button class="nl-door" onclick="App.go('pinyin')">🎶<b>Pinyin: the sound of Chinese</b><span>${n?`${n} of ${PYL.length} pinyin lessons done.`:"12 short lessons on tones and sounds."}</span></button><button class="nl-door b" onclick="App.go('extras')">🧰<b>Tools</b><span>Hands-free audio, the 6 core frames, tone rules, Pingo prompts.</span></button></div></div>`;
 };
@@ -3488,7 +3776,7 @@ function nlFly(from,n,rain){if(nlCalm()||!document.body.animate)return;const L=d
 /* the colour area: warm for the bar, fresh for daily life, stories and pinyin have their own */
 const NLPAL="b";
 function nlArea(){const h=(location.hash||"#home").slice(1),R=document.documentElement;let a=S.cat==="daily"?"daily":"bar";const lid=(EX&&EX.lid)||(h.startsWith("lesson-")?h.slice(7):"");
-  if(lid&&LESSONS[lid])a=LESSONS[lid].cat==="daily"?"daily":"bar";else if(EX&&EX.cat)a=EX.cat==="daily"?"daily":"bar";else if(/^(stories|story-|test-)/.test(h))a="story";else if(/^(pinyin|py)/.test(h)||(EX&&/^py/.test(EX.kind||"")))a="py";
+  if(lid&&LESSONS[lid])a=LESSONS[lid].cat==="daily"?"daily":"bar";else if(EX&&EX.cat)a=EX.cat==="daily"?"daily":"bar";else if(/^(stories|story-|test-)/.test(h))a="story";else if(/^(pinyin|py|game-tone)/.test(h)||(EX&&/^py/.test(EX.kind||"")))a="py";
   R.dataset.area=a;let p=NLPAL;if(window.NLTEST)p=NLTEST;R.dataset.pal=p;}
 {const old=render;let last="",lastQ="",lastA=false;
 render=function(){nlArea();old();const app=document.getElementById("app"),x=EX&&EX.i<EX.items.length?EX.items[EX.i]:null,q=EX?["x",EX.kind,EX.lid||"",EX.unit||"",EX.i,EX.items.length].join():(location.hash||"#home")+((location.hash||"#home")==="#home"?S.cat||"":""),ans=!!(EX&&(EX.answered||EX.showText)),k=q+(ans?"+":"");
