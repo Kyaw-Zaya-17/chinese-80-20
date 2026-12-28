@@ -1058,7 +1058,8 @@ function dueIds(){const t=today(),out=[];
   for(const id in ALL){const c=card(id);if(c.stage<0)continue;if((c.due&&c.due<=t)||(c.hard&&c.last!==t))out.push(id);}
   return out.sort((a,b)=>((ALL[a].kind==="me"?0:1)-(card(a).hard?.5:0))-((ALL[b].kind==="me"?0:1)-(card(b).hard?.5:0)));}
 function weakest(n){return Object.keys(ALL).filter(id=>card(id).stage>=0).sort((a,b)=>{const A=card(a),B=card(b);return ((B.hard?5:0)+B.miss-B.ok*.3)-((A.hard?5:0)+A.miss-A.ok*.3);}).slice(0,n);}
-function unlocked(lid){const Ls=LESSONS[lid];const O=CORDER[Ls?Ls.cat:"bar"]||ORDER;const i=O.indexOf(lid);if(i<=0)return true;return L(O[i-1]).passed;}
+function unlocked(){return true;} // no locks: he learns on two devices and jumps around
+function started(lid){const st=S.lessons[lid];return !!st&&(st.learned||st.passed||st.best>0||(st.tests||[]).length>0||Object.keys(st.done||{}).length>0);}
 function lessonProgress(lid){const Ls=LESSONS[lid];const st=L(lid);let p=st.learned?20:0;
   const strong=Ls.items.filter(s=>card(s.id).stage>=1).length;p+=Math.round(50*strong/Ls.items.length);if(st.passed)p+=30;return p;}
 
@@ -1219,25 +1220,24 @@ function render(){
 function renderHome(){
   const cat=(S.cat&&CORDER[S.cat]&&CORDER[S.cat].length)?S.cat:"bar";const O=CORDER[cat];const C=CATS[cat];
   const due=dueIds().length;const any=Object.keys(ALL).some(id=>card(id).stage>=0);
-  const cur=O.find(id=>unlocked(id)&&!L(id).passed)||O[O.length-1];const CL=LESSONS[cur];
+  const cur=O.find(id=>!L(id).passed)||O[O.length-1];const CL=LESSONS[cur];
   let hero;
   if(due)hero=`<div class="hero">${heroTiles()}<div class="small" style="font-weight:700">Today's review</div><div class="big">${due}</div><div>sentence${due>1?"s":""} due. Review first, then a lesson.</div><button class="btn full" onclick="App.startReview()">Start today's review</button></div>`;
   else if(any)hero=`<div class="hero">${heroTiles()}<div class="small" style="font-weight:700">Today's review</div><div class="big">0</div><div>Nothing is due. Practice your weakest sentences, or go on with your lesson.</div><button class="btn full" onclick="App.startExtra()">Extra practice</button></div>`;
   else hero=`<div class="hero">${heroTiles()}<div class="small" style="font-weight:700">Welcome, Kyaw</div><div style="font-size:1.2rem;font-weight:800">Start with ${esc(LESSONS[O[0]].name)}</div><div>Learn the sentences first. Your daily review starts the next day.</div><button class="btn full" onclick="App.go('lesson-${O[0]}')">Open ${esc(LESSONS[O[0]].name)}</button></div>`;
   const tabs=`<div class="tabs" role="tablist" style="margin:2px 0 0">${Object.keys(CATS).filter(k=>CORDER[k]&&CORDER[k].length).map(k=>`<button class="tab ${k===cat?"on":""}" role="tab" aria-selected="${k===cat}" onclick="App.setCat('${k}')">${CATS[k].icon} ${esc(CATS[k].name)}</button>`).join("")}</div>`;
   const cont=`<div class="card"><div class="small muted" style="font-weight:700">Keep going in ${esc(C.name)}</div><h3>${esc(CL.name)}: ${esc(CL.title)}</h3><div class="prog"><i style="width:${lessonProgress(cur)}%"></i></div><button class="btn main full" onclick="App.go('lesson-${cur}')">▶ Practice ${esc(CL.name)}</button></div>`;
-  const units=UNITS.filter(u=>(u.cat||"bar")===cat).map(u=>{const up=Math.round(u.lessons.reduce((a,l)=>a+lessonProgress(l),0)/u.lessons.length);const allPassed=u.lessons.every(l=>L(l).passed);
+  const units=UNITS.filter(u=>(u.cat||"bar")===cat).map(u=>{const up=Math.round(u.lessons.reduce((a,l)=>a+lessonProgress(l),0)/u.lessons.length);
     return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(u.title)}</h3><span class="small muted">${up}%</span></div><div class="prog"><i style="width:${up}%"></i></div>
-     <div>${u.lessons.map(lid=>{const Ls=LESSONS[lid],st=L(lid),open=unlocked(lid);
-       return `<div class="lessonrow ${open?"go":""}" ${open?`onclick="App.go('lesson-${lid}')" role="button" tabindex="0"`:""}><div class="n">${Ls.cat==="daily"?Ls.num:Ls.num}</div><div class="t"><div><b>${esc(Ls.title)}</b></div><div class="small muted">${esc(Ls.src)} · ${lessonProgress(lid)}%</div></div>${st.passed?'<span class="chip ok">Passed</span>':open?'<span class="chip">Open</span>':'<span class="chip lock">🔒</span>'}</div>`;}).join("")}</div>
-     ${u.lessons.length>1?`<button class="btn" ${allPassed?`onclick="App.startUnitTest('${u.id}')"`:"disabled"}>${allPassed?"Unit test":"🔒 Unit test: pass every lesson in this unit"}</button>`:""}</div>`;}).join("");
-  const allDone=O.every(l=>L(l).passed);
+     <div>${u.lessons.map(lid=>{const Ls=LESSONS[lid],st=L(lid);
+       return `<div class="lessonrow go" onclick="App.go('lesson-${lid}')" role="button" tabindex="0"><div class="n">${Ls.cat==="daily"?Ls.num:Ls.num}</div><div class="t"><div><b>${esc(Ls.title)}</b></div><div class="small muted">${esc(Ls.src)} · ${lessonProgress(lid)}%</div></div>${st.passed?'<span class="chip ok">Passed</span>':'<span class="chip">Open</span>'}</div>`;}).join("")}</div>
+     ${u.lessons.length>1?`<button class="btn" onclick="App.startUnitTest('${u.id}')">Unit test</button>`:""}</div>`;}).join("");
   const hfSug=(!due&&any)?`<div class="card" style="border:2px solid var(--ok)"><h3>✓ Today's review is done</h3><p class="small">Away from the screen later? Keep practicing with your ears.</p><button class="btn main full" onclick="App.go('audio')">🎧 Hands-free audio</button></div>`:"";
   const FINAL_TXT={A1:"A1 Final Test: a day in Bangkok",A2:"A2 Final Test: a weekend with a Chinese friend",B1:"B1 Final Test: a month in Bangkok with Chinese friends"};
   const levels=[...new Set(O.map(levelOf))].filter(Boolean);
   const final=cat==="daily"
-    ?levels.map(lv=>{const LO=O.filter(l=>levelOf(l)===lv);const done=LO.every(l=>L(l).passed);return `<div class="card"><h3>🏁 ${esc(FINAL_TXT[lv]||lv+" Final Test")}</h3><p class="small muted">Conversations from all ${LO.length} ${lv} lessons, plus listening. Finish line: you answer each line within 3 seconds and understand at least 80% of what people say.</p><button class="btn" ${done?`onclick="App.startFinal('daily','${lv}')"`:"disabled"}>${done?`Start the ${lv} Final Test`:`🔒 Pass all ${LO.length} ${lv} lessons first`}</button></div>`;}).join("")
-    :`<div class="card"><h3>🏁 Final Bar Exam</h3><p class="small muted">A full guest visit from welcome to goodbye, plus listening. Finish line: no pause longer than 3 seconds, and you understand at least 80% of what the guest says.</p><button class="btn" ${allDone?`onclick="App.startFinal('bar')"`:"disabled"}>${allDone?"Start the Final Bar Exam":`🔒 Pass all ${O.length} lessons first`}</button></div>`;
+    ?levels.map(lv=>{const LO=O.filter(l=>levelOf(l)===lv);return `<div class="card"><h3>🏁 ${esc(FINAL_TXT[lv]||lv+" Final Test")}</h3><p class="small muted">Conversations from all ${LO.length} ${lv} lessons, plus listening. Finish line: you answer each line within 3 seconds and understand at least 80% of what people say.</p><button class="btn" onclick="App.startFinal('daily','${lv}')">Start the ${lv} Final Test</button></div>`;}).join("")
+    :`<div class="card"><h3>🏁 Final Bar Exam</h3><p class="small muted">A full guest visit from welcome to goodbye, plus listening. Finish line: no pause longer than 3 seconds, and you understand at least 80% of what the guest says.</p><button class="btn" onclick="App.startFinal('bar')">Start the Final Bar Exam</button></div>`;
   return `<div class="topbar"><div><h1>Chinese 80/20</h1><div class="small muted">🔥 ${streakNow()} day streak · <span class="sync">${esc(SYNC)}</span></div></div><div class="row"><button class="btn" style="min-height:44px;padding:8px 12px" onclick="App.go('howto')" aria-label="How to use">❓</button>${charsBtn()}</div></div>
   <div class="stack">${hero}${hfSug}${tabs}${cont}${msCard(true)}${wcCard(true)}<h2 style="margin-top:6px">${esc(C.name)} units</h2>${units}
   ${final}
@@ -1254,14 +1254,13 @@ function exList(Ls){
 function stepBtn(lid,k,n,title,sub){const d=L(lid).done[k]||(k==="learn"&&L(lid).learned);return `<button class="step ${d?"done":""}" onclick="App.startEx('${lid}','${k}')"><span class="num">${d?"✓":n}</span><span><b>${title}</b><span>${sub}</span></span></button>`;}
 function renderLesson(lid){
   const Ls=LESSONS[lid],st=L(lid);
-  if(!unlocked(lid))return `<div class="card"><h2>Locked</h2><p>Pass ${esc(LESSONS[CORDER[Ls.cat][Ls.num-2]].name)} first (80% on its test).</p><button class="btn main" onclick="App.go('home')">Back home</button></div>`;
   const tab=LTAB[lid]||"practice";let body="";
   if(tab==="practice"){
     const steps=Ls.listenOnly
       ?stepBtn(lid,"learn",1,"Listen and repeat","Hear each guest line. Say it with the voice.")+stepBtn(lid,"listen",2,"Listening","Audio only. Choose what the guest means.")+stepBtn(lid,"listenFast",3,"Fast listening","The same lines, faster.")+stepBtn(lid,"run",4,"Conversation","Guest lines and your answers, in order.")
       :stepBtn(lid,"learn",1,"Learn and shadow","Hear each sentence. Say it with the voice 3 times.")+stepBtn(lid,"speak",2,"Speak it (3 seconds)","See English. Say the Chinese before the timer ends.")+stepBtn(lid,"listen",3,"Listening","Audio only. Choose what it means.")+stepBtn(lid,"run",4,"Conversation","A real guest visit, line by line.");
     body=`<div class="card"><h2>Start here</h2><p class="small muted">Do these in order. Each step takes 3–5 minutes.</p>${steps}
-      <button class="step ${st.passed?"done":""}" onclick="App.startTest('${lid}')"><span class="num">${st.passed?"✓":5}</span><span><b>Lesson test</b><span>You need 80% to open the next lesson.${st.best?" Best: "+st.best+"%":""}</span></span></button></div>
+      <button class="step ${st.passed?"done":""}" onclick="App.startTest('${lid}')"><span class="num">${st.passed?"✓":5}</span><span><b>Lesson test</b><span>80% marks this lesson as passed.${st.best?" Best: "+st.best+"%":""}</span></span></button></div>
      <h2>All exercises</h2><p class="small muted">Use these to drill more. Wrong answers go to your ⭐ list.</p>
      <div class="exlist">${exList(Ls).map(([k,t,w])=>`<button class="exbtn" onclick="App.startEx('${lid}','${k}')"><b>${t}${st.done[k]?" ✓":""}</b><span>${w}</span></button>`).join("")}</div>
      ${st.tests.length?`<div class="small muted">Last tests: ${st.tests.slice(-5).map(t=>t.score+"%").join(" · ")}</div>`:""}`;
@@ -1333,7 +1332,7 @@ function renderExtras(){
    <div class="panel small">${esc(PINGO[1])}</div><button class="btn" onclick="App.copy(1)">Copy: mixed run</button></div>
   <div class="card"><h2>Finish line for Bar Chinese</h2><p>A full guest role-play from "welcome" to "goodbye" with no pause longer than 3 seconds, and you understand at least 80% of what the guest says back.</p></div></div>`;}
 function renderHowto(){return `<div class="topbar"><h1>How to use</h1>${charsBtn()}</div><div class="stack">
-  <div class="card"><h2>How to study</h2><p>One lesson at a time. Say every sentence aloud at full speed, 3 times. Only start the next lesson when this one feels easy (no pause longer than 3 seconds). The site checks this with the lesson test: you need 80%.</p></div>
+  <div class="card"><h2>How to study</h2><p>All lessons are open, so you can start anywhere. Say every sentence aloud at full speed, 3 times. A lesson is ready when it feels easy (no pause longer than 3 seconds). Check it with the lesson test: 80% is a pass.</p></div>
   <div class="card"><h2>Daily routine (25–35 min)</h2><ol class="tight"><li><b>Today's review first (5–10 min).</b> Old sentences before new ones.</li><li><b>One lesson (10–15 min).</b> Practice tab: Learn → Speak it → Listening → Conversation → Test.</li><li><b>Pingo role-play.</b> Prompts are in Extras.</li><li><b>At work: say 3 sentences to real guests.</b></li></ol></div>
   <div class="card"><h2>Where things are</h2><p>In a lesson: <b>🎯 Practice</b> has the steps and all exercises. <b>📋 Sentences</b> has every sentence with its own grammar note (📖). <b>💬 Conversation</b> shows the lesson as a real guest visit.</p></div>
   <div class="card"><h2>📖 Mini-stories</h2><p>Open them on the home page or in Tools. Each story is more than 4 minutes long. Do one story a day, and let two stories take turns for two weeks. Press Play on the practice for today, listen, and answer out loud. It takes about 11 minutes. The first time you open a story, you need the internet. After that the app keeps it on your phone.</p></div>
@@ -1549,7 +1548,7 @@ function renderDone(){const res=EX.res;const tot=res.length;const sc=res.reduce(
   const missed=uniq(res.filter(r=>r.s<1&&r.sid&&ALL[r.sid]).map(r=>r.sid));
   let head=`<h2>Done!</h2>${tot?`<p style="font-size:1.4rem;font-weight:800">${pct}%</p>`:""}`;
   if(EX.kind==="learn")head=`<h2>Lesson learned ✓</h2><p>Your review of these sentences starts tomorrow (Day 2). Next step: <b>${LESSONS[EX.lid].listenOnly?"Listening":"Speak it"}</b>.</p>`;
-  if(EX.mode==="test")head=`<h2>${pct>=80?"✓ Passed!":"Not yet"}</h2><p style="font-size:2rem;font-weight:800">${pct}%</p><p>${pct>=80?(EX.kind==="final"?(EX.cat==="daily"?EX.level+" Daily Speaking complete. Amazing work!":"Bar Chinese complete. Amazing work!"):EX.unit?"Unit complete.":"The next lesson is open."):"You need 80%. Practice the sentences below, then take the test again."}</p>`;
+  if(EX.mode==="test")head=`<h2>${pct>=80?"✓ Passed!":"Not yet"}</h2><p style="font-size:2rem;font-weight:800">${pct}%</p><p>${pct>=80?(EX.kind==="final"?(EX.cat==="daily"?EX.level+" Daily Speaking complete. Amazing work!":"Bar Chinese complete. Amazing work!"):EX.unit?"Unit complete.":"This lesson is passed. Go on with any lesson you like."):"You need 80%. Practice the sentences below, then take the test again."}</p>`;
   if(EX.mode==="review")head=`<h2>Review done ✓</h2><p>${res.filter(r=>r.s===1).length} OK · ${res.filter(r=>r.s===0.5).length} slow · ${res.filter(r=>r.s===0).length} blank</p>`;
   const pass=EX.mode!=="test"||pct>=80;
   return `<div class="card done${pass?" pass":""}">${head}${missed.length?`<h3>Sentences to practice</h3>${missed.map(id=>sentLine(ALL[id].py,ALL[id].zh,ALL[id].en)).join("")}<p class="small muted">They are in your ⭐ list now.</p>`:""}
@@ -1571,7 +1570,7 @@ function finishSave(){if(EX.saved)return;EX.saved=true;const res=EX.res;const to
 function hfSet(){if(!S.hf)S.hf={sel:["review"],shuffle:false,pause:3,slow:false};if(!S.hf.loop)S.hf.loop="list";return S.hf;}
 function hfOpts(){
   const out=[{key:"review",label:"Today's review + weak phrases",ids:hfReviewIds()}];
-  ORDER.forEach(lid=>{const Ls=LESSONS[lid];out.push({key:lid,label:(Ls.cat==="daily"?"🏙 ":"")+Ls.name+": "+Ls.title+(unlocked(lid)?"":" 🔒"),ids:(Ls.listenOnly?Ls.guest:Ls.me).filter(x=>!x.py.includes("___")).map(x=>x.id)});});
+  ORDER.forEach(lid=>{const Ls=LESSONS[lid];out.push({key:lid,label:(Ls.cat==="daily"?"🏙 ":"")+Ls.name+": "+Ls.title,ids:(Ls.listenOnly?Ls.guest:Ls.me).filter(x=>!x.py.includes("___")).map(x=>x.id)});});
   return out;}
 function hfReviewIds(){const ids=dueIds();if(ids.length<5)weakest(25).forEach(id=>{if(ids.length<10&&!ids.includes(id))ids.push(id);});return ids.slice(0,25);}
 function hfQueue(){const st=hfSet();const opts=hfOpts();const seen=new Set();const take=a=>a.filter(id=>ALL[id]&&!seen.has(id)&&seen.add(id));
@@ -1722,8 +1721,7 @@ function renderAudio(){
    <div class="row"><button class="btn" style="flex:1" onclick="App.hfAll()">All lessons</button><button class="btn" style="flex:1" onclick="App.hfClear()">Clear</button></div>
    <div class="stack" style="gap:6px">${opts.map(o=>`<label class="chk"><input type="checkbox" ${st.sel.includes(o.key)?"checked":""} onchange="App.hfTick('${o.key}',this.checked)"><span>${esc(o.label)}</span><span class="small muted">${o.ids.length}</span></label>`).join("")}</div>
    <label class="chk"><input type="checkbox" ${st.shuffle?"checked":""} onchange="App.hfShuffle(this.checked)"><span><b>Shuffle</b> (mix the lessons)</span><span></span></label>
-   <div class="hftotal"><b>${q.length}</b> sentences · about <b>${q.length?mins:0}</b> min${st.loop==="list"?" each round":""}</div>
-   <p class="small muted">🔒 = not unlocked yet. You can still listen to it here, to prepare your ears.</p></div></div>`;}
+   <div class="hftotal"><b>${q.length}</b> sentences · about <b>${q.length?mins:0}</b> min${st.loop==="list"?" each round":""}</div></div></div>`;}
 
 function allAudioTexts(){const out=new Map();
   const add=(text,lang,role)=>{if(!text)return;const key=lang==="en"?"en|"+String(text).trim():rk(text);if(!key||key==="en|")return;
@@ -2386,7 +2384,7 @@ function tapDiff(it){if(EX.correct)return "";const near=it.built.map(k=>it.tiles
 /* --- start a round --- */
 const RT={reply:{name:"Choose the reply",icon:"💬",sub:"Hear a sentence. Choose the best answer."},tap:{name:"Tap what you heard",icon:"🧩",sub:"Hear a sentence. Build it from tiles."}};
 function rtBest(k){const s=wcSet();if(!s.rt)s.rt={};if(!s.rt[k])s.rt[k]={};return s.rt[k];}
-function rtOpen(cat){return CORDER[cat].filter(unlocked);}
+function rtOpen(cat){const O=CORDER[cat],a=O.filter(started);return a.length?a:O.slice(0,1);} // mixed rounds: only lessons he has started
 function rtStart(k,lid,back,quiet){const Ls=LESSONS[lid],items=k==="reply"?genReply(Ls):genTap(Ls);
   EX={kind:k,lid,title:Ls.short+" · "+RT[k].name,items,i:0,res:[],answered:false,mode:"practice",back:back||"lesson-"+lid,redo:()=>rtStart(k,lid,back)};
   EX.onDone=p=>{const b=rtBest(k);b[lid]=Math.max(b[lid]||0,p);save();};
@@ -2418,11 +2416,10 @@ function renderConvos(){const cat=lpCat(),O=CORDER[cat],nx=lpNext(),n=O.filter(l
       :`<p class="small">You hear one sentence. Tap the pinyin tiles to build it. Some tiles are traps: they sound almost the same, or they are small words like <b>le</b>, <b>de</b> and <b>ma</b>.</p>`}
     <div class="prog"><i style="width:${Math.round(100*n/O.length)}%"></i></div><div class="small muted">${esc(CATS[cat].name)}: ${n} of ${O.length} ${W?"conversations heard":"lessons done"}</div>
     <button class="btn main full" onclick="${go(nx)}">▶ ${n?"Next":"Start"}: ${esc(LESSONS[nx].name)}, ${esc(LESSONS[nx].title)}</button>
-    ${W?"":`<button class="btn full" onclick="App.rtMix('${LPM}')">🔀 Mixed round${open>1?`: your ${open} open lessons`:""}</button>`}</div>
+    ${W?"":`<button class="btn full" onclick="App.rtMix('${LPM}')">🔀 Mixed round${open>1?`: the ${open} lessons you started`:""}</button>`}</div>
    <h2>${esc(CATS[cat].name)}: ${O.length} ${W?"conversations":"lessons"}</h2>
    ${LV.length?`<div class="tabs three" role="tablist">${LV.map(g=>`<button class="tab ${g===LPL?"on":""}" role="tab" aria-selected="${g===LPL}" onclick="App.lpLevel('${g}')">${g}</button>`).join("")}</div>`:""}
-   <div class="card">${O.filter(l=>!LV.length||levelOf(l)===LPL).map(l=>{const Ls=LESSONS[l];return `<div class="lessonrow go" onclick="${go(l)}" role="button" tabindex="0"><div class="n">${Ls.num}</div><div class="t"><div><b>${esc(Ls.title)}</b></div><div class="small muted">${esc(Ls.name)}${W?` · ${Ls.dlg.length} lines`:""}${unlocked(l)?"":" · 🔒 lesson not open yet"}</div></div>${chip(l)}</div>`;}).join("")}</div>
-   <p class="small muted">🔒 = you have not opened this lesson yet. You can still listen here, to prepare your ears.</p>
+   <div class="card">${O.filter(l=>!LV.length||levelOf(l)===LPL).map(l=>{const Ls=LESSONS[l];return `<div class="lessonrow go" onclick="${go(l)}" role="button" tabindex="0"><div class="n">${Ls.num}</div><div class="t"><div><b>${esc(Ls.title)}</b></div><div class="small muted">${esc(Ls.name)}${W?` · ${Ls.dlg.length} lines`:""}</div></div>${chip(l)}</div>`;}).join("")}</div>
    ${W?'<p class="small muted">🍻 The bar noise is many voices at the same time, and glasses. It is quieter than the conversation.</p>':""}</div>`;}
 const RTAPP={
  lpOpen(k){LPM=k;LPC=null;LPL=null;App.go("convos");},
