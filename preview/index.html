@@ -1158,6 +1158,10 @@ body:has(.gm-play:not(.done)){padding-bottom:calc(12px + env(safe-area-inset-bot
 .gm-time b{min-width:1.3em}
 .gm-line{display:flex;gap:5px}.gm-line i{flex:1;height:12px;border-radius:4px;background:var(--soft)}
 .gm-line i.now{background:var(--ar);box-shadow:0 3px 0 var(--ar-deep)}.gm-line i.good{background:var(--mint);box-shadow:0 3px 0 var(--mint-deep)}.gm-line i.mid{background:var(--sand);box-shadow:0 3px 0 var(--sand-deep)}.gm-line i.bad{background:var(--coral);box-shadow:0 3px 0 var(--coral-deep)}
+/* while a guest waits, everything fits on one screen: the tiles give way, never the Serve button */
+.gm-play.ask{height:calc(100svh - 28px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));max-height:800px;min-height:470px!important}
+.gm-play.ask .gm-items{flex:1 1 0;min-height:0;grid-auto-rows:auto;grid-template-rows:repeat(3,minmax(48px,92px))}
+.gm-play.ask #gmserve{flex:none;margin-bottom:6px}
 /* the bar */
 .gm-stage{position:relative;height:clamp(148px,25svh,214px);border-radius:24px;background:var(--scene2) radial-gradient(120% 90% at 50% 30%,var(--scene),var(--scene2));overflow:clip;perspective:900px;perspective-origin:50% 10%;flex:none}
 .gm-stage.show{height:176px}
@@ -1186,7 +1190,7 @@ body:has(.gm-play:not(.done)){padding-bottom:calc(12px + env(safe-area-inset-bot
 .gm-tray:has(.gm-chip:nth-child(3)) .gm-chip span{display:none}
 .gm-chip .i{font-size:1.2rem}
 .gm-empty{color:var(--muted);font-size:.95rem}
-.gm-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;flex:1;grid-auto-rows:minmax(64px,92px);align-content:center}
+.gm-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px;align-content:center}
 .gm-item{position:relative;border:0;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line),0 6px 0 var(--edge);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 4px;font-weight:700;font-size:.9rem;line-height:1.15;transition:translate var(--micro) var(--out)}
 .gm-item .i{font-size:1.45rem}
 .gm-item.on{background:var(--ar);color:var(--ar-ink);box-shadow:0 6px 0 var(--ar-deep)}
@@ -1199,6 +1203,7 @@ body:has(.gm-play:not(.done)){padding-bottom:calc(12px + env(safe-area-inset-bot
 .gm-end{align-items:center;text-align:center;border-radius:28px;padding:24px 16px}.gm-end .btn{width:100%}
 .gm-end .gm-stars .i{font-size:2.6rem}.gm-end .gm-stars{gap:8px}
 .gm-big{font-size:3.4rem;font-weight:800;line-height:1.05;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.gm-big span{display:block;font-size:1rem;font-weight:700;letter-spacing:0;color:var(--muted);margin-top:4px}
+@media (max-height:740px){.gm-play{gap:9px}.gm-stage,.gm-stage.tone{height:118px}.gm-guest{--gs:.68!important;bottom:32px}.gm-bots{scale:.8;transform-origin:0 100%;bottom:34px}.gm-counter{bottom:-14px}.gm-hint .py.mid{font-size:1.05rem}.gm-items{gap:10px 8px}.gm-item .i{font-size:1.25rem}.gm-item{font-size:.84rem;gap:2px}.gm-word,.gm-stage.tone:has(.gm-row) .gm-word{min-height:84px;padding:6px 20px}.gm-word .py{font-size:1.6rem}.gm-stage.tone:has(.gm-row) .gm-word{margin-top:14px}.gm-turn{padding:14px 16px}}
 /* tones */
 .gm-road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.gm-road.two{grid-template-columns:1fr 1fr}
 .gm-tn{background:var(--card);border-radius:14px;box-shadow:var(--lift);padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
@@ -3526,7 +3531,7 @@ function gbPlay(){const g=GM.cur,ph=GM.ph;if(ph==="end")return gbDone();const m=
     <div class="gm-tray" id="gmtray" aria-label="Your tray">${gbTrayHTML()}</div>
     <div class="gm-items">${GM.tiles.map(k=>{const n=GM.tray.filter(x=>x===k).length;return `<button class="gm-item ${n?"on":""}" data-k="${k}" onclick="App.gbTap('${k}')">${gmIc(GBT[k][0])}<span>${GBT[k][1]}</span><b class="n">${n>1?"×"+n:""}</b></button>`;}).join("")}</div>
     <button class="btn main full" id="gmserve" ${GM.tray.length?"":"disabled"} onclick="App.gbServe()">Serve</button>`;
-  return `<div class="gm-play" data-game="bar">${gbHead()}${stage}${body}</div>`;}
+  return `<div class="gm-play ${ph==="say"||ph==="ask"?"ask":""}" data-game="bar">${gbHead()}${stage}${body}</div>`;}
 function gbList(a){const c={};a.forEach(k=>c[k]=(c[k]||0)+1);return Object.keys(c).map(k=>(c[k]>1?c[k]+" × ":"")+GBT[k][1]).join(" + ");}
 function gbDone(){const bad=GM.q.filter((g,i)=>i<GM.log.length&&GM.log[i]<2),k=GM.n;
   return `<div class="gm-play done" data-game="bar"><div class="stack"><div class="card gm-end"><h1>${GM.full?["","The bar is closed","Good night at the bar","What a night!"][GM.st]:"The bar closed early"}</h1>${gmStars(GM.st)}<p class="gm-big">${GM.tips} <span>baht in tips</span></p><p>${GM.happy} of ${GM.q.length} guests got what they wanted. ${GM.first} on your first try.${GM.newb&&GM.tips?" <b>New best!</b>":""}</p>
