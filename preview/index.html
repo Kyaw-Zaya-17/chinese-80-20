@@ -1244,7 +1244,10 @@ body:has(.gm-play:not(.done)){padding-bottom:calc(12px + env(safe-area-inset-bot
 .nv-home{flex:none;width:44px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
 .nl-top:has(.nv-home) h1{margin-right:auto}
 @media (max-width:379px){.nl-top:has(.nv-home) h1{font-size:1.2rem}}
-.nv-on{margin-bottom:0}
+/* a round that was not finished: one bar above the bottom menu */
+.nv-on{position:fixed;z-index:4;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom,0px));margin:0 auto;width:min(calc(100% - 24px),560px);display:flex;gap:8px;align-items:stretch;padding:8px 8px 14px;border-radius:26px;background:var(--card);box-shadow:var(--lift)}
+.nv-on .btn{margin:0;min-height:52px}.nv-on .btn.main{flex:1;min-width:0;line-height:1.2}.nv-on .btn:last-child{flex:none;width:52px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
+.wrap:has(.nv-on){padding-bottom:96px}
 </style>
 </head>
 <body>
@@ -3704,13 +3707,14 @@ function nvDress(){const app=document.getElementById("app");if(!app)return;const
   if(t){const b=t.querySelector("button");if(b&&/^\s*←/.test(b.textContent))set(b);else t.insertAdjacentHTML("afterbegin",B);}
   else if(t=app.querySelector(".nl-top")){if(NV.i>0)t.insertAdjacentHTML("afterbegin",'<button class="btn nv-back nv-home" style="min-height:44px;padding:8px 12px" onclick="App.back()" aria-label="Back">←</button>');t=null;}
   else{app.insertAdjacentHTML("afterbegin",`<div class="topbar">${B}</div>`);t=app.firstElementChild;}
-  const l=NV.left;if(l&&l.h===nvH()&&!nvOv()){const s=app.querySelector(".stack");if(s)s.insertAdjacentHTML("afterbegin",`<button class="btn full nv-on" onclick="App.nvOn()">▶ Go on with ${esc(l.t)}${l.n?`, ${l.n}`:""}</button>`);}}
+  const l=NV.left;if(l&&l.h===nvH()&&!nvOv())app.insertAdjacentHTML("beforeend",`<div class="nv-on" role="region" aria-label="A round to go on with"><button class="btn main" onclick="App.nvOn()">▶ Go on with ${esc(l.t)}${l.n?`, ${l.n}`:""}</button><button class="btn" onclick="App.nvOff()" aria-label="Close">✗</button></div>`);}
 {const old=render;render=function(){nvSync();nvEdge();old();NV.shown=nvH();nvDress();
   if(!nvOv()&&NV.st[NV.i].ov&&!NV.busy){nvStep(-1);return;} // the round ended by another way
   const r=NV.rest;if(r&&!nvOv()&&(r.h===undefined||r.h===nvH())){NV.rest=null;const d=document.querySelectorAll("#app details");if(r.od&&r.od.length===d.length)d.forEach((x,k)=>{x.open=r.od[k];});const y=r.y||0;try{scrollTo({top:y,left:0,behavior:"instant"});}catch(x){scrollTo(0,y);}}};}
 Object.assign(App,{
  back(){if(NV.busy)return;if(NV.i>0)return nvStep(-1);nvClose();if(nvH()==="home")render();else nvReplace("home");scrollTo(0,0);},
  quit(){App.back();},gmQuit(){App.back();},
+ nvOff(){NV.left=null;const b=document.querySelector("#app .nv-on");if(b)b.remove();},
  nvOn(){const l=NV.left;if(!l)return;NV.left=null;if(l.ex)EX=l.ex;else Object.assign(MT,l.mt);render();scrollTo(0,0);if(l.ex&&!EX.answered)autoPlay();},
  go(h){if(NV.busy){NV.then=()=>App.go(h);return;}
   if(NV.st[NV.i].ov){if(h===nvH()){NV.top=true;return nvStep(-1);}nvClose();NV.st[NV.i].ov=false;nvReplace(h);scrollTo(0,0);return;}
