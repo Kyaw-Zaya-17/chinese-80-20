@@ -789,8 +789,13 @@ body:has(.v-ex) .nav{display:none}
 .wrongtxt{color:var(--bad);text-decoration:line-through;text-decoration-thickness:2px}
 .mic.live{background:var(--coral);color:var(--on-tile);--e:var(--coral-deep)}
 .rtdiff{gap:12px}
+/* the button you press next is always near the thumb, and the answer sheet stays on the screen */
+.v-ex{min-height:min(100dvh - 24px,820px);display:flex;flex-direction:column}
+.v-ex>.card{flex:1 0 auto}
+.v-ex>.card>.btn:last-child,.v-ex>.card>.fb:last-child{margin-top:auto}
+.v-ex>.card>.fb:last-child{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 0 0 6px var(--bg);z-index:2}
 /* the end of a round */
-.v-ex>.card.done{background:var(--card);box-shadow:var(--lift);border-radius:30px;padding:24px 16px}
+.v-ex>.card.done{flex:none;background:var(--card);box-shadow:var(--lift);border-radius:30px;padding:24px 16px}
 .v-ex>.card.done.pass{background:var(--mint);box-shadow:none;color:var(--on-tile)}
 .card.done.pass h2,.card.done.pass h3{color:var(--on-tile)}
 .card.done>h2{font-size:1.75rem}
