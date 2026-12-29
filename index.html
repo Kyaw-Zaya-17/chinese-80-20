@@ -1855,7 +1855,7 @@ function bestPhoneVoice(){
 function voiceChoice(){return S.voice||"rec";}
 function engine(){const v=voiceChoice();if(v==="claude"&&CT&&CT_OK)return "claude";if(v==="phone")return "phone";if(v==="rec"&&HAS_REC)return "rec";return "phone";}
 function speak(text,mode){if(WC.playing||WC.want)wcPause();if(MS.playing||MS.want)msPause(); // mode: undefined | "slow" | "fast"
-  const r=mode==="slow"?0.7:mode==="fast"?Math.min(1.5,S.rate*1.25):S.rate;
+  const sr=MS.id?msSpeed():S.rate,r=mode==="slow"?0.7:mode==="fast"?Math.min(1.5,sr*1.25):sr; // on a story page: the story's own voice speed
   if(engine()==="rec"){const url=recUrlNow(text,"zh");try{speechSynthesis.cancel();}catch(e){}
     if(url){playRec(url,r).then(ok=>{if(!ok)phoneSpeak(text,r);});return;}
     if(url===undefined){recUrl(text,"zh").then(u=>{if(u)playRec(u,r).then(ok=>{if(!ok)phoneSpeak(text,r);});else phoneSpeak(text,r);});return;}
@@ -3245,6 +3245,8 @@ MSD.forEach((o,n)=>{if(LESSONS[o.id])throw new Error("story name is taken: "+o.i
   LESSONS[o.id]={id:o.id,unit:null,cat:"daily",num:n+1,code:"",name:o.level+" Story "+o.num,short:o.level+" Story "+o.num,title:o.title,src:o.theme,why:"",goal:"",notes:[],pingo:"",listenOnly:false,prices:null,me,guest:[],items:me,swaps:[],talk:[],talkAll:"",dlg:[],story:true};
   me.forEach(s=>{ALL[s.id]=s;card(s.id);});});
 function msSet(){if(!S.ms)S.ms={};const m=S.ms;if(!m.days)m.days={};if(!m.tests)m.tests={};if(![2,3,5].includes(m.pause))m.pause=3;if(m.loop==null)m.loop=false;return m;}
+const MSSPD=[.7,.8,.9,1,1.2]; // voice speed. No choice yet = the speed from Options
+const msSpeed=()=>{const v=msSet().speed;return v>=.7&&v<=1.2?v:S.rate;};
 const msDays=id=>msSet().days[id]||(msSet().days[id]=[]);
 function msMark(id){const d=msDays(id);if(!d.includes(today())){d.push(today());touch();save();return true;}return false;}
 const msPassed=lv=>{const t=MSTESTS.find(x=>x.level===lv);return !!t&&(msSet().tests[t.id]||[]).some(mtPass);};
@@ -3297,10 +3299,12 @@ function msGo(){MS.want=false;hfHush();MS.playing=true;
   const tk=MS.tk;msRate();const p=MA.play();msRate();
   if(p&&p.catch)p.catch(e=>{if(MS.tk!==tk||(e&&e.name==="AbortError"))return;MS.playing=false;MS.err=e&&e.name==="NotAllowedError"?"Tap Play once more to start.":"The sound could not play. Tap Play again.";msUI();});
   msUI();}
-function msRate(){try{MA.preservesPitch=true;MA.webkitPreservesPitch=true;}catch(e){}MA.defaultPlaybackRate=S.rate;MA.playbackRate=S.rate;}
+/* the speed changes the voice only. The time to answer stays 2, 3 or 5 real seconds, so in those pauses the track runs at normal speed; it changes back half a second before the voice comes. */
+function msRate(){const v=msSpeed(),m=MS.tk?MS.tk.marks:[],k=MS.step,s=MS.steps[k],t=MA.currentTime,still=!!(MS.tk&&s&&s.sec>=1&&(s.ph==="wait"||s.ph==="rep")&&t>=m[k]&&(k+1<m.length?m[k+1]:MS.tk.dur)-t>.5),r=still?1:v;
+  try{MA.preservesPitch=true;MA.webkitPreservesPitch=true;}catch(e){}if(MA.defaultPlaybackRate!==v)MA.defaultPlaybackRate=v;if(Math.abs(MA.playbackRate-r)>.001)MA.playbackRate=r;}
 async function msSeq(){const run=++MS.run,ok=()=>MS.playing&&MS.run===run;
   for(let k=MS.seqAt;k<MS.steps.length;k++){if(!ok())return;MS.seqAt=k;MS.step=k;msUI();const s=MS.steps[k];
-    if(s.zh){let done=false;if(engine()==="rec"){const u=await recUrl(s.zh,"zh");if(!ok())return;if(u)done=await playRec(u,S.rate);}if(!done&&ok())await phoneSay(s.zh,"zh-CN",S.rate);}
+    if(s.zh){let done=false;if(engine()==="rec"){const u=await recUrl(s.zh,"zh");if(!ok())return;if(u)done=await playRec(u,msSpeed());}if(!done&&ok())await phoneSay(s.zh,"zh-CN",msSpeed());}
     else await new Promise(r=>setTimeout(r,s.sec*1000));}
   if(ok())msEnd();}
 function msPause(){MS.want=false;MS.run++;if(MS.playing){MS.playing=false;try{MA.pause();}catch(e){}if(!MS.tk)hfHush();}else try{if(!MS.tk)MA.pause();}catch(e){}msUI();}
@@ -3308,7 +3312,7 @@ function msStop(){MS.tok++;MS.run++;const was=MS.playing&&!MS.tk;MS.playing=MS.w
 function msEnd(){const part=MS.part;MS.playing=false;MS.ended=true;MS.step=-1;MS.seqAt=0;let again=msSet().loop;
   if(part===0&&msMark(MS.id))toast("✓ Saved: you did this story today.");
   if(again){render();msGo();}else render();}
-MA.ontimeupdate=()=>{if(!MS.tk||MA.src!==MS.tk.url||!MS.playing)return;const t=MA.currentTime;let k=-1;for(let i=0;i<MS.tk.marks.length&&t>=MS.tk.marks[i]-.03;i++)k=i;if(k!==MS.step){MS.step=k;msUI();}};
+MA.ontimeupdate=()=>{if(!MS.tk||MA.src!==MS.tk.url||!MS.playing)return;const t=MA.currentTime;let k=-1;for(let i=0;i<MS.tk.marks.length&&t>=MS.tk.marks[i]-.03;i++)k=i;if(k!==MS.step){MS.step=k;msUI();}msRate();};
 MA.onended=()=>{if(MS.tk&&MA.src===MS.tk.url&&MS.playing)msEnd();};
 MA.onpause=()=>{if(!MS.playing||!MS.tk||MA.src!==MS.tk.url||MA.ended||!MA.paused)return;MS.playing=false;msUI();}; // a call or the earphone button stopped it
 MA.onplaying=()=>{if(!MS.tk||MA.src!==MS.tk.url||MS.playing||MA.paused)return;MS.playing=true;msUI();};
@@ -3341,7 +3345,7 @@ const msDots=id=>{const n=Math.min(7,msDays(id).length);return `<span class="msd
 function msCard(home){const id=msNext(),o=MSBY[id],h=home?"h3":"h2";
   return `<div class="card"><${h}>📖 Mini-stories</${h}><p class="small">Funny stories about daily life. You listen, answer out loud, then talk about your own life. About 11 minutes a day.</p><button class="btn main full" onclick="App.go('story-${id}')">▶ ${esc(LESSONS[id].name)}: ${esc(o.title)}</button><button class="btn full" onclick="App.go('stories')">All stories</button></div>`;}
 function renderStories(){return `<div class="topbar"><button class="btn" style="min-height:44px;padding:8px 12px" onclick="App.go('home')">← Home</button>${charsBtn()}</div><div class="stack"><h1>📖 Mini-stories</h1>
-  <div class="card"><ol class="tight small"><li>Do one story a day. The next day, do the other one. So they take turns for two weeks. Then the next two come.</li><li>Open the story and press Play. It gives you the right part for today, about 11 minutes.</li><li>Always answer out loud. One or two words are enough.</li><li>Each day you finish gives you one dot. Seven dots = you know the story.</li></ol></div>
+  <div class="card"><ol class="tight small"><li>Do one story a day. The next day, do the other one. So they take turns for two weeks. Then the next two come.</li><li>Open the story and press Play. It gives you the right part for today, about 11 minutes.</li><li>Always answer out loud. One or two words are enough.</li><li>Is the voice too fast or too slow? Change the voice speed under the Play button.</li><li>Each day you finish gives you one dot. Seven dots = you know the story.</li></ol></div>
   ${[...new Set(MSD.map(o=>o.level))].map(lv=>`<div class="card"><h2>Level ${lv}</h2>${MSD.filter(o=>o.level===lv).map(o=>`<div class="lessonrow go" onclick="App.go('story-${o.id}')" role="button" tabindex="0"><div class="n">${o.num}</div><div class="t"><div><b>${esc(o.title)}</b></div><div class="small muted">${esc(o.theme)} · then: ${esc(o.time)}</div><div>${msDots(o.id)}</div></div>${msDays(o.id).length>=7?'<span class="chip ok">✓ 7 days</span>':msDays(o.id).includes(today())?'<span class="chip ok">✓ Today</span>':o.id===msNext()?'<span class="chip">Today</span>':""}</div>`).join("")}${MSTESTS.filter(t=>t.level===lv).map(t=>`<div class="lessonrow go" onclick="App.go('test-${t.id}')" role="button" tabindex="0"><div class="n">🎓</div><div class="t"><div><b>${lv} test</b></div><div class="small muted">Listening and speaking. Is this level too easy? Take the test first. If you pass, you skip the level.</div></div>${msPassed(lv)?'<span class="chip ok">✓ Passed</span>':""}</div>`).join("")}</div>`).join("")}</div>`;}
 const msRows=a=>a.map(r=>sentLine(r[0],r[1],r[2])).join("");
 const msQA=(a,off)=>a.map((q,i)=>`<div class="msq"><div class="small muted">${i+1+(off||0)}${q.k==="G"?" · guess":""}</div>${sentLine(q.q[0],q.q[1],q.q[2])}${sentLine(q.f[0],q.f[1],"")}</div>`).join("");
@@ -3368,6 +3372,7 @@ function renderStory(id){const o=MSBY[id],st=msSet();if(MS.id!==id){msStop();MS.
    <div class="card"><div id="msnow" class="msnow" aria-live="off">${msNow()}</div><div class="prog"><i id="msbar" style="width:${msPct()}%"></i></div>
     <button class="btn main full" id="msbtn" aria-pressed="${MS.playing}" onclick="App.msPlay()">${msBtnTxt()}</button>
     <div class="row"><button class="btn" onclick="App.msSkip(-1)">⏮ Back</button><button class="btn" onclick="App.msSkip(1)">Next ⏭</button><button class="btn ${st.loop?"main":""}" aria-pressed="${st.loop}" onclick="App.msLoop()">🔁 Repeat ${st.loop?"on":"off"}</button>${p===2||p===5?"":`<button class="btn" aria-pressed="${MS.open}" onclick="App.msText()">${MS.open?"Hide":"Show"} text</button>`}</div>
+    <div class="small"><b>Voice speed: ${msSpeed()===1?"normal":msSpeed()+"×"}</b></div><div class="msscenes" role="group" aria-label="Voice speed">${MSSPD.map(n=>`<button class="btn ${msSpeed()===n?"main":""}" aria-pressed="${msSpeed()===n}" aria-label="${n===1?"Normal speed":n+" times"}" onclick="App.msSpeedSet(${n})">${n}×</button>`).join("")}</div>
     ${p===1?"":`<div class="small"><b>Time to answer:</b></div><div class="grid3">${[2,3,5].map(n=>`<button class="btn ${st.pause===n?"main":""}" aria-pressed="${st.pause===n}" onclick="App.msPauseSet(${n})">${n} sec</button>`).join("")}</div>`}</div>
    ${msPartHTML(o)}
    ${p&&p<6?`<button class="btn full" onclick="App.msPart(${p+1})">Next: ${p+1}. ${MSP[p][0]} →</button>`:""}
@@ -3420,6 +3425,7 @@ const MSAPP={
  msPart(n){const id=MS.id;msStop();MS.id=id;MS.part=n;MS.sc=0;MS.ended=false;render();scrollTo(0,0);},
  msText(){MS.open=!MS.open;render();},
  msLoop(){msSet().loop=!msSet().loop;save();render();},
+ msSpeedSet(n){if(!MSSPD.includes(n))return;msSet().speed=n;save();if(MS.tk&&!MS.want)msRate();render();},
  msPauseSet(n){const id=MS.id,p=MS.part;msStop();MS.id=id;MS.part=p;msSet().pause=n;save();render();},
  msDid(){msMark(MS.id);render();},
  msLearn(id){LESSONS[id].items.forEach(s=>{const c=card(s.id);if(c.stage<0){c.stage=0;c.due=addDays(1);}});touch();save();toast("✓ They come back in your review tomorrow.");render();}
